@@ -347,7 +347,7 @@ export const LOGO_ASSETS: LogoAssetItem[] = [
   {
     id: 'primary-dark',
     filename: 'waddah-ai-primary-horizontal-dark.svg',
-    path: '/brand-assets/waddah-ai-primary-horizontal-dark.svg',
+    path: './brand-assets/waddah-ai-primary-horizontal-dark.svg',
     title: 'Primary Horizontal (Dark)',
     titleAr: 'الشعار الأفقي الأساسي (خلفيات داكنة)',
     category: 'primary',
@@ -363,7 +363,7 @@ export const LOGO_ASSETS: LogoAssetItem[] = [
   {
     id: 'primary-light',
     filename: 'waddah-ai-primary-horizontal-light.svg',
-    path: '/brand-assets/waddah-ai-primary-horizontal-light.svg',
+    path: './brand-assets/waddah-ai-primary-horizontal-light.svg',
     title: 'Primary Horizontal (Light)',
     titleAr: 'الشعار الأفقي الأساسي (خلفيات فاتحة)',
     category: 'primary',
@@ -379,7 +379,7 @@ export const LOGO_ASSETS: LogoAssetItem[] = [
   {
     id: 'stacked-dark',
     filename: 'waddah-ai-secondary-stacked-dark.svg',
-    path: '/brand-assets/waddah-ai-secondary-stacked-dark.svg',
+    path: './brand-assets/waddah-ai-secondary-stacked-dark.svg',
     title: 'Secondary Stacked (Dark)',
     titleAr: 'الشعار العمودي الثانوي (خلفيات داكنة)',
     category: 'secondary',
@@ -395,7 +395,7 @@ export const LOGO_ASSETS: LogoAssetItem[] = [
   {
     id: 'stacked-light',
     filename: 'waddah-ai-secondary-stacked-light.svg',
-    path: '/brand-assets/waddah-ai-secondary-stacked-light.svg',
+    path: './brand-assets/waddah-ai-secondary-stacked-light.svg',
     title: 'Secondary Stacked (Light)',
     titleAr: 'الشعار العمودي الثانوي (خلفيات فاتحة)',
     category: 'secondary',
@@ -411,7 +411,7 @@ export const LOGO_ASSETS: LogoAssetItem[] = [
   {
     id: 'monogram-dark',
     filename: 'waddah-ai-monogram-dark.svg',
-    path: '/brand-assets/waddah-ai-monogram-dark.svg',
+    path: './brand-assets/waddah-ai-monogram-dark.svg',
     title: 'Standalone W Monogram (Dark)',
     titleAr: 'رمز W المستقل (داكن)',
     category: 'monogram',
@@ -427,7 +427,7 @@ export const LOGO_ASSETS: LogoAssetItem[] = [
   {
     id: 'monogram-light',
     filename: 'waddah-ai-monogram-light.svg',
-    path: '/brand-assets/waddah-ai-monogram-light.svg',
+    path: './brand-assets/waddah-ai-monogram-light.svg',
     title: 'Standalone W Monogram (Light)',
     titleAr: 'رمز W المستقل (فاتح)',
     category: 'monogram',
@@ -443,7 +443,7 @@ export const LOGO_ASSETS: LogoAssetItem[] = [
   {
     id: 'mono-dark',
     filename: 'waddah-ai-monochrome-dark.svg',
-    path: '/brand-assets/waddah-ai-monochrome-dark.svg',
+    path: './brand-assets/waddah-ai-monochrome-dark.svg',
     title: 'Monochrome Dark',
     titleAr: 'نسخة أحادية اللون (داكنة)',
     category: 'monochrome',
@@ -459,7 +459,7 @@ export const LOGO_ASSETS: LogoAssetItem[] = [
   {
     id: 'mono-light',
     filename: 'waddah-ai-monochrome-light.svg',
-    path: '/brand-assets/waddah-ai-monochrome-light.svg',
+    path: './brand-assets/waddah-ai-monochrome-light.svg',
     title: 'Monochrome Light',
     titleAr: 'نسخة أحادية اللون (فاتحة)',
     category: 'monochrome',
@@ -475,7 +475,7 @@ export const LOGO_ASSETS: LogoAssetItem[] = [
   {
     id: 'avatar-square',
     filename: 'waddah-ai-avatar-square.svg',
-    path: '/brand-assets/waddah-ai-avatar-square.svg',
+    path: './brand-assets/waddah-ai-avatar-square.svg',
     title: 'Square Brand Avatar',
     titleAr: 'الأيقونة المربعة للعلامة',
     category: 'identity',
@@ -491,7 +491,7 @@ export const LOGO_ASSETS: LogoAssetItem[] = [
   {
     id: 'favicon',
     filename: 'waddah-ai-favicon.svg',
-    path: '/brand-assets/waddah-ai-favicon.svg',
+    path: './brand-assets/waddah-ai-favicon.svg',
     title: 'Website Favicon',
     titleAr: 'أيقونة الموقع (Favicon)',
     category: 'identity',
@@ -507,7 +507,7 @@ export const LOGO_ASSETS: LogoAssetItem[] = [
   {
     id: 'social-profile',
     filename: 'waddah-ai-social-profile.svg',
-    path: '/brand-assets/waddah-ai-social-profile.svg',
+    path: './brand-assets/waddah-ai-social-profile.svg',
     title: 'Social Media Profile Image',
     titleAr: 'صورة الملف الشخصي لمنصات التواصل',
     category: 'identity',
@@ -523,7 +523,7 @@ export const LOGO_ASSETS: LogoAssetItem[] = [
   {
     id: 'social-cover',
     filename: 'waddah-ai-social-cover.svg',
-    path: '/brand-assets/waddah-ai-social-cover.svg',
+    path: './brand-assets/waddah-ai-social-cover.svg',
     title: 'Social Media Cover Banner',
     titleAr: 'غلاف منصات التواصل الاجتماعي',
     category: 'identity',
@@ -539,7 +539,7 @@ export const LOGO_ASSETS: LogoAssetItem[] = [
   {
     id: 'presentation-cover',
     filename: 'waddah-ai-presentation-cover.svg',
-    path: '/brand-assets/waddah-ai-presentation-cover.svg',
+    path: './brand-assets/waddah-ai-presentation-cover.svg',
     title: 'Brand Presentation Cover',
     titleAr: 'غلاف العروض التقديمية الرسمية',
     category: 'identity',
@@ -694,7 +694,7 @@ export const ASSET_CHECKLIST: ChecklistAsset[] = [
     assetName: 'Primary Horizontal Logo (Dark & Light SVG)',
     assetNameAr: 'الشعار الأفقي الأساسي (داكن وفاتح SVG)',
     format: 'SVG',
-    fileOnDisk: '/brand-assets/waddah-ai-primary-horizontal-dark.svg',
+    fileOnDisk: './brand-assets/waddah-ai-primary-horizontal-dark.svg',
     status: 'created',
     notes: 'Both dark and light vector master files exist in /public/brand-assets/.',
     notesAr: 'ملفا المصدر المتجهان (الداكن والفاتح) متاحان فعلياً في /public/brand-assets/.',
@@ -704,7 +704,7 @@ export const ASSET_CHECKLIST: ChecklistAsset[] = [
     assetName: 'Secondary Stacked Logo (Dark & Light SVG)',
     assetNameAr: 'الشعار العمودي الثانوي (داكن وفاتح SVG)',
     format: 'SVG',
-    fileOnDisk: '/brand-assets/waddah-ai-secondary-stacked-dark.svg',
+    fileOnDisk: './brand-assets/waddah-ai-secondary-stacked-dark.svg',
     status: 'created',
     notes: 'Centered dark and light stacked lockups exist as real vector SVGs.',
     notesAr: 'النسختان العموديتان (داكن وفاتح) محفوظتان كملفات SVG فعلية.',
@@ -714,7 +714,7 @@ export const ASSET_CHECKLIST: ChecklistAsset[] = [
     assetName: 'Standalone W Monogram & Monochrome Variants',
     assetNameAr: 'رمز W المستقل والنسخ أحادية اللون',
     format: 'SVG',
-    fileOnDisk: '/brand-assets/waddah-ai-monogram-dark.svg',
+    fileOnDisk: './brand-assets/waddah-ai-monogram-dark.svg',
     status: 'created',
     notes: 'Dark, light, monochrome dark, and monochrome light SVGs with transparent mask slits exist on disk.',
     notesAr: 'النسخ الداكنة والفاتحة والأحادية بفواصل شفافة حقيقية موجودة فعلياً.',
@@ -734,7 +734,7 @@ export const ASSET_CHECKLIST: ChecklistAsset[] = [
     assetName: 'Social Profile, Social Cover & Presentation Cover',
     assetNameAr: 'صورة الحساب والغلاف وغلاف العروض التقديمية',
     format: 'SVG',
-    fileOnDisk: '/brand-assets/waddah-ai-presentation-cover.svg',
+    fileOnDisk: './brand-assets/waddah-ai-presentation-cover.svg',
     status: 'created',
     notes: '1024×1024 profile, 1500×500 social banner, and 1920×1080 presentation cover exist in /public/brand-assets/.',
     notesAr: 'ملفات 1024×1024 و1500×500 و1920×1080 موجودة فعلياً كملفات SVG متجهة.',

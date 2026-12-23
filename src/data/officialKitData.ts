@@ -22,7 +22,7 @@ export const OFFICIAL_MARKETING_SVGS: OfficialKitAsset[] = [
   {
     id: 'official-social-profile',
     filename: 'waddah-ai-social-profile-official.svg',
-    path: '/brand-assets/marketing/waddah-ai-social-profile-official.svg',
+    path: './brand-assets/marketing/waddah-ai-social-profile-official.svg',
     folder: 'marketing',
     group: 'profile',
     format: 'SVG',
@@ -43,7 +43,7 @@ export const OFFICIAL_MARKETING_SVGS: OfficialKitAsset[] = [
   {
     id: 'official-cover-universal',
     filename: 'waddah-ai-official-cover-banner.svg',
-    path: '/brand-assets/marketing/waddah-ai-official-cover-banner.svg',
+    path: './brand-assets/marketing/waddah-ai-official-cover-banner.svg',
     folder: 'marketing',
     group: 'cover',
     format: 'SVG',
@@ -64,7 +64,7 @@ export const OFFICIAL_MARKETING_SVGS: OfficialKitAsset[] = [
   {
     id: 'official-cover-social-ar',
     filename: 'waddah-ai-official-cover-social-ar.svg',
-    path: '/brand-assets/marketing/waddah-ai-official-cover-social-ar.svg',
+    path: './brand-assets/marketing/waddah-ai-official-cover-social-ar.svg',
     folder: 'marketing',
     group: 'cover',
     format: 'SVG',
@@ -85,7 +85,7 @@ export const OFFICIAL_MARKETING_SVGS: OfficialKitAsset[] = [
   {
     id: 'brand-intro-card-ar',
     filename: 'waddah-ai-brand-intro-card-ar.svg',
-    path: '/brand-assets/marketing/waddah-ai-brand-intro-card-ar.svg',
+    path: './brand-assets/marketing/waddah-ai-brand-intro-card-ar.svg',
     folder: 'marketing',
     group: 'brand-card',
     format: 'SVG',
@@ -106,7 +106,7 @@ export const OFFICIAL_MARKETING_SVGS: OfficialKitAsset[] = [
   {
     id: 'brand-intro-card-en',
     filename: 'waddah-ai-brand-intro-card-en.svg',
-    path: '/brand-assets/marketing/waddah-ai-brand-intro-card-en.svg',
+    path: './brand-assets/marketing/waddah-ai-brand-intro-card-en.svg',
     folder: 'marketing',
     group: 'brand-card',
     format: 'SVG',
@@ -127,7 +127,7 @@ export const OFFICIAL_MARKETING_SVGS: OfficialKitAsset[] = [
   {
     id: 'founder-card-ar',
     filename: 'waddah-ai-founder-card-ar.svg',
-    path: '/brand-assets/marketing/waddah-ai-founder-card-ar.svg',
+    path: './brand-assets/marketing/waddah-ai-founder-card-ar.svg',
     folder: 'marketing',
     group: 'founder-card',
     format: 'SVG',
@@ -148,7 +148,7 @@ export const OFFICIAL_MARKETING_SVGS: OfficialKitAsset[] = [
   {
     id: 'founder-card-en',
     filename: 'waddah-ai-founder-card-en.svg',
-    path: '/brand-assets/marketing/waddah-ai-founder-card-en.svg',
+    path: './brand-assets/marketing/waddah-ai-founder-card-en.svg',
     folder: 'marketing',
     group: 'founder-card',
     format: 'SVG',
@@ -169,7 +169,7 @@ export const OFFICIAL_MARKETING_SVGS: OfficialKitAsset[] = [
   {
     id: 'product-showcase-template',
     filename: 'waddah-ai-product-showcase-template.svg',
-    path: '/brand-assets/marketing/waddah-ai-product-showcase-template.svg',
+    path: './brand-assets/marketing/waddah-ai-product-showcase-template.svg',
     folder: 'marketing',
     group: 'templates',
     format: 'SVG',
@@ -190,7 +190,7 @@ export const OFFICIAL_MARKETING_SVGS: OfficialKitAsset[] = [
   {
     id: 'product-launch-ar',
     filename: 'waddah-ai-product-launch-template-ar.svg',
-    path: '/brand-assets/marketing/waddah-ai-product-launch-template-ar.svg',
+    path: './brand-assets/marketing/waddah-ai-product-launch-template-ar.svg',
     folder: 'marketing',
     group: 'templates',
     format: 'SVG',
@@ -211,7 +211,7 @@ export const OFFICIAL_MARKETING_SVGS: OfficialKitAsset[] = [
   {
     id: 'product-launch-en',
     filename: 'waddah-ai-product-launch-template-en.svg',
-    path: '/brand-assets/marketing/waddah-ai-product-launch-template-en.svg',
+    path: './brand-assets/marketing/waddah-ai-product-launch-template-en.svg',
     folder: 'marketing',
     group: 'templates',
     format: 'SVG',
@@ -235,7 +235,7 @@ export const READY_PNG_ASSETS: OfficialKitAsset[] = [
   {
     id: 'png-social-profile-1080',
     filename: 'waddah-ai-social-profile-1080.png',
-    path: '/brand-assets/png/waddah-ai-social-profile-1080.png',
+    path: './brand-assets/png/waddah-ai-social-profile-1080.png',
     folder: 'png',
     group: 'png-ready',
     format: 'PNG',
@@ -253,7 +253,7 @@ export const READY_PNG_ASSETS: OfficialKitAsset[] = [
   {
     id: 'png-avatar-square-512',
     filename: 'waddah-ai-avatar-square-512.png',
-    path: '/brand-assets/png/waddah-ai-avatar-square-512.png',
+    path: './brand-assets/png/waddah-ai-avatar-square-512.png',
     folder: 'png',
     group: 'png-ready',
     format: 'PNG',
@@ -271,7 +271,7 @@ export const READY_PNG_ASSETS: OfficialKitAsset[] = [
   {
     id: 'png-icon-512',
     filename: 'waddah-ai-icon-512.png',
-    path: '/brand-assets/png/waddah-ai-icon-512.png',
+    path: './brand-assets/png/waddah-ai-icon-512.png',
     folder: 'png',
     group: 'png-ready',
     format: 'PNG',
@@ -289,7 +289,7 @@ export const READY_PNG_ASSETS: OfficialKitAsset[] = [
   {
     id: 'png-icon-192',
     filename: 'waddah-ai-icon-192.png',
-    path: '/brand-assets/png/waddah-ai-icon-192.png',
+    path: './brand-assets/png/waddah-ai-icon-192.png',
     folder: 'png',
     group: 'png-ready',
     format: 'PNG',
@@ -307,7 +307,7 @@ export const READY_PNG_ASSETS: OfficialKitAsset[] = [
   {
     id: 'png-favicon-64',
     filename: 'waddah-ai-favicon-64.png',
-    path: '/brand-assets/png/waddah-ai-favicon-64.png',
+    path: './brand-assets/png/waddah-ai-favicon-64.png',
     folder: 'png',
     group: 'png-ready',
     format: 'PNG',
@@ -325,7 +325,7 @@ export const READY_PNG_ASSETS: OfficialKitAsset[] = [
   {
     id: 'png-monogram-dark-1024',
     filename: 'waddah-ai-monogram-dark-1024.png',
-    path: '/brand-assets/png/waddah-ai-monogram-dark-1024.png',
+    path: './brand-assets/png/waddah-ai-monogram-dark-1024.png',
     folder: 'png',
     group: 'png-ready',
     format: 'PNG',
@@ -343,7 +343,7 @@ export const READY_PNG_ASSETS: OfficialKitAsset[] = [
   {
     id: 'png-monogram-dark-512',
     filename: 'waddah-ai-monogram-dark-512.png',
-    path: '/brand-assets/png/waddah-ai-monogram-dark-512.png',
+    path: './brand-assets/png/waddah-ai-monogram-dark-512.png',
     folder: 'png',
     group: 'png-ready',
     format: 'PNG',
@@ -361,7 +361,7 @@ export const READY_PNG_ASSETS: OfficialKitAsset[] = [
   {
     id: 'png-monogram-light-512',
     filename: 'waddah-ai-monogram-light-512.png',
-    path: '/brand-assets/png/waddah-ai-monogram-light-512.png',
+    path: './brand-assets/png/waddah-ai-monogram-light-512.png',
     folder: 'png',
     group: 'png-ready',
     format: 'PNG',
@@ -379,7 +379,7 @@ export const READY_PNG_ASSETS: OfficialKitAsset[] = [
   {
     id: 'png-monogram-mono-dark-512',
     filename: 'waddah-ai-monogram-mono-dark-512.png',
-    path: '/brand-assets/png/waddah-ai-monogram-mono-dark-512.png',
+    path: './brand-assets/png/waddah-ai-monogram-mono-dark-512.png',
     folder: 'png',
     group: 'png-ready',
     format: 'PNG',
@@ -397,7 +397,7 @@ export const READY_PNG_ASSETS: OfficialKitAsset[] = [
   {
     id: 'png-monogram-mono-light-512',
     filename: 'waddah-ai-monogram-mono-light-512.png',
-    path: '/brand-assets/png/waddah-ai-monogram-mono-light-512.png',
+    path: './brand-assets/png/waddah-ai-monogram-mono-light-512.png',
     folder: 'png',
     group: 'png-ready',
     format: 'PNG',
@@ -415,17 +415,17 @@ export const READY_PNG_ASSETS: OfficialKitAsset[] = [
 ];
 
 export const ORIGINAL_CORE_SVGS_MANIFEST = [
-  { path: '/brand-assets/waddah-ai-primary-horizontal-dark.svg', zipPath: 'core-svg/waddah-ai-primary-horizontal-dark.svg' },
-  { path: '/brand-assets/waddah-ai-primary-horizontal-light.svg', zipPath: 'core-svg/waddah-ai-primary-horizontal-light.svg' },
-  { path: '/brand-assets/waddah-ai-secondary-stacked-dark.svg', zipPath: 'core-svg/waddah-ai-secondary-stacked-dark.svg' },
-  { path: '/brand-assets/waddah-ai-secondary-stacked-light.svg', zipPath: 'core-svg/waddah-ai-secondary-stacked-light.svg' },
-  { path: '/brand-assets/waddah-ai-monogram-dark.svg', zipPath: 'core-svg/waddah-ai-monogram-dark.svg' },
-  { path: '/brand-assets/waddah-ai-monogram-light.svg', zipPath: 'core-svg/waddah-ai-monogram-light.svg' },
-  { path: '/brand-assets/waddah-ai-monochrome-dark.svg', zipPath: 'core-svg/waddah-ai-monochrome-dark.svg' },
-  { path: '/brand-assets/waddah-ai-monochrome-light.svg', zipPath: 'core-svg/waddah-ai-monochrome-light.svg' },
-  { path: '/brand-assets/waddah-ai-avatar-square.svg', zipPath: 'core-svg/waddah-ai-avatar-square.svg' },
-  { path: '/brand-assets/waddah-ai-favicon.svg', zipPath: 'core-svg/waddah-ai-favicon.svg' },
-  { path: '/brand-assets/waddah-ai-social-profile.svg', zipPath: 'core-svg/waddah-ai-social-profile.svg' },
-  { path: '/brand-assets/waddah-ai-social-cover.svg', zipPath: 'core-svg/waddah-ai-social-cover.svg' },
-  { path: '/brand-assets/waddah-ai-presentation-cover.svg', zipPath: 'core-svg/waddah-ai-presentation-cover.svg' },
+  { path: './brand-assets/waddah-ai-primary-horizontal-dark.svg', zipPath: 'core-svg/waddah-ai-primary-horizontal-dark.svg' },
+  { path: './brand-assets/waddah-ai-primary-horizontal-light.svg', zipPath: 'core-svg/waddah-ai-primary-horizontal-light.svg' },
+  { path: './brand-assets/waddah-ai-secondary-stacked-dark.svg', zipPath: 'core-svg/waddah-ai-secondary-stacked-dark.svg' },
+  { path: './brand-assets/waddah-ai-secondary-stacked-light.svg', zipPath: 'core-svg/waddah-ai-secondary-stacked-light.svg' },
+  { path: './brand-assets/waddah-ai-monogram-dark.svg', zipPath: 'core-svg/waddah-ai-monogram-dark.svg' },
+  { path: './brand-assets/waddah-ai-monogram-light.svg', zipPath: 'core-svg/waddah-ai-monogram-light.svg' },
+  { path: './brand-assets/waddah-ai-monochrome-dark.svg', zipPath: 'core-svg/waddah-ai-monochrome-dark.svg' },
+  { path: './brand-assets/waddah-ai-monochrome-light.svg', zipPath: 'core-svg/waddah-ai-monochrome-light.svg' },
+  { path: './brand-assets/waddah-ai-avatar-square.svg', zipPath: 'core-svg/waddah-ai-avatar-square.svg' },
+  { path: './brand-assets/waddah-ai-favicon.svg', zipPath: 'core-svg/waddah-ai-favicon.svg' },
+  { path: './brand-assets/waddah-ai-social-profile.svg', zipPath: 'core-svg/waddah-ai-social-profile.svg' },
+  { path: './brand-assets/waddah-ai-social-cover.svg', zipPath: 'core-svg/waddah-ai-social-cover.svg' },
+  { path: './brand-assets/waddah-ai-presentation-cover.svg', zipPath: 'core-svg/waddah-ai-presentation-cover.svg' },
 ];

@@ -1,0 +1,351 @@
+import { ArrowLeft, ArrowRight, BookOpen, Download, Eye, Layers, Store } from 'lucide-react';
+import { BRAND_META, FOCUS_AREAS, Language } from '../../data/brandData';
+import {
+  OFFICIAL_ASSETS,
+  PRODUCT_CATEGORIES,
+  STORE_PRODUCTS,
+  StoreProduct,
+} from '../../data/products';
+import { AppRoute } from './SiteHeader';
+
+interface StoreHomePageProps {
+  lang: Language;
+  onNavigate: (route: AppRoute) => void;
+  onSelectProduct: (product: StoreProduct) => void;
+}
+
+export function StoreHomePage({
+  lang,
+  onNavigate,
+  onSelectProduct,
+}: StoreHomePageProps) {
+  const isAr = lang === 'ar';
+  const ForwardIcon = isAr ? ArrowLeft : ArrowRight;
+
+  return (
+    <main>
+      {/* Hero Section */}
+      <section className="py-12 sm:py-16 lg:py-24">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            {/* Value Proposition */}
+            <div className="lg:col-span-6">
+              <p
+                dir="ltr"
+                className={`text-xs font-medium text-[#E8B84A] uppercase tracking-[0.22em] ${
+                  isAr ? 'text-right' : 'text-left'
+                }`}
+              >
+                {BRAND_META.descriptor}
+              </p>
+
+              <h1 className="mt-4 text-3xl sm:text-4xl lg:text-5xl font-bold text-[#F5F7FA] leading-[1.18] text-balance">
+                {isAr ? BRAND_META.sloganAr : BRAND_META.positioningEn}
+              </h1>
+
+              <p
+                dir={isAr ? 'ltr' : 'rtl'}
+                className={`mt-3 text-base sm:text-lg text-[#E8B84A]/90 ${
+                  isAr ? 'text-right' : 'text-left'
+                }`}
+              >
+                {isAr ? BRAND_META.positioningEn : BRAND_META.sloganAr}
+              </p>
+
+              <p className="mt-6 text-sm sm:text-base text-[#A9B7C6] leading-relaxed max-w-xl">
+                {isAr
+                  ? 'الموقع الرسمي ومتجر التطبيقات للعلامة الأم WADDAH AI. نطوّر حلول ذكاء اصطناعي وتقنيات تعليمية ومنتجات رقمية عملية تحافظ على استقلال هويتها وتعمل تحت اعتماد واحد موثوق.'
+                  : 'The official website and application storefront for WADDAH AI. We build practical AI, educational, and productivity software—each preserving its own visual identity under one disciplined endorsement.'}
+              </p>
+
+              {/* Primary CTAs */}
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => onNavigate('store')}
+                  className="inline-flex items-center gap-2 px-5 py-3 text-xs sm:text-sm font-semibold bg-[#E8B84A] text-[#080D16] hover:bg-[#F0C764] transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  <Store className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>{isAr ? 'تصفح متجر التطبيقات' : 'Explore App Store'}</span>
+                  <ForwardIcon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => onNavigate('downloads')}
+                  className="inline-flex items-center gap-2 px-5 py-3 text-xs sm:text-sm font-medium border border-[#F5F7FA]/20 text-[#F5F7FA] hover:border-[#E8B84A] transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>{isAr ? 'مركز التحميل' : 'Download Center'}</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Official Cover Banner Visual */}
+            <div className="lg:col-span-6">
+              <div className="border border-[#F5F7FA]/15 bg-[#0E1522] overflow-hidden">
+                <img
+                  src={OFFICIAL_ASSETS.officialCoverBanner}
+                  alt={
+                    isAr
+                      ? 'الغلاف الرسمي للعلامة التجارية WADDAH AI'
+                      : 'Official WADDAH AI brand cover banner'
+                  }
+                  className="w-full h-auto block"
+                />
+                <div className="px-4 sm:px-5 py-3 border-t border-[#F5F7FA]/10 bg-[#080D16] flex flex-wrap items-center justify-between gap-2 text-xs text-[#A9B7C6]">
+                  <span dir="ltr" className="font-mono text-[#F5F7FA]">
+                    WADDAH AI · {BRAND_META.year}
+                  </span>
+                  <span>
+                    {isAr
+                      ? `${STORE_PRODUCTS.length} منتجات معتمدة ضمن المحفظة الأولى`
+                      : `${STORE_PRODUCTS.length} endorsed products in the initial suite`}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Endorsement Strip */}
+          <div className="mt-12 sm:mt-14 border-t border-b border-[#F5F7FA]/10 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div dir="ltr" className="inline-flex items-center gap-3">
+              <img
+                src={OFFICIAL_ASSETS.monogramDark}
+                alt=""
+                className="w-6 h-6 object-contain shrink-0"
+              />
+              <span className="text-sm font-semibold tracking-[0.06em] text-[#F5F7FA]">
+                A WADDAH AI Product
+              </span>
+            </div>
+            <p className="text-xs sm:text-sm text-[#A9B7C6]">
+              {isAr
+                ? 'يحمل كل تطبيق مستقل ختم الاعتماد الرسمي للعلامة الأم لضمان الجودة والموثوقية والاتساق.'
+                : 'Every independent product carries the parent brand endorsement for quality, clarity, and trust.'}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Featured 4 Products Grid */}
+      <section className="py-14 sm:py-20 border-t border-[#F5F7FA]/10 bg-[#0A101B]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+          <div className="flex flex-wrap items-end justify-between gap-6 mb-10">
+            <div className="max-w-2xl">
+              <p
+                className={`text-xs font-medium text-[#E8B84A] ${
+                  isAr ? '' : 'tracking-[0.2em] uppercase'
+                }`}
+              >
+                {isAr ? 'المحفظة الحالية' : 'Featured Portfolio'}
+              </p>
+              <h2 className="mt-2.5 text-2xl sm:text-3xl lg:text-4xl font-semibold text-[#F5F7FA] leading-snug">
+                {isAr
+                  ? 'التطبيقات المعتمدة تحت WADDAH AI'
+                  : 'Endorsed Applications Under WADDAH AI'}
+              </h2>
+              <p className="mt-3 text-sm sm:text-base text-[#A9B7C6] leading-relaxed">
+                {isAr
+                  ? 'أربعة منتجات مستقلة في مجالات التعليم الذكي وتعليم الأطفال والتعليم المدرسي والإنتاجية، مع بنية جاهزة للتوسع مستقبلاً.'
+                  : 'Four independent applications across smart education, kids learning, school tutoring, and digital focus—structured to scale to dozens more.'}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => onNavigate('store')}
+              className="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-[#E8B84A] hover:text-[#F0C764] transition-colors whitespace-nowrap cursor-pointer"
+            >
+              <span>{isAr ? 'عرض الكتالوج الكامل' : 'View Full Catalog'}</span>
+              <ForwardIcon className="w-4 h-4 shrink-0" aria-hidden="true" />
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {STORE_PRODUCTS.map((product) => {
+              const cat = PRODUCT_CATEGORIES.find((c) => c.id === product.category);
+              return (
+                <article
+                  key={product.id}
+                  className="border border-[#F5F7FA]/10 bg-[#0E1522] flex flex-col hover:border-[#E8B84A]/50 transition-colors"
+                >
+                  <div className="p-6 flex-1 flex flex-col">
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="flex items-center gap-4 min-w-0">
+                        <div
+                          className="w-12 h-12 flex items-center justify-center border shrink-0 font-bold text-base"
+                          style={{
+                            backgroundColor: product.surfaceHex,
+                            color: product.textHex,
+                            borderColor: `${product.accentHex}70`,
+                          }}
+                          aria-hidden="true"
+                        >
+                          {product.iconText}
+                        </div>
+                        <div className="min-w-0">
+                          <h3 className="text-lg font-semibold text-[#F5F7FA] leading-snug">
+                            {isAr ? product.displayTitleAr : product.displayTitleEn}
+                          </h3>
+                          <p className="mt-1 text-xs text-[#A9B7C6]">
+                            <span>{cat ? (isAr ? cat.labelAr : cat.labelEn) : product.category}</span>
+                            <span className="mx-1.5" aria-hidden="true">·</span>
+                            <span dir="ltr" className="font-mono">
+                              {product.platforms.join(' / ')}
+                            </span>
+                          </p>
+                        </div>
+                      </div>
+                      <span dir="ltr" className="font-mono text-xs text-[#E8B84A] tabular-nums shrink-0">
+                        {product.index}
+                      </span>
+                    </div>
+
+                    <p className="mt-4 text-sm text-[#A9B7C6] leading-relaxed flex-1">
+                      {isAr ? product.shortDescAr : product.shortDescEn}
+                    </p>
+
+                    <div className="mt-5 pt-4 border-t border-[#F5F7FA]/10 flex flex-wrap items-center justify-between gap-3">
+                      <div dir="ltr" className="inline-flex items-center gap-2 text-xs text-[#A9B7C6]">
+                        <img
+                          src={OFFICIAL_ASSETS.monogramDark}
+                          alt=""
+                          className="w-3.5 h-3.5 object-contain shrink-0"
+                        />
+                        <span>{product.endorsement}</span>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => onSelectProduct(product)}
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#E8B84A] hover:text-[#F0C764] transition-colors whitespace-nowrap cursor-pointer"
+                      >
+                        <span>{isAr ? 'عرض التفاصيل' : 'View Details'}</span>
+                        <ForwardIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Core Focus Areas */}
+      <section className="py-14 sm:py-20 border-t border-[#F5F7FA]/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
+            <div className="lg:col-span-5">
+              <p
+                className={`text-xs font-medium text-[#E8B84A] ${
+                  isAr ? '' : 'tracking-[0.2em] uppercase'
+                }`}
+              >
+                {isAr ? 'مجالات التركيز' : 'Core Domains'}
+              </p>
+              <h2 className="mt-2.5 text-2xl sm:text-3xl font-semibold text-[#F5F7FA] leading-snug">
+                {isAr
+                  ? 'بناء منتجات رقمية عملية تتسم بالوضوح والموثوقية'
+                  : 'Practical Digital Products Grounded in Clarity & Trust'}
+              </h2>
+              <p className="mt-4 text-sm sm:text-base text-[#A9B7C6] leading-relaxed">
+                {isAr
+                  ? 'تتخصص WADDAH AI في ابتكار تطبيقات ومنصات موجهة للأثر الحقيقي في التعليم والإنتاجية والخدمات الرقمية الذكية.'
+                  : 'WADDAH AI focuses on high-utility applications serving education, productivity, and smart digital workflows.'}
+              </p>
+              <button
+                type="button"
+                onClick={() => onNavigate('about')}
+                className="mt-6 inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-[#E8B84A] hover:text-[#F0C764] transition-colors cursor-pointer"
+              >
+                <span>{isAr ? 'تعرف على القصة والمؤسس' : 'Meet the Brand & Founder'}</span>
+                <ForwardIcon className="w-4 h-4 shrink-0" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="lg:col-span-7 divide-y divide-[#F5F7FA]/10 border-t border-b border-[#F5F7FA]/10">
+              {FOCUS_AREAS.map((area) => (
+                <div key={area.num} className="py-4 sm:py-5 grid grid-cols-1 sm:grid-cols-12 gap-1.5 sm:gap-5">
+                  <div className="sm:col-span-5 flex items-baseline gap-3">
+                    <span dir="ltr" className="font-mono text-xs text-[#E8B84A] tabular-nums">
+                      {area.num}
+                    </span>
+                    <h3 className="text-sm sm:text-base font-semibold text-[#F5F7FA]">
+                      {isAr ? area.ar : area.en}
+                    </h3>
+                  </div>
+                  <p className="sm:col-span-7 text-xs sm:text-sm text-[#A9B7C6] leading-relaxed">
+                    {isAr ? area.descAr : area.descEn}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Quiet Portal to Preserved Phase 01–02 Identity & QA */}
+      <section className="py-14 sm:py-16 border-t border-[#F5F7FA]/10 bg-[#0A101B]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div className="border border-[#F5F7FA]/10 bg-[#0E1522] p-6 sm:p-8 flex flex-col justify-between gap-6">
+              <div>
+                <div className="inline-flex items-center gap-2 text-xs text-[#E8B84A]">
+                  <BookOpen className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>{isAr ? 'المرحلة 01 – 02' : 'Phase 01–02 Archive'}</span>
+                </div>
+                <h3 className="mt-3 text-xl font-semibold text-[#F5F7FA]">
+                  {isAr
+                    ? 'دليل الهوية البصرية وحزمة الأصول الرسمية'
+                    : 'Brand Identity Guide & Official Assets Kit'}
+                </h3>
+                <p className="mt-2 text-sm text-[#A9B7C6] leading-relaxed">
+                  {isAr
+                    ? 'المرجع الكامل للشعارات والألوان والخطوط وقواعد الاعتماد والقوالب القابلة للتنزيل محفوظ كما هو بالكامل.'
+                    : 'Complete logo geometry, color tokens, typography, endorsement rules, and downloadable official asset packs remain fully intact.'}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigate('brand-guide')}
+                className="self-start inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold border border-[#F5F7FA]/20 text-[#F5F7FA] hover:border-[#E8B84A] transition-colors cursor-pointer"
+              >
+                <Layers className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>{isAr ? 'فتح دليل الهوية البصرية' : 'Open Brand Identity Guide'}</span>
+              </button>
+            </div>
+
+            <div className="border border-[#F5F7FA]/10 bg-[#0E1522] p-6 sm:p-8 flex flex-col justify-between gap-6">
+              <div>
+                <div className="inline-flex items-center gap-2 text-xs text-[#E8B84A]">
+                  <Eye className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>{isAr ? 'الفحص البصري' : 'Visual Verification'}</span>
+                </div>
+                <h3 className="mt-3 text-xl font-semibold text-[#F5F7FA]">
+                  {isAr
+                    ? 'صفحة مراجعة الجودة البصرية'
+                    : 'Visual Quality Review'}
+                </h3>
+                <p className="mt-2 text-sm text-[#A9B7C6] leading-relaxed">
+                  {isAr
+                    ? 'استعرض الشعارات والأغلفة والبطاقات والقوالب على خلفيات متعددة وبمقاسات مصغّرة للتحقق من سلامة التفاصيل.'
+                    : 'Inspect original logos, covers, identity cards, and templates across backgrounds and reduced scales without altering assets.'}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigate('visual-quality-review')}
+                className="self-start inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold bg-[#123D63] text-[#F5F7FA] border border-[#E8B84A]/40 hover:border-[#E8B84A] transition-colors cursor-pointer"
+              >
+                <Eye className="w-3.5 h-3.5 shrink-0 text-[#E8B84A]" aria-hidden="true" />
+                <span>{isAr ? 'فتح مراجعة الجودة البصرية' : 'Open Visual Quality Review'}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}
