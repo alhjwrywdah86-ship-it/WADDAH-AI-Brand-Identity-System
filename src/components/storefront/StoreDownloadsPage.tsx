@@ -1,10 +1,20 @@
-import { CheckCircle2, Clock, Download, ExternalLink, Smartphone } from 'lucide-react';
+import { useMemo } from 'react';
+import {
+  CheckCircle2,
+  Clock,
+  Download,
+  ExternalLink,
+  History,
+  Smartphone,
+} from 'lucide-react';
 import { Language } from '../../data/brandData';
 import {
   OFFICIAL_ASSETS,
-  STORE_PRODUCTS,
+  RELEASE_STATUS_META,
   StoreProduct,
 } from '../../data/products';
+import { useProducts } from '../../context/ProductsContext';
+import { ItemIcon } from './ItemIcon';
 
 interface StoreDownloadsPageProps {
   lang: Language;
@@ -24,7 +34,7 @@ const GOOGLE_PLAY_READINESS_ITEMS = [
   },
   {
     ar: 'قوالب العرض وإطلاق المنتجات جاهزة باللغتين العربية والإنجليزية.',
-    en: 'Bilingual product showcase and launch templates ready under /public/brand-assets.',
+    en: 'Bilingual product showcase and launch templates ready under ./brand-assets.',
     ready: true,
   },
   {
@@ -44,6 +54,20 @@ export function StoreDownloadsPage({
   onSelectProduct,
 }: StoreDownloadsPageProps) {
   const isAr = lang === 'ar';
+  const { apps, services } = useProducts();
+
+  const latestUpdates = useMemo(() => {
+    const entries = apps.flatMap((app) =>
+      app.changelog.map((entry, idx) => ({
+        key: `${app.id}-${entry.version}-${entry.date}-${idx}`,
+        app,
+        entry,
+      }))
+    );
+    return entries
+      .sort((a, b) => b.entry.date.localeCompare(a.entry.date))
+      .slice(0, 8);
+  }, [apps]);
 
   return (
     <main>
@@ -59,22 +83,23 @@ export function StoreDownloadsPage({
           </p>
           <h1 className="mt-3 text-3xl sm:text-4xl lg:text-5xl font-bold text-[#F5F7FA] leading-tight max-w-3xl">
             {isAr
-              ? 'إصدارات التطبيقات وحالة الجاهزية للنشر'
-              : 'Application Releases & Distribution Readiness'}
+              ? 'إصدارات التطبيقات وأحدث التحديثات'
+              : 'Application Releases & Latest Updates'}
           </h1>
           <p className="mt-4 text-sm sm:text-base text-[#A9B7C6] leading-relaxed max-w-2xl">
             {isAr
-              ? 'يجمع هذا المركز حالة جميع إصدارات WADDAH AI المخططة وقيد التجهيز لنظامي Android والويب. لا يتم تفعيل أي رابط تحميل أو رابط متجر قبل اعتماده رسمياً.'
-              : 'This hub tracks planned and in-preparation releases across Android and Web. No download or Google Play link is activated until the official release is verified.'}
+              ? `يجمع هذا المركز حالة التطبيقات الخمسة الرسمية (${apps.length}) لنظامي Android والويب وسجل أحدث تحديثاتها. أما المنتجات الرقمية والخدمات (${services.length}) فمتاحة للاستعراض في صفحة المتجر.`
+              : `This hub tracks the ${apps.length} official Android & Web applications and their recent release notes. Browse the ${services.length} digital products and services in the Store catalog.`}
           </p>
         </div>
       </section>
 
-      {/* Release Cards */}
+      {/* Release Cards (5 Apps) */}
       <section className="py-12 sm:py-16 bg-[#0A101B]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
-          <div className="grid grid-cols-1 gap-5">
-            {STORE_PRODUCTS.map((product) => (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 space-y-5">
+          {apps.map((product) => {
+            const releaseMeta = RELEASE_STATUS_META[product.releaseStatus];
+            return (
               <article
                 key={product.id}
                 className="border border-[#F5F7FA]/10 bg-[#0E1522] p-5 sm:p-7"
@@ -82,17 +107,11 @@ export function StoreDownloadsPage({
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
                   {/* Identity + Info */}
                   <div className="flex items-start gap-4 min-w-0">
-                    <div
-                      className="w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center border shrink-0 font-bold text-base sm:text-lg"
-                      style={{
-                        backgroundColor: product.surfaceHex,
-                        color: product.textHex,
-                        borderColor: `${product.accentHex}75`,
-                      }}
-                      aria-hidden="true"
-                    >
-                      {product.iconText}
-                    </div>
+                    <ItemIcon
+                      product={product}
+                      sizeClass="w-12 h-12 sm:w-14 sm:h-14"
+                      textSizeClass="text-base sm:text-lg"
+                    />
 
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2 text-xs text-[#A9B7C6]">
@@ -101,15 +120,15 @@ export function StoreDownloadsPage({
                         </span>
                         <span aria-hidden="true">·</span>
                         <span dir="ltr" className="font-mono">
-                          {product.version}
+                          v{product.version}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span dir="ltr" className="font-mono tabular-nums">
+                          {product.lastUpdated}
                         </span>
                         <span aria-hidden="true">·</span>
                         <span dir="ltr" className="font-mono">
                           {product.platforms.join(' / ')}
-                        </span>
-                        <span aria-hidden="true">·</span>
-                        <span dir="ltr" className="font-mono">
-                          {product.androidFormat}
                         </span>
                       </div>
 
@@ -117,11 +136,15 @@ export function StoreDownloadsPage({
                         {isAr ? product.displayTitleAr : product.displayTitleEn}
                       </h2>
                       <p className="mt-1 text-xs sm:text-sm text-[#E8B84A]/95">
-                        {isAr ? product.statusLabelAr : product.statusLabelEn}
+                        {isAr ? releaseMeta.labelAr : releaseMeta.labelEn}
+                        <span className="mx-1.5 text-[#F5F7FA]/25" aria-hidden="true">·</span>
+                        <span className="text-[#A9B7C6] font-mono text-xs" dir="ltr">
+                          {product.androidFormat}
+                        </span>
                       </p>
                       <p
                         dir="ltr"
-                        className={`mt-2 inline-flex items-center gap-2 text-xs text-[#A9B7C6]`}
+                        className="mt-2 inline-flex items-center gap-2 text-xs text-[#A9B7C6]"
                       >
                         <img
                           src={OFFICIAL_ASSETS.monogramDark}
@@ -198,18 +221,89 @@ export function StoreDownloadsPage({
                       onClick={() => onSelectProduct(product)}
                       className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium border border-[#F5F7FA]/15 text-[#F5F7FA] hover:border-[#E8B84A] transition-colors whitespace-nowrap cursor-pointer"
                     >
-                      <span>{isAr ? 'التفاصيل' : 'Details'}</span>
+                      <span>{isAr ? 'التفاصيل والسجل' : 'Details & Log'}</span>
                     </button>
                   </div>
                 </div>
               </article>
-            ))}
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Latest Updates Section */}
+      <section className="py-14 sm:py-20 border-t border-[#F5F7FA]/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+          <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
+            <div>
+              <p className="inline-flex items-center gap-2 text-xs font-medium text-[#E8B84A]">
+                <History className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>{isAr ? 'أحدث التحديثات' : 'Latest Updates'}</span>
+              </p>
+              <h2 className="mt-2 text-2xl sm:text-3xl font-semibold text-[#F5F7FA]">
+                {isAr
+                  ? 'سجل التغييرات عبر التطبيقات الخمسة'
+                  : 'Recent Release Notes Across the 5 Applications'}
+              </h2>
+            </div>
+            <p className="text-xs font-mono text-[#A9B7C6] tabular-nums">
+              {isAr ? `${latestUpdates.length} تحديثات معروضة` : `${latestUpdates.length} entries shown`}
+            </p>
           </div>
+
+          {latestUpdates.length === 0 ? (
+            <p className="text-sm text-[#A9B7C6] border border-[#F5F7FA]/10 bg-[#0E1522] p-6">
+              {isAr ? 'لا توجد تحديثات مسجلة حالياً.' : 'No updates recorded yet.'}
+            </p>
+          ) : (
+            <div className="divide-y divide-[#F5F7FA]/10 border border-[#F5F7FA]/10 bg-[#0E1522]">
+              {latestUpdates.map(({ key, app, entry }) => {
+                const notes = isAr ? entry.notesAr : entry.notesEn;
+                return (
+                  <article key={key} className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-start gap-4">
+                    <ItemIcon product={app} sizeClass="w-10 h-10" textSizeClass="text-xs" />
+                    <div className="flex-1 min-w-0 space-y-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => onSelectProduct(app)}
+                            className="font-semibold text-[#F5F7FA] hover:text-[#E8B84A] transition-colors cursor-pointer"
+                          >
+                            {isAr ? app.displayTitleAr : app.displayTitleEn}
+                          </button>
+                          <span className="text-[#F5F7FA]/25" aria-hidden="true">·</span>
+                          <span dir="ltr" className="font-mono text-[#E8B84A]">
+                            v{entry.version}
+                          </span>
+                        </div>
+                        <span dir="ltr" className="font-mono tabular-nums text-[#A9B7C6]">
+                          {entry.date}
+                        </span>
+                      </div>
+
+                      <h3 className="text-sm sm:text-base font-medium text-[#F5F7FA]">
+                        {isAr ? entry.titleAr : entry.titleEn}
+                      </h3>
+
+                      {notes.length > 0 && (
+                        <ul className="space-y-1 text-xs sm:text-sm text-[#A9B7C6] list-disc ps-4">
+                          {notes.map((note) => (
+                            <li key={note}>{note}</li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
         </div>
       </section>
 
       {/* Google Play Readiness Section */}
-      <section className="py-14 sm:py-20 border-t border-[#F5F7FA]/10">
+      <section className="py-14 sm:py-20 border-t border-[#F5F7FA]/10 bg-[#0A101B]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           <div className="lg:col-span-7">
             <p
@@ -256,12 +350,12 @@ export function StoreDownloadsPage({
           <div className="lg:col-span-5 border border-[#F5F7FA]/15 bg-[#0E1522] p-6 space-y-5">
             <div>
               <h3 className="text-base font-semibold text-[#F5F7FA]">
-                {isAr ? 'أيقونات التطبيقات الموثقة' : 'Verified App Icon Assets'}
+                {isAr ? 'أيقونات الهوية الموثقة' : 'Verified Brand Icon Assets'}
               </h3>
               <p className="mt-1 text-xs text-[#A9B7C6] leading-relaxed">
                 {isAr
-                  ? 'مستدعاة مباشرة من /public/brand-assets/png/ دون تعديل أو إعادة رسم.'
-                  : 'Loaded directly from /public/brand-assets/png/ without redrawing.'}
+                  ? 'مستدعاة مباشرة من ./brand-assets/png/ دون تعديل أو إعادة رسم.'
+                  : 'Loaded directly from ./brand-assets/png/ without redrawing.'}
               </p>
             </div>
 

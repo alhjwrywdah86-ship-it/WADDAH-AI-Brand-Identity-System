@@ -10,7 +10,8 @@ export type AppRoute =
   | 'downloads'
   | 'support'
   | 'brand-guide'
-  | 'visual-quality-review';
+  | 'visual-quality-review'
+  | 'manage';
 
 interface SiteHeaderProps {
   lang: Language;

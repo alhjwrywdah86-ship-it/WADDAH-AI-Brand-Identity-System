@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Language } from './data/brandData';
 import { StoreProduct } from './data/products';
+import { ProductsProvider, useProducts } from './context/ProductsContext';
 import { BrandManualPage } from './components/BrandManualPage';
 import { VisualQualityReviewPage } from './components/VisualQualityReviewPage';
 import { AppRoute, SiteHeader } from './components/storefront/SiteHeader';
@@ -11,6 +12,7 @@ import { StoreAboutPage } from './components/storefront/StoreAboutPage';
 import { StoreCatalogPage } from './components/storefront/StoreCatalogPage';
 import { StoreDownloadsPage } from './components/storefront/StoreDownloadsPage';
 import { StoreSupportPage } from './components/storefront/StoreSupportPage';
+import { AppManagerPage } from './components/storefront/AppManagerPage';
 
 const LANG_STORAGE_KEY = 'waddah_ai_lang';
 
@@ -22,6 +24,7 @@ const ROUTE_TO_HASH: Record<AppRoute, string> = {
   support: '#/support',
   'brand-guide': '#/brand-guide',
   'visual-quality-review': '#/visual-quality-review',
+  manage: '#/manage',
 };
 
 function parseRouteFromHash(rawHash: string): AppRoute {
@@ -39,6 +42,8 @@ function parseRouteFromHash(rawHash: string): AppRoute {
       return 'brand-guide';
     case 'visual-quality-review':
       return 'visual-quality-review';
+    case 'manage':
+      return 'manage';
     default:
       return 'home';
   }
@@ -65,11 +70,19 @@ function getPageTitle(route: AppRoute, lang: Language): string {
     case 'about':
       return isAr ? 'WADDAH AI — من نحن والمؤسس' : 'WADDAH AI — About & Founder';
     case 'store':
-      return isAr ? 'WADDAH AI — متجر التطبيقات' : 'WADDAH AI — Application Store';
+      return isAr
+        ? 'WADDAH AI — متجر التطبيقات والمنتجات الرقمية'
+        : 'WADDAH AI — Storefront & Digital Catalog';
     case 'downloads':
-      return isAr ? 'WADDAH AI — مركز التحميل' : 'WADDAH AI — Download Center';
+      return isAr
+        ? 'WADDAH AI — مركز التحميل والتحديثات'
+        : 'WADDAH AI — Download Center & Updates';
     case 'support':
       return isAr ? 'WADDAH AI — الدعم والتواصل' : 'WADDAH AI — Support & Contact';
+    case 'manage':
+      return isAr
+        ? 'WADDAH AI — إدارة التطبيقات والكتالوج'
+        : 'WADDAH AI — App Manager';
     default:
       return isAr
         ? 'WADDAH AI — الموقع الرسمي ومتجر التطبيقات'
@@ -77,12 +90,17 @@ function getPageTitle(route: AppRoute, lang: Language): string {
   }
 }
 
-export default function App() {
+function AppShell() {
+  const { items } = useProducts();
   const [lang, setLang] = useState<Language>(getInitialLanguage);
   const [route, setRoute] = useState<AppRoute>(() =>
     parseRouteFromHash(window.location.hash)
   );
-  const [selectedProduct, setSelectedProduct] = useState<StoreProduct | null>(null);
+  const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
+
+  const selectedProduct = selectedProductId
+    ? items.find((item) => item.id === selectedProductId) ?? null
+    : null;
 
   useEffect(() => {
     const onHashChange = () => {
@@ -118,6 +136,10 @@ export default function App() {
     }
   };
 
+  const handleSelectProduct = (product: StoreProduct) => {
+    setSelectedProductId(product.id);
+  };
+
   const isAr = lang === 'ar';
 
   return (
@@ -138,7 +160,7 @@ export default function App() {
           <StoreHomePage
             lang={lang}
             onNavigate={navigate}
-            onSelectProduct={setSelectedProduct}
+            onSelectProduct={handleSelectProduct}
           />
         )}
 
@@ -149,18 +171,25 @@ export default function App() {
         {route === 'store' && (
           <StoreCatalogPage
             lang={lang}
-            onSelectProduct={setSelectedProduct}
+            onSelectProduct={handleSelectProduct}
           />
         )}
 
         {route === 'downloads' && (
           <StoreDownloadsPage
             lang={lang}
-            onSelectProduct={setSelectedProduct}
+            onSelectProduct={handleSelectProduct}
           />
         )}
 
         {route === 'support' && <StoreSupportPage lang={lang} />}
+
+        {route === 'manage' && (
+          <AppManagerPage
+            lang={lang}
+            onOpenCatalog={() => navigate('store')}
+          />
+        )}
 
         {route === 'brand-guide' && (
           <BrandManualPage
@@ -183,8 +212,16 @@ export default function App() {
       <ProductDetailModal
         product={selectedProduct}
         lang={lang}
-        onClose={() => setSelectedProduct(null)}
+        onClose={() => setSelectedProductId(null)}
       />
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <ProductsProvider>
+      <AppShell />
+    </ProductsProvider>
   );
 }

@@ -3,10 +3,12 @@ import { BRAND_META, FOCUS_AREAS, Language } from '../../data/brandData';
 import {
   OFFICIAL_ASSETS,
   PRODUCT_CATEGORIES,
-  STORE_PRODUCTS,
+  RELEASE_STATUS_META,
   StoreProduct,
 } from '../../data/products';
+import { useProducts } from '../../context/ProductsContext';
 import { AppRoute } from './SiteHeader';
+import { ItemIcon } from './ItemIcon';
 
 interface StoreHomePageProps {
   lang: Language;
@@ -21,6 +23,7 @@ export function StoreHomePage({
 }: StoreHomePageProps) {
   const isAr = lang === 'ar';
   const ForwardIcon = isAr ? ArrowLeft : ArrowRight;
+  const { apps, services } = useProducts();
 
   return (
     <main>
@@ -54,8 +57,8 @@ export function StoreHomePage({
 
               <p className="mt-6 text-sm sm:text-base text-[#A9B7C6] leading-relaxed max-w-xl">
                 {isAr
-                  ? 'الموقع الرسمي ومتجر التطبيقات للعلامة الأم WADDAH AI. نطوّر حلول ذكاء اصطناعي وتقنيات تعليمية ومنتجات رقمية عملية تحافظ على استقلال هويتها وتعمل تحت اعتماد واحد موثوق.'
-                  : 'The official website and application storefront for WADDAH AI. We build practical AI, educational, and productivity software—each preserving its own visual identity under one disciplined endorsement.'}
+                  ? 'الموقع الرسمي ومتجر التطبيقات للعلامة الأم WADDAH AI. نطوّر حلول ذكاء اصطناعي وتقنيات تعليمية وأدوات رقمية عملية تحافظ على استقلال هويتها وتعمل تحت اعتماد واحد موثوق.'
+                  : 'The official website and application storefront for WADDAH AI. We build practical AI, educational, and digital tools—each preserving its own visual identity under one disciplined endorsement.'}
               </p>
 
               {/* Primary CTAs */}
@@ -66,7 +69,7 @@ export function StoreHomePage({
                   className="inline-flex items-center gap-2 px-5 py-3 text-xs sm:text-sm font-semibold bg-[#E8B84A] text-[#080D16] hover:bg-[#F0C764] transition-colors whitespace-nowrap cursor-pointer"
                 >
                   <Store className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>{isAr ? 'تصفح متجر التطبيقات' : 'Explore App Store'}</span>
+                  <span>{isAr ? 'تصفح المتجر الكامل' : 'Explore Full Store'}</span>
                   <ForwardIcon className="w-4 h-4 shrink-0" aria-hidden="true" />
                 </button>
 
@@ -76,7 +79,7 @@ export function StoreHomePage({
                   className="inline-flex items-center gap-2 px-5 py-3 text-xs sm:text-sm font-medium border border-[#F5F7FA]/20 text-[#F5F7FA] hover:border-[#E8B84A] transition-colors whitespace-nowrap cursor-pointer"
                 >
                   <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>{isAr ? 'مركز التحميل' : 'Download Center'}</span>
+                  <span>{isAr ? 'مركز التحميل والتحديثات' : 'Downloads & Updates'}</span>
                 </button>
               </div>
             </div>
@@ -99,8 +102,8 @@ export function StoreHomePage({
                   </span>
                   <span>
                     {isAr
-                      ? `${STORE_PRODUCTS.length} منتجات معتمدة ضمن المحفظة الأولى`
-                      : `${STORE_PRODUCTS.length} endorsed products in the initial suite`}
+                      ? `${apps.length} تطبيقات · ${services.length} منتجات رقمية وخدمات`
+                      : `${apps.length} Apps · ${services.length} Digital Products & Services`}
                   </span>
                 </div>
               </div>
@@ -121,14 +124,14 @@ export function StoreHomePage({
             </div>
             <p className="text-xs sm:text-sm text-[#A9B7C6]">
               {isAr
-                ? 'يحمل كل تطبيق مستقل ختم الاعتماد الرسمي للعلامة الأم لضمان الجودة والموثوقية والاتساق.'
-                : 'Every independent product carries the parent brand endorsement for quality, clarity, and trust.'}
+                ? 'يحمل كل تطبيق ومنتج رقمي مستقل ختم الاعتماد الرسمي للعلامة الأم لضمان الجودة والموثوقية والاتساق.'
+                : 'Every independent app and digital tool carries the parent brand endorsement for quality, clarity, and trust.'}
             </p>
           </div>
         </div>
       </section>
 
-      {/* Featured 4 Products Grid */}
+      {/* Featured 5 Applications Grid */}
       <section className="py-14 sm:py-20 border-t border-[#F5F7FA]/10 bg-[#0A101B]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
           <div className="flex flex-wrap items-end justify-between gap-6 mb-10">
@@ -138,17 +141,17 @@ export function StoreHomePage({
                   isAr ? '' : 'tracking-[0.2em] uppercase'
                 }`}
               >
-                {isAr ? 'المحفظة الحالية' : 'Featured Portfolio'}
+                {isAr ? 'التطبيقات الرسمية' : 'Official Applications'}
               </p>
               <h2 className="mt-2.5 text-2xl sm:text-3xl lg:text-4xl font-semibold text-[#F5F7FA] leading-snug">
                 {isAr
-                  ? 'التطبيقات المعتمدة تحت WADDAH AI'
-                  : 'Endorsed Applications Under WADDAH AI'}
+                  ? `التطبيقات المعتمدة (${apps.length}) تحت WADDAH AI`
+                  : `Endorsed Applications (${apps.length}) Under WADDAH AI`}
               </h2>
               <p className="mt-3 text-sm sm:text-base text-[#A9B7C6] leading-relaxed">
                 {isAr
-                  ? 'أربعة منتجات مستقلة في مجالات التعليم الذكي وتعليم الأطفال والتعليم المدرسي والإنتاجية، مع بنية جاهزة للتوسع مستقبلاً.'
-                  : 'Four independent applications across smart education, kids learning, school tutoring, and digital focus—structured to scale to dozens more.'}
+                  ? 'خمسة تطبيقات مستقلة في التعليم الذكي وتعليم الأطفال والتعليم المدرسي والإنتاجية والصدقة الجارية والأذكار.'
+                  : 'Five independent applications spanning smart education, school tutoring, kids learning, digital focus, and ongoing charity & Adhkar.'}
               </p>
             </div>
 
@@ -162,59 +165,42 @@ export function StoreHomePage({
             </button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {STORE_PRODUCTS.map((product) => {
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {apps.map((product) => {
               const cat = PRODUCT_CATEGORIES.find((c) => c.id === product.category);
+              const releaseMeta = RELEASE_STATUS_META[product.releaseStatus];
               return (
                 <article
                   key={product.id}
                   className="border border-[#F5F7FA]/10 bg-[#0E1522] flex flex-col hover:border-[#E8B84A]/50 transition-colors"
                 >
                   <div className="p-6 flex-1 flex flex-col">
-                    <div className="flex items-start justify-between gap-4">
-                      <div className="flex items-center gap-4 min-w-0">
-                        <div
-                          className="w-12 h-12 flex items-center justify-center border shrink-0 font-bold text-base"
-                          style={{
-                            backgroundColor: product.surfaceHex,
-                            color: product.textHex,
-                            borderColor: `${product.accentHex}70`,
-                          }}
-                          aria-hidden="true"
-                        >
-                          {product.iconText}
-                        </div>
-                        <div className="min-w-0">
-                          <h3 className="text-lg font-semibold text-[#F5F7FA] leading-snug">
-                            {isAr ? product.displayTitleAr : product.displayTitleEn}
-                          </h3>
-                          <p className="mt-1 text-xs text-[#A9B7C6]">
-                            <span>{cat ? (isAr ? cat.labelAr : cat.labelEn) : product.category}</span>
-                            <span className="mx-1.5" aria-hidden="true">·</span>
-                            <span dir="ltr" className="font-mono">
-                              {product.platforms.join(' / ')}
-                            </span>
-                          </p>
-                        </div>
-                      </div>
+                    <div className="flex items-start justify-between gap-3">
+                      <ItemIcon product={product} sizeClass="w-12 h-12" textSizeClass="text-sm" />
                       <span dir="ltr" className="font-mono text-xs text-[#E8B84A] tabular-nums shrink-0">
                         {product.index}
                       </span>
                     </div>
 
-                    <p className="mt-4 text-sm text-[#A9B7C6] leading-relaxed flex-1">
+                    <h3 className="mt-4 text-lg font-semibold text-[#F5F7FA] leading-snug">
+                      {isAr ? product.displayTitleAr : product.displayTitleEn}
+                    </h3>
+                    <p className="mt-1 text-xs text-[#A9B7C6]">
+                      <span>{cat ? (isAr ? cat.labelAr : cat.labelEn) : product.category}</span>
+                      <span className="mx-1.5" aria-hidden="true">·</span>
+                      <span className="text-[#E8B84A]/90">
+                        {isAr ? releaseMeta.labelAr : releaseMeta.labelEn}
+                      </span>
+                    </p>
+
+                    <p className="mt-3.5 text-sm text-[#A9B7C6] leading-relaxed flex-1">
                       {isAr ? product.shortDescAr : product.shortDescEn}
                     </p>
 
-                    <div className="mt-5 pt-4 border-t border-[#F5F7FA]/10 flex flex-wrap items-center justify-between gap-3">
-                      <div dir="ltr" className="inline-flex items-center gap-2 text-xs text-[#A9B7C6]">
-                        <img
-                          src={OFFICIAL_ASSETS.monogramDark}
-                          alt=""
-                          className="w-3.5 h-3.5 object-contain shrink-0"
-                        />
-                        <span>{product.endorsement}</span>
-                      </div>
+                    <div className="mt-5 pt-4 border-t border-[#F5F7FA]/10 flex items-center justify-between gap-3">
+                      <span dir="ltr" className="font-mono text-xs text-[#A9B7C6]">
+                        v{product.version}
+                      </span>
 
                       <button
                         type="button"
@@ -229,6 +215,33 @@ export function StoreHomePage({
                 </article>
               );
             })}
+
+            {/* Digital Products & Services Summary Tile */}
+            <article className="border border-[#E8B84A]/30 bg-[#080D16] p-6 flex flex-col justify-between gap-5">
+              <div>
+                <p className="text-xs font-medium text-[#E8B84A]">
+                  {isAr ? 'المنتجات الرقمية والخدمات' : 'Digital Products & Services'}
+                </p>
+                <h3 className="mt-2.5 text-xl font-semibold text-[#F5F7FA] leading-snug">
+                  {isAr
+                    ? `${services.length} أدوات Excel وSheets وخدمات تقنية`
+                    : `${services.length} Excel, Sheets & Tech Services`}
+                </h3>
+                <p className="mt-3 text-sm text-[#A9B7C6] leading-relaxed">
+                  {isAr
+                    ? 'قوالب إدارة الإعلانات والمخزون والأرباح والمبيعات وحقيبة التجارة الإلكترونية، إضافة إلى خدمة السيرة الذاتية الذكية وأنظمة الشبكات.'
+                    : 'Ad budget, inventory, net profit, CRM, and e-commerce spreadsheet systems alongside Smart CV and SMART-HOTSPOT-PRO services.'}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigate('store')}
+                className="self-start inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold bg-[#123D63] text-[#F5F7FA] border border-[#E8B84A]/40 hover:border-[#E8B84A] transition-colors cursor-pointer"
+              >
+                <span>{isAr ? 'استعراض في المتجر' : 'Browse in Store'}</span>
+                <ForwardIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              </button>
+            </article>
           </div>
         </div>
       </section>

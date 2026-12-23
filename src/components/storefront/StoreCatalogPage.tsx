@@ -2,30 +2,58 @@ import { useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, Search } from 'lucide-react';
 import { Language } from '../../data/brandData';
 import {
+  ItemType,
   OFFICIAL_ASSETS,
   PRODUCT_CATEGORIES,
   ProductCategoryId,
-  STORE_PRODUCTS,
+  RELEASE_STATUS_META,
   StoreProduct,
 } from '../../data/products';
+import { useProducts } from '../../context/ProductsContext';
+import { ItemIcon } from './ItemIcon';
 
 interface StoreCatalogPageProps {
   lang: Language;
   onSelectProduct: (product: StoreProduct) => void;
 }
 
+type TypeFilter = 'all' | ItemType;
+
 export function StoreCatalogPage({ lang, onSelectProduct }: StoreCatalogPageProps) {
   const isAr = lang === 'ar';
   const ForwardIcon = isAr ? ArrowLeft : ArrowRight;
+  const { items, apps, services } = useProducts();
+
+  const [typeFilter, setTypeFilter] = useState<TypeFilter>('all');
   const [selectedCategory, setSelectedCategory] = useState<ProductCategoryId>('all');
   const [searchQuery, setSearchQuery] = useState('');
 
+  const availableCategories = useMemo(() => {
+    if (typeFilter === 'all') return PRODUCT_CATEGORIES;
+    return PRODUCT_CATEGORIES.filter(
+      (cat) => cat.scope === 'all' || cat.scope === typeFilter
+    );
+  }, [typeFilter]);
+
+  const handleTypeChange = (nextType: TypeFilter) => {
+    setTypeFilter(nextType);
+    if (nextType === 'all') return;
+    const catStillValid = PRODUCT_CATEGORIES.some(
+      (c) =>
+        c.id === selectedCategory && (c.scope === 'all' || c.scope === nextType)
+    );
+    if (!catStillValid) {
+      setSelectedCategory('all');
+    }
+  };
+
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return STORE_PRODUCTS.filter((product) => {
-      const matchesCategory =
-        selectedCategory === 'all' || product.category === selectedCategory;
-      if (!matchesCategory) return false;
+    return items.filter((product) => {
+      if (typeFilter !== 'all' && product.itemType !== typeFilter) return false;
+      if (selectedCategory !== 'all' && product.category !== selectedCategory) {
+        return false;
+      }
       if (!q) return true;
       return (
         product.nameAr.toLowerCase().includes(q) ||
@@ -34,13 +62,17 @@ export function StoreCatalogPage({ lang, onSelectProduct }: StoreCatalogPageProp
         product.displayTitleEn.toLowerCase().includes(q) ||
         product.shortDescAr.toLowerCase().includes(q) ||
         product.shortDescEn.toLowerCase().includes(q) ||
+        product.fullDescriptionAr.toLowerCase().includes(q) ||
+        product.fullDescriptionEn.toLowerCase().includes(q) ||
         product.audienceAr.toLowerCase().includes(q) ||
         product.audienceEn.toLowerCase().includes(q)
       );
     });
-  }, [selectedCategory, searchQuery]);
+  }, [items, typeFilter, selectedCategory, searchQuery]);
 
-  const activeCategoryMeta = PRODUCT_CATEGORIES.find((c) => c.id === selectedCategory);
+  const activeCategoryMeta = PRODUCT_CATEGORIES.find(
+    (c) => c.id === selectedCategory
+  );
 
   return (
     <main>
@@ -54,7 +86,7 @@ export function StoreCatalogPage({ lang, onSelectProduct }: StoreCatalogPageProp
                   isAr ? '' : 'tracking-[0.2em] uppercase'
                 }`}
               >
-                {isAr ? 'متجر التطبيقات الرسمي' : 'Official Application Storefront'}
+                {isAr ? 'متجر التطبيقات والمنتجات الرقمية' : 'Official Storefront & Digital Catalog'}
               </p>
               <h1 className="mt-3 text-3xl sm:text-4xl lg:text-5xl font-bold text-[#F5F7FA] leading-tight">
                 {isAr ? 'كتالوج منتجات WADDAH AI' : 'WADDAH AI Product Catalog'}
@@ -71,7 +103,7 @@ export function StoreCatalogPage({ lang, onSelectProduct }: StoreCatalogPageProp
             {/* Search Input */}
             <div className="w-full lg:w-80">
               <label htmlFor="store-search" className="sr-only">
-                {isAr ? 'ابحث في التطبيقات' : 'Search applications'}
+                {isAr ? 'ابحث في الكتالوج' : 'Search catalog'}
               </label>
               <div className="relative">
                 <Search
@@ -86,7 +118,9 @@ export function StoreCatalogPage({ lang, onSelectProduct }: StoreCatalogPageProp
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder={
-                    isAr ? 'ابحث بالاسم أو الوصف...' : 'Search by name or focus...'
+                    isAr
+                      ? 'ابحث عن تطبيق أو شيت أو خدمة...'
+                      : 'Search apps, sheets, or services...'
                   }
                   className={`w-full bg-[#0E1522] border border-[#F5F7FA]/15 py-2.5 text-sm text-[#F5F7FA] placeholder:text-[#A9B7C6]/70 focus:outline-none focus:border-[#E8B84A] transition-colors ${
                     isAr ? 'pr-10 pl-3.5' : 'pl-10 pr-3.5'
@@ -96,29 +130,46 @@ export function StoreCatalogPage({ lang, onSelectProduct }: StoreCatalogPageProp
             </div>
           </div>
 
-          {/* Filter Tabs */}
-          <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
+          {/* Primary Type Switcher: Apps vs Digital Products & Services */}
+          <div className="mt-8 pb-6 border-b border-[#F5F7FA]/10 flex flex-wrap items-center justify-between gap-4">
             <div
-              role="tablist"
-              aria-label={isAr ? 'تصنيفات التطبيقات' : 'Application categories'}
-              className="flex flex-wrap items-center gap-2"
+              role="group"
+              aria-label={isAr ? 'نوع العنصر' : 'Item type filter'}
+              className="grid grid-cols-1 sm:inline-flex w-full sm:w-auto border border-[#F5F7FA]/15 bg-[#0E1522] p-1 gap-1"
             >
-              {PRODUCT_CATEGORIES.map((category) => {
-                const isActive = selectedCategory === category.id;
+              {(
+                [
+                  {
+                    id: 'all' as TypeFilter,
+                    ar: `الكل (${items.length})`,
+                    en: `All (${items.length})`,
+                  },
+                  {
+                    id: 'app' as TypeFilter,
+                    ar: `التطبيقات (${apps.length})`,
+                    en: `Applications (${apps.length})`,
+                  },
+                  {
+                    id: 'service-product' as TypeFilter,
+                    ar: `المنتجات الرقمية والخدمات (${services.length})`,
+                    en: `Digital Products & Services (${services.length})`,
+                  },
+                ]
+              ).map((tab) => {
+                const isActive = typeFilter === tab.id;
                 return (
                   <button
-                    key={category.id}
+                    key={tab.id}
                     type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    onClick={() => setSelectedCategory(category.id)}
-                    className={`px-3.5 py-2 text-xs font-medium border transition-colors whitespace-nowrap cursor-pointer ${
+                    aria-pressed={isActive}
+                    onClick={() => handleTypeChange(tab.id)}
+                    className={`px-4 py-2 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                       isActive
-                        ? 'bg-[#E8B84A] text-[#080D16] border-[#E8B84A]'
-                        : 'bg-[#0E1522] text-[#A9B7C6] border-[#F5F7FA]/15 hover:text-[#F5F7FA] hover:border-[#F5F7FA]/35'
+                        ? 'bg-[#E8B84A] text-[#080D16]'
+                        : 'text-[#A9B7C6] hover:text-[#F5F7FA]'
                     }`}
                   >
-                    {isAr ? category.labelAr : category.labelEn}
+                    {isAr ? tab.ar : tab.en}
                   </button>
                 );
               })}
@@ -126,9 +177,36 @@ export function StoreCatalogPage({ lang, onSelectProduct }: StoreCatalogPageProp
 
             <p className="text-xs text-[#A9B7C6] font-mono tabular-nums">
               {isAr
-                ? `النتائج: ${filteredProducts.length} من ${STORE_PRODUCTS.length}`
-                : `Showing ${filteredProducts.length} of ${STORE_PRODUCTS.length}`}
+                ? `النتائج: ${filteredProducts.length} من ${items.length}`
+                : `Showing ${filteredProducts.length} of ${items.length}`}
             </p>
+          </div>
+
+          {/* Sub-Category Filter Tabs */}
+          <div
+            role="tablist"
+            aria-label={isAr ? 'تصنيفات الكتالوج' : 'Catalog categories'}
+            className="mt-5 flex flex-wrap items-center gap-2"
+          >
+            {availableCategories.map((category) => {
+              const isActive = selectedCategory === category.id;
+              return (
+                <button
+                  key={category.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setSelectedCategory(category.id)}
+                  className={`px-3.5 py-2 text-xs font-medium border transition-colors whitespace-nowrap cursor-pointer ${
+                    isActive
+                      ? 'bg-[#123D63] text-[#F5F7FA] border-[#E8B84A]/60'
+                      : 'bg-[#0E1522] text-[#A9B7C6] border-[#F5F7FA]/15 hover:text-[#F5F7FA] hover:border-[#F5F7FA]/35'
+                  }`}
+                >
+                  {isAr ? category.labelAr : category.labelEn}
+                </button>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -140,18 +218,19 @@ export function StoreCatalogPage({ lang, onSelectProduct }: StoreCatalogPageProp
             <div className="border border-[#F5F7FA]/10 bg-[#0E1522] p-10 text-center space-y-3">
               <p className="text-base font-medium text-[#F5F7FA]">
                 {isAr
-                  ? 'لا توجد تطبيقات مطابقة لمعايير البحث الحالية.'
-                  : 'No applications match your current filter.'}
+                  ? 'لا توجد عناصر مطابقة لمعايير البحث الحالية.'
+                  : 'No catalog items match your current filter.'}
               </p>
               <button
                 type="button"
                 onClick={() => {
+                  setTypeFilter('all');
                   setSelectedCategory('all');
                   setSearchQuery('');
                 }}
                 className="text-xs font-semibold text-[#E8B84A] hover:text-[#F0C764] transition-colors cursor-pointer"
               >
-                {isAr ? 'إعادة ضبط البحث والتصنيف' : 'Reset filter & search'}
+                {isAr ? 'إعادة ضبط البحث والتصنيف' : 'Reset filters & search'}
               </button>
             </div>
           ) : (
@@ -160,40 +239,38 @@ export function StoreCatalogPage({ lang, onSelectProduct }: StoreCatalogPageProp
                 const category = PRODUCT_CATEGORIES.find(
                   (c) => c.id === product.category
                 );
+                const releaseMeta = RELEASE_STATUS_META[product.releaseStatus];
+                const typeLabel =
+                  product.itemType === 'app'
+                    ? isAr
+                      ? 'تطبيق'
+                      : 'App'
+                    : isAr
+                    ? 'منتج رقمي / خدمة'
+                    : 'Digital Product / Service';
+
                 return (
                   <article
                     key={product.id}
                     className="border border-[#F5F7FA]/10 bg-[#0E1522] flex flex-col hover:border-[#E8B84A]/50 transition-colors"
                   >
-                    {/* Preview Header Strip */}
+                    {/* Header */}
                     <div className="p-6 border-b border-[#F5F7FA]/10 flex items-start justify-between gap-4">
                       <div className="flex items-center gap-4 min-w-0">
-                        <div
-                          className="w-14 h-14 flex items-center justify-center border shrink-0 font-bold text-lg"
-                          style={{
-                            backgroundColor: product.surfaceHex,
-                            color: product.textHex,
-                            borderColor: `${product.accentHex}75`,
-                          }}
-                          aria-hidden="true"
-                        >
-                          {product.iconText}
-                        </div>
+                        <ItemIcon product={product} sizeClass="w-14 h-14" textSizeClass="text-lg" />
                         <div className="min-w-0">
-                          <h2 className="text-xl font-semibold text-[#F5F7FA] leading-snug">
+                          <h2 className="text-lg sm:text-xl font-semibold text-[#F5F7FA] leading-snug">
                             {isAr ? product.displayTitleAr : product.displayTitleEn}
                           </h2>
                           <p className="mt-1 text-xs text-[#A9B7C6]">
+                            <span className="text-[#E8B84A]/95">{typeLabel}</span>
+                            <span className="mx-1.5" aria-hidden="true">·</span>
                             <span>
                               {category
                                 ? isAr
                                   ? category.labelAr
                                   : category.labelEn
                                 : product.category}
-                            </span>
-                            <span className="mx-1.5" aria-hidden="true">·</span>
-                            <span dir="ltr" className="font-mono">
-                              {product.version}
                             </span>
                           </p>
                         </div>
@@ -209,21 +286,39 @@ export function StoreCatalogPage({ lang, onSelectProduct }: StoreCatalogPageProp
                         {isAr ? product.shortDescAr : product.shortDescEn}
                       </p>
 
-                      <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs border-t border-[#F5F7FA]/10 pt-4">
+                      <dl className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs border-t border-[#F5F7FA]/10 pt-4">
                         <div>
                           <dt className="text-[#A9B7C6]">
-                            {isAr ? 'المنصات' : 'Platforms'}
+                            {isAr ? 'الإصدار' : 'Version'}
                           </dt>
-                          <dd dir="ltr" className={`mt-1 font-mono text-[#F5F7FA] ${isAr ? 'text-right' : 'text-left'}`}>
-                            {product.platforms.join(' · ')}
+                          <dd
+                            dir="ltr"
+                            className={`mt-1 font-mono text-[#F5F7FA] ${
+                              isAr ? 'text-right' : 'text-left'
+                            }`}
+                          >
+                            {product.version}
                           </dd>
                         </div>
                         <div>
                           <dt className="text-[#A9B7C6]">
-                            {isAr ? 'حالة الإصدار' : 'Release Status'}
+                            {isAr ? 'حالة الإصدار' : 'Status'}
                           </dt>
                           <dd className="mt-1 text-[#E8B84A]">
-                            {isAr ? product.statusLabelAr : product.statusLabelEn}
+                            {isAr ? releaseMeta.labelAr : releaseMeta.labelEn}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="text-[#A9B7C6]">
+                            {isAr ? 'آخر تحديث' : 'Last Updated'}
+                          </dt>
+                          <dd
+                            dir="ltr"
+                            className={`mt-1 font-mono tabular-nums text-[#F5F7FA] ${
+                              isAr ? 'text-right' : 'text-left'
+                            }`}
+                          >
+                            {product.lastUpdated}
                           </dd>
                         </div>
                       </dl>
@@ -244,7 +339,7 @@ export function StoreCatalogPage({ lang, onSelectProduct }: StoreCatalogPageProp
                           onClick={() => onSelectProduct(product)}
                           className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold bg-[#E8B84A] text-[#080D16] hover:bg-[#F0C764] transition-colors whitespace-nowrap cursor-pointer"
                         >
-                          <span>{isAr ? 'التفاصيل والمعاينة' : 'Details & Preview'}</span>
+                          <span>{isAr ? 'التفاصيل والتحديثات' : 'Details & Updates'}</span>
                           <ForwardIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                         </button>
                       </div>

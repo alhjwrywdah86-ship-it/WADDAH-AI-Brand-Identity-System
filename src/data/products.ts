@@ -1,11 +1,30 @@
+export type ItemType = 'app' | 'service-product';
+
 export type ProductCategoryId =
   | 'all'
   | 'smart-education'
-  | 'kids-education'
   | 'school-education'
-  | 'productivity-health';
+  | 'kids-education'
+  | 'productivity-health'
+  | 'charity-adhkar'
+  | 'excel-sheets'
+  | 'digital-services';
 
-export type ReleaseStatus = 'in-preparation' | 'testing' | 'planned' | 'live';
+export type ReleaseStatus =
+  | 'in-development'
+  | 'beta'
+  | 'web-live'
+  | 'play-store-ready'
+  | 'published';
+
+export interface ChangelogEntry {
+  version: string;
+  date: string;
+  titleAr: string;
+  titleEn: string;
+  notesAr: string[];
+  notesEn: string[];
+}
 
 export interface ProductCategory {
   id: ProductCategoryId;
@@ -13,12 +32,14 @@ export interface ProductCategory {
   labelEn: string;
   descriptionAr: string;
   descriptionEn: string;
+  scope: 'all' | ItemType;
 }
 
 export interface StoreProduct {
   id: string;
   slug: string;
   index: string;
+  itemType: ItemType;
   category: Exclude<ProductCategoryId, 'all'>;
   nameAr: string;
   nameEn: string;
@@ -26,22 +47,31 @@ export interface StoreProduct {
   displayTitleEn: string;
   shortDescAr: string;
   shortDescEn: string;
+  /** Legacy alias kept synced with fullDescriptionAr/En for backward compatibility */
   fullDescAr: string;
   fullDescEn: string;
+  fullDescriptionAr: string;
+  fullDescriptionEn: string;
   featuresAr: string[];
   featuresEn: string[];
+  /** Official icon/logo URL or relative path; falls back cleanly to monogram badge when null */
+  iconUrl: string | null;
   accentHex: string;
   surfaceHex: string;
   textHex: string;
   iconText: string;
   version: string;
-  platforms: Array<'Android' | 'Web'>;
-  androidFormat: 'APK / AAB Planned' | 'AAB Preparing' | 'Web + Android Planned';
+  platforms: Array<'Android' | 'Web' | 'Excel / Sheets' | 'Service'>;
+  androidFormat: string;
+  releaseStatus: ReleaseStatus;
+  /** Kept for compatibility with earlier components */
   googlePlayStatus: ReleaseStatus;
   statusLabelAr: string;
   statusLabelEn: string;
+  lastUpdated: string;
+  changelog: ChangelogEntry[];
   /**
-   * Optional real URLs to enable once products launch.
+   * Optional real URLs to enable once items launch.
    * Keep null until officially verified — never insert placeholder/fake URLs.
    */
   webLaunchUrl: string | null;
@@ -53,13 +83,40 @@ export interface StoreProduct {
   previewImagePath: string;
 }
 
+export const RELEASE_STATUS_META: Record<
+  ReleaseStatus,
+  { labelAr: string; labelEn: string }
+> = {
+  'in-development': {
+    labelAr: 'قيد التطوير',
+    labelEn: 'In Development',
+  },
+  beta: {
+    labelAr: 'نسخة تجريبية (Beta)',
+    labelEn: 'Beta Testing',
+  },
+  'web-live': {
+    labelAr: 'متاح على الويب',
+    labelEn: 'Web Live',
+  },
+  'play-store-ready': {
+    labelAr: 'جاهز لمتجر Google Play',
+    labelEn: 'Play Store Ready',
+  },
+  published: {
+    labelAr: 'منشور ومتاح',
+    labelEn: 'Published',
+  },
+};
+
 export const PRODUCT_CATEGORIES: ProductCategory[] = [
   {
     id: 'all',
     labelAr: 'الكل',
     labelEn: 'All',
-    descriptionAr: 'جميع المنتجات والتطبيقات المعتمدة تحت علامة WADDAH AI.',
-    descriptionEn: 'All independent products endorsed under WADDAH AI.',
+    descriptionAr: 'جميع التطبيقات والمنتجات الرقمية والخدمات المعتمدة تحت علامة WADDAH AI.',
+    descriptionEn: 'All applications, digital products, and services endorsed under WADDAH AI.',
+    scope: 'all',
   },
   {
     id: 'smart-education',
@@ -67,13 +124,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
     labelEn: 'Smart Education',
     descriptionAr: 'أدوات ذكية تساعد المعلمين والمهنيين في بناء وتنظيم المحتوى التعليمي.',
     descriptionEn: 'Intelligent tools empowering educators with structured teaching workflows.',
-  },
-  {
-    id: 'kids-education',
-    labelAr: 'تعليم الأطفال',
-    labelEn: 'Kids Education',
-    descriptionAr: 'تجارب تعليمية آمنة ودافئة مصممة للأطفال وأولياء الأمور.',
-    descriptionEn: 'Safe, warm, parent-trusted early learning experiences for children.',
+    scope: 'app',
   },
   {
     id: 'school-education',
@@ -81,6 +132,15 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
     labelEn: 'School Education',
     descriptionAr: 'مساعدات دراسية منهجية تدعم الطلاب في المذاكرة اليومية والفهم العميق.',
     descriptionEn: 'Structured tutoring utilities supporting daily student study sessions.',
+    scope: 'app',
+  },
+  {
+    id: 'kids-education',
+    labelAr: 'تعليم الأطفال',
+    labelEn: 'Kids Education',
+    descriptionAr: 'تجارب تعليمية آمنة ودافئة مصممة للأطفال وأولياء الأمور.',
+    descriptionEn: 'Safe, warm, parent-trusted early learning experiences for children.',
+    scope: 'app',
   },
   {
     id: 'productivity-health',
@@ -88,18 +148,50 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
     labelEn: 'Productivity & Digital Health',
     descriptionAr: 'حلول هادئة ومنضبطة لاستعادة التركيز والسيطرة على الوقت الرقمي.',
     descriptionEn: 'Calm, disciplined utilities built to restore focus and digital wellbeing.',
+    scope: 'app',
+  },
+  {
+    id: 'charity-adhkar',
+    labelAr: 'الصدقة الجارية والأذكار',
+    labelEn: 'Charity & Adhkar',
+    descriptionAr: 'منصة هادئة للصدقة الجارية والتذكير بالأذكار اليومية بصورة مريحة وموثوقة.',
+    descriptionEn: 'A serene platform dedicated to ongoing charity and automated daily remembrance.',
+    scope: 'app',
+  },
+  {
+    id: 'excel-sheets',
+    labelAr: 'قوالب Excel و Sheets',
+    labelEn: 'Excel & Sheets Tools',
+    descriptionAr: 'أنظمة وجداول ذكية لإدارة الإعلانات والمخزون والأرباح والمبيعات والتجارة الإلكترونية.',
+    descriptionEn: 'Practical spreadsheet systems and toolkits for ads, inventory, profit, and e-commerce.',
+    scope: 'service-product',
+  },
+  {
+    id: 'digital-services',
+    labelAr: 'الخدمات التقنية والرقمية',
+    labelEn: 'Digital & Tech Services',
+    descriptionAr: 'خدمات احترافية تشمل السيرة الذاتية الذكية وأنظمة وتجهيزات الشبكات.',
+    descriptionEn: 'Professional digital services covering smart CVs and hotspot network systems.',
+    scope: 'service-product',
   },
 ];
 
 /**
- * Single source of truth for the WADDAH AI Storefront.
- * Add future products by appending a new StoreProduct object here.
+ * Single source of truth for the WADDAH AI Catalog:
+ * - 5 Official Applications (itemType: 'app')
+ * - 7 Excel / Google Sheets Digital Tools (itemType: 'service-product')
+ * - 2 Professional Digital Services (itemType: 'service-product')
+ * Zero wedding/dowry items. All live URLs remain null until verified.
  */
 export const STORE_PRODUCTS: StoreProduct[] = [
+  // ===========================================================================
+  // 5 OFFICIAL APPLICATIONS (itemType: 'app')
+  // ===========================================================================
   {
     id: 'arabic-teacher-pro',
     slug: 'arabic-teacher-pro',
     index: '01',
+    itemType: 'app',
     category: 'smart-education',
     nameAr: 'المعلم العربي المحترف',
     nameEn: 'Arabic Teacher Pro',
@@ -113,28 +205,65 @@ export const STORE_PRODUCTS: StoreProduct[] = [
       'تم تصميم تطبيق «المعلم العربي المحترف» ليمنح المعلم أدوات عملية واضحة ترفع جودة التخطيط الدراسي وتوفر الوقت في إعداد الأنشطة والتقييمات، مع الحفاظ على لغة عربية سليمة وتجربة استخدام هادئة على الهاتف والويب.',
     fullDescEn:
       'Arabic Teacher Pro provides practical, structured workflows that help educators save preparation time and deliver clearer lessons, activities, and assessments with clean Arabic readability across mobile and web.',
+    fullDescriptionAr:
+      'تم تصميم تطبيق «المعلم العربي المحترف» ليمنح المعلم أدوات عملية واضحة ترفع جودة التخطيط الدراسي وتوفر الوقت في إعداد الأنشطة والتقييمات وأوراق العمل، مع الحفاظ على لغة عربية سليمة وتجربة استخدام هادئة وموثوقة على الهاتف والويب.',
+    fullDescriptionEn:
+      'Arabic Teacher Pro provides practical, structured workflows that help Arabic educators save preparation time and craft clearer lesson plans, classroom activities, worksheets, and assessments across mobile and web.',
     featuresAr: [
       'إعداد خطط الدروس والأنشطة التعليمية بطريقة منظمة.',
       'صياغة تعليمية عربية واضحة ومناسبة للمراحل الدراسية المختلفة.',
-      'واجهة خفيفة ومريحة للاستخدام اليومي على أجهزة Android.',
+      'توليد نماذج أسئلة وتقييمات سريعة قابلة للتخصيص.',
+      'واجهة خفيفة ومريحة للاستخدام اليومي على أجهزة Android والويب.',
       'هوية تعليمية مستقلة مدعومة باعتماد A WADDAH AI Product.',
     ],
     featuresEn: [
       'Structured lesson plan and classroom activity workflows.',
       'Clear Arabic educational phrasing tailored for teaching contexts.',
+      'Customizable quick assessment and quiz preparation templates.',
       'Lightweight interface built for daily Android and web use.',
       'Independent academic identity carrying A WADDAH AI Product.',
     ],
+    iconUrl: null,
     accentHex: '#2F6F5E',
     surfaceHex: '#10201C',
     textHex: '#F2F7F5',
     iconText: 'م ع',
-    version: '1.0 (Prep)',
+    version: '1.0.0-dev',
     platforms: ['Android', 'Web'],
     androidFormat: 'AAB Preparing',
-    googlePlayStatus: 'in-preparation',
-    statusLabelAr: 'قيد التجهيز للنشر على Google Play',
-    statusLabelEn: 'Preparing for Google Play',
+    releaseStatus: 'in-development',
+    googlePlayStatus: 'in-development',
+    statusLabelAr: 'قيد التطوير والتجهيز لمتجر Google Play',
+    statusLabelEn: 'In Development · Preparing for Google Play',
+    lastUpdated: '2026-12-23',
+    changelog: [
+      {
+        version: '1.0.0-dev',
+        date: '2026-12-23',
+        titleAr: 'اعتماد البطاقة الرسمية وتحديث سجل الإصدار',
+        titleEn: 'Official catalog listing & release record initialized',
+        notesAr: [
+          'إدراج التطبيق ضمن كتالوج WADDAH AI الرسمي مع توحيد بيانات المنصات.',
+          'تجهيز بنية الأيقونة ووصف المزايا ومسار الإعداد لحزمة Android (AAB).',
+        ],
+        notesEn: [
+          'Registered in the official WADDAH AI catalog with unified platform metadata.',
+          'Prepared icon slot, capability specifications, and Android AAB release path.',
+        ],
+      },
+      {
+        version: '0.9.0-prep',
+        date: '2026-12-10',
+        titleAr: 'تثبيت الهوية البصرية المستقلة للمعلم العربي',
+        titleEn: 'Independent visual identity baseline locked',
+        notesAr: [
+          'تحديد لوحة الألوان التعليمية الهادئة وختم الاعتماد A WADDAH AI Product.',
+        ],
+        notesEn: [
+          'Finalized calm academic accent palette and A WADDAH AI Product endorsement.',
+        ],
+      },
+    ],
     webLaunchUrl: null,
     googlePlayUrl: null,
     apkDownloadUrl: null,
@@ -144,9 +273,83 @@ export const STORE_PRODUCTS: StoreProduct[] = [
     previewImagePath: './brand-assets/marketing/waddah-ai-product-showcase-template.svg',
   },
   {
+    id: 'al-muallim-ai',
+    slug: 'al-muallim-ai',
+    index: '02',
+    itemType: 'app',
+    category: 'school-education',
+    nameAr: 'المدرس الذكي – AL-MUALLIM AI',
+    nameEn: 'AL-MUALLIM AI – Smart Tutor',
+    displayTitleAr: 'المدرس الذكي – AL-MUALLIM AI',
+    displayTitleEn: 'المدرس الذكي – AL-MUALLIM AI',
+    shortDescAr:
+      'مساعد دراسي ذكي وواضح يدعم طلاب المدارس في فهم الدروس والمراجعة اليومية بأسلوب متدرج.',
+    shortDescEn:
+      'A focused, responsive tutoring companion guiding school students through concepts and structured daily revision.',
+    fullDescAr:
+      'يجمع تطبيق «المدرس الذكي – AL-MUALLIM AI» بين الوضوح الأكاديمي وسهولة الوصول عبر الهاتف لتبسيط المفاهيم المدرسية ودعم الطالب في المذاكرة اليومية دون تعقيد في الواجهة أو ازدحام في العناصر.',
+    fullDescEn:
+      'AL-MUALLIM AI combines academic clarity with straightforward mobile usability to break down school topics and support steady revision without distracting interface clutter.',
+    fullDescriptionAr:
+      'يجمع تطبيق «المدرس الذكي – AL-MUALLIM AI» بين الوضوح الأكاديمي وسهولة الوصول عبر الهاتف لتبسيط المفاهيم المدرسية ومرافقة الطالب خطوة بخطوة في المراجعة اليومية وحل التدريبات، مع واجهة هادئة تركز على الفهم والاستيعاب.',
+    fullDescriptionEn:
+      'AL-MUALLIM AI combines academic clarity with straightforward mobile usability to break down school topics step by step, guiding students through daily revision and practice exercises without distracting clutter.',
+    featuresAr: [
+      'تبسيط المفاهيم الدراسية بأسلوب متدرج وسهل المتابعة.',
+      'تنظيم جلسات المراجعة اليومية بوضوح على شاشات الهاتف.',
+      'تدريبات تفاعلية قصيرة تساعد على تثبيت الفهم قبل الاختبارات.',
+      'هوية مدرسية متزنة تتناغم مع الأزرق التقني للعلامة الأم.',
+      'جاهزية لهيكلة Google Play عبر حزم Android القياسية.',
+    ],
+    featuresEn: [
+      'Step-by-step concept explanations built for student comprehension.',
+      'Clear daily study session organization on mobile screens.',
+      'Short revision drills to reinforce mastery ahead of exams.',
+      'Balanced visual tone harmonizing with Deep Tech Blue.',
+      'Structured for standard Android / Google Play deployment.',
+    ],
+    iconUrl: null,
+    accentHex: '#2D6BA3',
+    surfaceHex: '#0F1C2A',
+    textHex: '#F3F7FB',
+    iconText: 'AM',
+    version: '1.0.0-beta',
+    platforms: ['Android', 'Web'],
+    androidFormat: 'APK / AAB Planned',
+    releaseStatus: 'beta',
+    googlePlayStatus: 'beta',
+    statusLabelAr: 'نسخة تجريبية قيد الفحص والتجهيز الداخلي',
+    statusLabelEn: 'Beta · Internal Testing & Preparation',
+    lastUpdated: '2026-12-22',
+    changelog: [
+      {
+        version: '1.0.0-beta',
+        date: '2026-12-22',
+        titleAr: 'الانتقال إلى مرحلة الاختبار الداخلي (Beta)',
+        titleEn: 'Advanced to internal beta testing phase',
+        notesAr: [
+          'مراجعة وضوح الخط العربي وسلاسة التنقل بين المواد المدرسية على الجوال.',
+          'تحديث بطاقة الإصدار داخل مركز التحميل مع توثيق جاهزية البنية.',
+        ],
+        notesEn: [
+          'Reviewed Arabic legibility and subject navigation ergonomics on mobile.',
+          'Updated Download Center release metadata and readiness records.',
+        ],
+      },
+    ],
+    webLaunchUrl: null,
+    googlePlayUrl: null,
+    apkDownloadUrl: null,
+    endorsement: 'A WADDAH AI Product',
+    audienceAr: 'طلاب المدارس بمختلف المراحل الدراسية',
+    audienceEn: 'School students and daily learners',
+    previewImagePath: './brand-assets/marketing/waddah-ai-product-showcase-template.svg',
+  },
+  {
     id: 'nour-kids-ai',
     slug: 'nour-kids-ai',
-    index: '02',
+    index: '03',
+    itemType: 'app',
     category: 'kids-education',
     nameAr: 'NOUR KIDS AI',
     nameEn: 'NOUR KIDS AI',
@@ -160,28 +363,51 @@ export const STORE_PRODUCTS: StoreProduct[] = [
       'يحافظ تطبيق NOUR KIDS AI على شخصية مرئية دافئة ومبسطة بعيدة عن التشتيت، ليقدم للطفل أنشطة تعليمية هادفة ومتدرجة، مع وضع اعتماد WADDAH AI داخل نطاق معلومات أولياء الأمور والخصوصية.',
     fullDescEn:
       'NOUR KIDS AI preserves a calm, child-friendly visual identity free of clutter, delivering guided early-learning activities while presenting WADDAH AI parent-brand trust inside parent information and store metadata.',
+    fullDescriptionAr:
+      'يحافظ تطبيق NOUR KIDS AI على شخصية مرئية دافئة ومبسطة بعيدة عن التشتيت البصري، ليقدم للطفل أنشطة تعليمية هادفة ومتدرجة تنمي المهارات الأساسية بلغة قريبة من عمره، مع إبراز اعتماد WADDAH AI في مساحة معلومات أولياء الأمور.',
+    fullDescriptionEn:
+      'NOUR KIDS AI preserves a calm, child-friendly visual identity free from visual noise, offering guided early-learning activities that build foundational skills while presenting WADDAH AI trust inside parent information and store metadata.',
     featuresAr: [
       'بيئة تعلم مبكر بسيطة ومناسبة لاستيعاب الأطفال.',
       'هوية بصرية دافئة مستقلة عن الألوان الداكنة للعلامة الأم.',
+      'أنشطة تعليمية متدرجة تراعي سرعة تعلم الطفل.',
       'إبراز اعتماد WADDAH AI ضمن نطاق أولياء الأمور وصفحة المتجر.',
       'تصميم متجاوب مهيأ للهواتف الذكية والأجهزة اللوحية.',
     ],
     featuresEn: [
       'Calm, age-appropriate early-learning interface.',
       'Independent warm identity distinct from the parent dark canvas.',
+      'Progressive learning activities paced for young children.',
       'WADDAH AI trust mark positioned for parents and store listings.',
       'Responsive layout suited for phones and tablets.',
     ],
+    iconUrl: null,
     accentHex: '#D97B3F',
     surfaceHex: '#241812',
     textHex: '#FFF8F3',
     iconText: 'NK',
-    version: '1.0 (Prep)',
+    version: '1.0.0-dev',
     platforms: ['Android', 'Web'],
     androidFormat: 'APK / AAB Planned',
-    googlePlayStatus: 'in-preparation',
-    statusLabelAr: 'قيد التجهيز للنشر على Google Play',
-    statusLabelEn: 'Preparing for Google Play',
+    releaseStatus: 'in-development',
+    googlePlayStatus: 'in-development',
+    statusLabelAr: 'قيد التطوير والتجهيز لمتجر Google Play',
+    statusLabelEn: 'In Development · Preparing for Google Play',
+    lastUpdated: '2026-12-20',
+    changelog: [
+      {
+        version: '1.0.0-dev',
+        date: '2026-12-20',
+        titleAr: 'تهيئة هيكل الأنشطة والهوية الدافئة',
+        titleEn: 'Early-learning activity architecture & warm theme prepared',
+        notesAr: [
+          'تثبيت نظام البطاقات المبسطة الملائمة للأطفال وتجهيز مساحة الأيقونة الرسمية.',
+        ],
+        notesEn: [
+          'Defined simplified child-friendly card layouts and reserved official icon slot.',
+        ],
+      },
+    ],
     webLaunchUrl: null,
     googlePlayUrl: null,
     apkDownloadUrl: null,
@@ -191,56 +417,10 @@ export const STORE_PRODUCTS: StoreProduct[] = [
     previewImagePath: './brand-assets/marketing/waddah-ai-product-showcase-template.svg',
   },
   {
-    id: 'al-muallim-ai',
-    slug: 'al-muallim-ai',
-    index: '03',
-    category: 'school-education',
-    nameAr: 'AL-MUALLIM AI – المدرس الذكي',
-    nameEn: 'AL-MUALLIM AI – Smart Tutor',
-    displayTitleAr: 'AL-MUALLIM AI – المدرس الذكي',
-    displayTitleEn: 'AL-MUALLIM AI – المدرس الذكي',
-    shortDescAr:
-      'مساعد دراسي ذكي وواضح يدعم طلاب المدارس في فهم الدروس والمراجعة اليومية بأسلوب متدرج.',
-    shortDescEn:
-      'A focused, responsive tutoring companion guiding school students through concepts and structured daily revision.',
-    fullDescAr:
-      'يجمع تطبيق AL-MUALLIM AI – المدرس الذكي بين الوضوح الأكاديمي وسهولة الوصول عبر الهاتف لتبسيط المفاهيم المدرسية ودعم الطالب في المذاكرة اليومية دون تعقيد في الواجهة أو ازدحام في العناصر.',
-    fullDescEn:
-      'AL-MUALLIM AI combines academic clarity with straightforward mobile usability to break down school topics and support steady revision without distracting interface clutter.',
-    featuresAr: [
-      'تبسيط المفاهيم الدراسية بأسلوب متدرج وسهل المتابعة.',
-      'تنظيم جلسات المراجعة اليومية بوضوح على شاشات الهاتف.',
-      'هوية مدرسية متزنة تتقاطع بهدوء مع الأزرق التقني للعلامة الأم.',
-      'جاهزية لهيكلة Google Play عبر حزم Android القياسية.',
-    ],
-    featuresEn: [
-      'Step-by-step concept explanations built for student comprehension.',
-      'Clear daily study session organization on mobile screens.',
-      'Balanced visual tone harmonizing quietly with Deep Tech Blue.',
-      'Structured for standard Android / Google Play deployment.',
-    ],
-    accentHex: '#2D6BA3',
-    surfaceHex: '#0F1C2A',
-    textHex: '#F3F7FB',
-    iconText: 'AM',
-    version: '1.0 (Prep)',
-    platforms: ['Android', 'Web'],
-    androidFormat: 'APK / AAB Planned',
-    googlePlayStatus: 'testing',
-    statusLabelAr: 'في مرحلة الفحص والتجهيز الداخلي',
-    statusLabelEn: 'Internal Testing & Preparation',
-    webLaunchUrl: null,
-    googlePlayUrl: null,
-    apkDownloadUrl: null,
-    endorsement: 'A WADDAH AI Product',
-    audienceAr: 'طلاب المدارس بمختلف المراحل الدراسية',
-    audienceEn: 'School students and daily learners',
-    previewImagePath: './brand-assets/marketing/waddah-ai-product-showcase-template.svg',
-  },
-  {
     id: 'regain-control',
     slug: 'regain-control',
     index: '04',
+    itemType: 'app',
     category: 'productivity-health',
     nameAr: 'استعد السيطرة',
     nameEn: 'Regain Control',
@@ -254,34 +434,727 @@ export const STORE_PRODUCTS: StoreProduct[] = [
       'يُبنى تطبيق «استعد السيطرة» على فلسفة البساطة والانضباط، ليوفر تجربة استخدام خالية من الإزعاج البصري تساعد الأفراد على متابعة أولوياتهم اليومية واستعادة التوازن في علاقتهم مع الأجهزة الذكية.',
     fullDescEn:
       'Regain Control is grounded in minimal restraint, offering a calm, distraction-free experience that supports daily priorities, focus routines, and balanced digital wellbeing.',
+    fullDescriptionAr:
+      'يُبنى تطبيق «استعد السيطرة» على فلسفة البساطة والانضباط، ليوفر تجربة استخدام خالية من الإزعاج البصري والإشعارات غير الضرورية، ويساعد المستخدمين على متابعة أولوياتهم اليومية وبناء روتين رقمي متوازن.',
+    fullDescriptionEn:
+      'Regain Control is grounded in minimal restraint, offering a calm, distraction-free experience without noisy alerts—helping users structure daily priorities, focus sessions, and healthier digital habits.',
     featuresAr: [
       'تجربة استخدام هادئة خالية من الإشعارات المشتّتة.',
       'مسار عملي لتنظيم الوقت وبناء عادات تركيز يومية.',
+      'متابعة مبسطة للتقدم اليومي بدون ضغط بصري.',
       'تباين لوني مريح يلائم القراءة السريعة والاستخدام المستمر.',
       'اعتماد رسمي واضح: A WADDAH AI Product.',
     ],
     featuresEn: [
       'Quiet, low-friction experience free from visual noise.',
       'Practical focus routines and structured daily habit tracking.',
+      'Simple daily progress check-ins without visual clutter.',
       'Comfortable contrast suited for continuous daily checks.',
       'Clear parent-brand endorsement: A WADDAH AI Product.',
     ],
+    iconUrl: null,
     accentHex: '#8E6FA8',
     surfaceHex: '#181421',
     textHex: '#F6F4FA',
     iconText: 'س',
-    version: '1.0 (Prep)',
+    version: '1.0.0-dev',
     platforms: ['Android'],
     androidFormat: 'Web + Android Planned',
-    googlePlayStatus: 'planned',
-    statusLabelAr: 'مخطط للنشر ضمن الإصدارات القادمة',
-    statusLabelEn: 'Planned for Upcoming Release',
+    releaseStatus: 'in-development',
+    googlePlayStatus: 'in-development',
+    statusLabelAr: 'قيد التطوير للإصدار الأول',
+    statusLabelEn: 'In Development for Initial Release',
+    lastUpdated: '2026-12-18',
+    changelog: [
+      {
+        version: '1.0.0-dev',
+        date: '2026-12-18',
+        titleAr: 'تأسيس نظام التركيز وتصميم الواجهات الهادئة',
+        titleEn: 'Focus routines framework & calm UI defined',
+        notesAr: [
+          'إدراج التطبيق ضمن كتالوج WADDAH AI وتحديد نطاق الإصدار الأول على Android.',
+        ],
+        notesEn: [
+          'Added application to WADDAH AI catalog with initial Android target scope.',
+        ],
+      },
+    ],
     webLaunchUrl: null,
     googlePlayUrl: null,
     apkDownloadUrl: null,
     endorsement: 'A WADDAH AI Product',
     audienceAr: 'الطلاب، المهنيون، وكل من يسعى لتوازن رقمي أفضل',
     audienceEn: 'Students, professionals, and focus-minded users',
+    previewImagePath: './brand-assets/marketing/waddah-ai-product-showcase-template.svg',
+  },
+  {
+    id: 'athar-ai',
+    slug: 'athar-ai',
+    index: '05',
+    itemType: 'app',
+    category: 'charity-adhkar',
+    nameAr: 'منصة أثر طيب – ATHAR AI',
+    nameEn: 'ATHAR AI – Ongoing Charity & Adhkar',
+    displayTitleAr: 'منصة أثر طيب – ATHAR AI',
+    displayTitleEn: 'منصة أثر طيب – ATHAR AI',
+    shortDescAr:
+      'منصة روحانية هادئة مخصصة للصدقة الجارية والأذكار التلقائية اليومية بأسلوب مبسط وخالٍ من الإعلانات المزعجة.',
+    shortDescEn:
+      'A serene platform dedicated to ongoing charity (Sadaqah Jariyah) and automated daily remembrance (Adhkar) with a calm, distraction-free design.',
+    fullDescAr:
+      'تقدم منصة «أثر طيب – ATHAR AI» مساحة رقمية وقورة تساعد المستخدمين على المداومة على الأذكار اليومية والتنبيهات اللطيفة ومشاركة مبادرات الأثر الطيب والصدقة الجارية بسهولة ووضوح على الجوال والويب.',
+    fullDescEn:
+      'ATHAR AI provides a respectful, serene digital space helping users maintain daily Adhkar reminders and share ongoing charity initiatives cleanly across mobile and web.',
+    fullDescriptionAr:
+      'تقدم منصة «أثر طيب – ATHAR AI» مساحة رقمية وقورة وخالية من التشتيت تساعد المستخدمين على المداومة على أذكار الصباح والمساء والأذكار التلقائية بتوقيتات هادئة، إلى جانب عرض بطاقات الأثر الطيب ومبادرات الصدقة الجارية بوضوح وموثوقية تحت مظلة WADDAH AI.',
+    fullDescriptionEn:
+      'ATHAR AI provides a dignified, distraction-free digital space supporting morning, evening, and gentle automated daily Adhkar reminders alongside ongoing charity (Sadaqah Jariyah) sharing cards under WADDAH AI.',
+    featuresAr: [
+      'تنبيهات أذكار تلقائية هادئة قابلة للتخصيص حسب وقت المستخدم.',
+      'عرض منظم لأذكار الصباح والمساء والمأثورات اليومية بخط عربي مريح.',
+      'مساحة مخصصة للصدقة الجارية ومشاركة البطاقات الدعوية النظيفة.',
+      'واجهة خفيفة سريعة التصفح دون إعلانات أو تشويش بصري.',
+      'اعتماد رسمي واضح: A WADDAH AI Product.',
+    ],
+    featuresEn: [
+      'Customizable gentle automated Adhkar reminders.',
+      'Cleanly formatted morning, evening, and daily remembrance reading.',
+      'Dedicated ongoing charity (Sadaqah Jariyah) section with shareable cards.',
+      'Lightweight, serene interface free of intrusive ads or clutter.',
+      'Official parent-brand endorsement: A WADDAH AI Product.',
+    ],
+    iconUrl: null,
+    accentHex: '#3B7F6E',
+    surfaceHex: '#0F1F1B',
+    textHex: '#F3F8F6',
+    iconText: 'أثر',
+    version: '1.0.0-dev',
+    platforms: ['Android', 'Web'],
+    androidFormat: 'Web + Android Planned',
+    releaseStatus: 'in-development',
+    googlePlayStatus: 'in-development',
+    statusLabelAr: 'قيد التطوير وإعداد الإصدار الأول',
+    statusLabelEn: 'In Development · Initial Release Prep',
+    lastUpdated: '2026-12-23',
+    changelog: [
+      {
+        version: '1.0.0-dev',
+        date: '2026-12-23',
+        titleAr: 'إضافة منصة أثر طيب إلى كتالوج التطبيقات الرسمي',
+        titleEn: 'ATHAR AI officially added to the 5-app catalog',
+        notesAr: [
+          'إدراج المنصة كتطبيق خامس رسمي ضمن فئة الصدقة الجارية والأذكار التلقائية.',
+          'تجهيز وصف الخصائص وحالة الإصدار وسجل التحديثات الأولي.',
+        ],
+        notesEn: [
+          'Added as the fifth official application under Charity & Adhkar.',
+          'Prepared feature specification, release status, and initial changelog.',
+        ],
+      },
+    ],
+    webLaunchUrl: null,
+    googlePlayUrl: null,
+    apkDownloadUrl: null,
+    endorsement: 'A WADDAH AI Product',
+    audienceAr: 'الأفراد والعائلات الراغبون في المداومة على الأذكار والأثر الطيب',
+    audienceEn: 'Individuals and families seeking consistent Adhkar and ongoing charity',
+    previewImagePath: './brand-assets/marketing/waddah-ai-product-showcase-template.svg',
+  },
+
+  // ===========================================================================
+  // 7 EXCEL / GOOGLE SHEETS TOOLS (itemType: 'service-product')
+  // ===========================================================================
+  {
+    id: 'ai-ecommerce-toolkit',
+    slug: 'ai-ecommerce-toolkit',
+    index: '06',
+    itemType: 'service-product',
+    category: 'excel-sheets',
+    nameAr: 'AI E-COMMERCE TOOLKIT',
+    nameEn: 'AI E-COMMERCE TOOLKIT',
+    displayTitleAr: 'AI E-COMMERCE TOOLKIT',
+    displayTitleEn: 'AI E-COMMERCE TOOLKIT',
+    shortDescAr:
+      'حقيبة رقمية عملية تجمع قوالب وأدوات تشغيل التجارة الإلكترونية وتسريع مهام المتاجر عبر الجداول الذكية.',
+    shortDescEn:
+      'A practical digital toolkit bundling e-commerce spreadsheet workflows and planning templates for online stores.',
+    fullDescAr:
+      'صُممت حقيبة AI E-COMMERCE TOOLKIT لمساعدة أصحاب المتاجر الإلكترونية على تنظيم بيانات المنتجات والتسعير والحملات والتدفق المالي داخل مجموعة متكاملة من القوالب الجاهزة للاستخدام الفوري.',
+    fullDescEn:
+      'AI E-COMMERCE TOOLKIT helps online store owners organize product pricing, campaign tracking, and operational workflows inside a cohesive collection of ready-to-use templates.',
+    fullDescriptionAr:
+      'صُممت حقيبة AI E-COMMERCE TOOLKIT لمساعدة أصحاب المتاجر الإلكترونية ومسوقي التجارة الرقمية على تنظيم التسعير، تحليل المنتجات، متابعة الحملات الإعلانية، ومراقبة هامش الربح داخل مجموعة قوالب ذكية مترابطة وسهلة التخصيص.',
+    fullDescriptionEn:
+      'AI E-COMMERCE TOOLKIT helps online store owners and digital marketers organize pricing, product validation, campaign tracking, and profit margin monitoring in one cohesive, customizable spreadsheet kit.',
+    featuresAr: [
+      'قوالب مترابطة لتسعير المنتجات وحساب هوامش الربح بدقة.',
+      'تنظيم بيانات الموردين والعروض والحملات التسويقية في مكان واحد.',
+      'هيكلة واضحة تدعم العمل عبر Excel و Google Sheets.',
+      'جاهزة للتخصيص وفق حجم المتجر وعملة البيع.',
+    ],
+    featuresEn: [
+      'Connected templates for product pricing and margin calculations.',
+      'Unified tracking for suppliers, offers, and marketing campaigns.',
+      'Structured cleanly for both Excel and Google Sheets.',
+      'Easily adaptable to any store size or currency.',
+    ],
+    iconUrl: null,
+    accentHex: '#1F6A8A',
+    surfaceHex: '#0D1C26',
+    textHex: '#F3F8FB',
+    iconText: 'EC',
+    version: '1.0.0',
+    platforms: ['Excel / Sheets'],
+    androidFormat: 'Excel / Google Sheets',
+    releaseStatus: 'in-development',
+    googlePlayStatus: 'in-development',
+    statusLabelAr: 'قيد التجهيز للنشر الرقمي',
+    statusLabelEn: 'Preparing for Digital Release',
+    lastUpdated: '2026-12-23',
+    changelog: [
+      {
+        version: '1.0.0',
+        date: '2026-12-23',
+        titleAr: 'إدراج الحقيبة ضمن المنتجات الرقمية الرسمية',
+        titleEn: 'Toolkit registered in the official digital catalog',
+        notesAr: [
+          'توحيد الوصف التفصيلي وتصنيف الحقيبة ضمن قوالب Excel و Sheets.',
+        ],
+        notesEn: [
+          'Standardized detailed overview under Excel & Sheets digital tools.',
+        ],
+      },
+    ],
+    webLaunchUrl: null,
+    googlePlayUrl: null,
+    apkDownloadUrl: null,
+    endorsement: 'A WADDAH AI Product',
+    audienceAr: 'أصحاب المتاجر الإلكترونية ومسوقو التجارة الرقمية',
+    audienceEn: 'E-commerce founders and store operators',
+    previewImagePath: './brand-assets/marketing/waddah-ai-product-showcase-template.svg',
+  },
+  {
+    id: 'ad-budget-roas-sheet',
+    slug: 'ad-budget-roas-sheet',
+    index: '07',
+    itemType: 'service-product',
+    category: 'excel-sheets',
+    nameAr: 'شيت إدارة ميزانية الإعلانات وحساب العائد',
+    nameEn: 'Ad Budget & ROAS Management Sheet',
+    displayTitleAr: 'شيت إدارة ميزانية الإعلانات وحساب العائد (ROAS)',
+    displayTitleEn: 'Ad Budget & ROAS Management Sheet',
+    shortDescAr:
+      'جدول منظم لتوزيع ميزانيات الحملات الإعلانية ومتابعة الإنفاق اليومي وحساب العائد الفعلي (ROAS).',
+    shortDescEn:
+      'A structured sheet to allocate campaign ad budgets, monitor daily spend, and calculate actual ROAS.',
+    fullDescAr:
+      'يساعد هذا الشيت مديري الحملات وأصحاب المشاريع على ضبط الإنفاق الإعلاني عبر المنصات المختلفة ومقارنة الأداء بالعائد الصافي لاتخاذ قرارات سريعة مبنية على الأرقام.',
+    fullDescEn:
+      'Helps media buyers and business owners govern ad spend across platforms and measure return on ad spend for data-driven scaling decisions.',
+    fullDescriptionAr:
+      'يساعد هذا الشيت مديري الحملات الإعلانية وأصحاب المشاريع على توزيع الميزانيات عبر منصات الإعلان المختلفة، تسجيل الإنفاق اليومي والنتائج، وحساب مؤشرات الكلفة والعائد الفعلي (CPA / ROAS) تلقائياً لتفادي الهدر المالي.',
+    fullDescriptionEn:
+      'Helps media buyers and founders allocate ad budgets across channels, log daily spend and conversions, and automatically compute CPA and ROAS to reduce wasted spend.',
+    featuresAr: [
+      'متابعة الإنفاق اليومي والشهري مقارنة بالميزانية المعتمدة.',
+      'حساب تلقائي لتكلفة الاكتساب (CPA) والعائد الإعلاني (ROAS).',
+      'فصل واضح بين الحملات التجريبية والحملات المربحة.',
+      'متوافق مع Microsoft Excel و Google Sheets.',
+    ],
+    featuresEn: [
+      'Daily and monthly spend tracking versus approved budget.',
+      'Automatic CPA and ROAS performance calculations.',
+      'Clear separation between testing and scaling campaigns.',
+      'Compatible with Microsoft Excel and Google Sheets.',
+    ],
+    iconUrl: null,
+    accentHex: '#B68329',
+    surfaceHex: '#21190D',
+    textHex: '#FDF8EE',
+    iconText: 'RO',
+    version: '1.0.0',
+    platforms: ['Excel / Sheets'],
+    androidFormat: 'Excel / Google Sheets',
+    releaseStatus: 'in-development',
+    googlePlayStatus: 'in-development',
+    statusLabelAr: 'قيد التجهيز للنشر الرقمي',
+    statusLabelEn: 'Preparing for Digital Release',
+    lastUpdated: '2026-12-23',
+    changelog: [
+      {
+        version: '1.0.0',
+        date: '2026-12-23',
+        titleAr: 'إصدار المواصفة الرسمية لشيت ميزانية الإعلانات',
+        titleEn: 'Official listing created for Ad Budget & ROAS Sheet',
+        notesAr: ['إضافة تفاصيل المؤشرات المالية والتوافق مع الجداول السحابية.'],
+        notesEn: ['Documented financial KPIs and cloud spreadsheet compatibility.'],
+      },
+    ],
+    webLaunchUrl: null,
+    googlePlayUrl: null,
+    apkDownloadUrl: null,
+    endorsement: 'A WADDAH AI Product',
+    audienceAr: 'المعلنون، مديرو الحملات، وأصحاب المتاجر',
+    audienceEn: 'Media buyers, marketers, and store owners',
+    previewImagePath: './brand-assets/marketing/waddah-ai-product-showcase-template.svg',
+  },
+  {
+    id: 'inventory-net-profit-sheet',
+    slug: 'inventory-net-profit-sheet',
+    index: '08',
+    itemType: 'service-product',
+    category: 'excel-sheets',
+    nameAr: 'شيت إدارة المخزون وحساب صافي الربح',
+    nameEn: 'Inventory & Net Profit Sheet',
+    displayTitleAr: 'شيت إدارة المخزون وحساب صافي الربح',
+    displayTitleEn: 'Inventory & Net Profit Sheet',
+    shortDescAr:
+      'نظام جداول عملي لتتبع الكميات الواردة والصادرة وتنبيهات النفاد وحساب صافي الربح الحقيقي لكل منتج.',
+    shortDescEn:
+      'A practical spreadsheet system tracking stock movements, reorder alerts, and true net profit per product.',
+    fullDescAr:
+      'يجمع بين سجل المخزون الدقيق وحساب التكاليف التشغيلية والشحن والخصومات للوصول إلى رقم صافي ربح واقعي يساعد صاحب العمل على معرفة المنتجات الأعلى جدوى.',
+    fullDescEn:
+      'Combines accurate inventory logging with landed costs, shipping, and discounts to reveal genuine net profit per SKU.',
+    fullDescriptionAr:
+      'يجمع هذا الشيت بين تتبع حركة المخزون (وارد / صادر / متبقي) وحساب جميع التكاليف الفعلية من سعر الشراء والشحن والعمولات والخصومات، ليمنحك قراءة دقيقة لصافي الربح الحقيقي لكل منتج ولإجمالي النشاط.',
+    fullDescriptionEn:
+      'Combines real-time stock movement logs (in / out / remaining) with landed costs, shipping, fees, and discounts to calculate true net profit per SKU and across the entire catalog.',
+    featuresAr: [
+      'متابعة فورية للكميات المتاحة مع تنبيه انخفاض المخزون.',
+      'احتساب صافي الربح بعد خصم التكلفة والشحن والمصاريف.',
+      'تقارير سريعة للمنتجات الأكثر مبيعاً وربحية.',
+      'تصميم مرن باللغة العربية يدعم العمل عبر Excel و Sheets.',
+    ],
+    featuresEn: [
+      'Instant stock-on-hand tracking with low-inventory alerts.',
+      'True net profit calculation after cost, shipping, and fees.',
+      'Quick view of top-selling and highest-margin products.',
+      'Flexible Arabic-friendly layout for Excel and Google Sheets.',
+    ],
+    iconUrl: null,
+    accentHex: '#2F6F5E',
+    surfaceHex: '#10201C',
+    textHex: '#F2F7F5',
+    iconText: 'مخ',
+    version: '1.0.0',
+    platforms: ['Excel / Sheets'],
+    androidFormat: 'Excel / Google Sheets',
+    releaseStatus: 'in-development',
+    googlePlayStatus: 'in-development',
+    statusLabelAr: 'قيد التجهيز للنشر الرقمي',
+    statusLabelEn: 'Preparing for Digital Release',
+    lastUpdated: '2026-12-23',
+    changelog: [
+      {
+        version: '1.0.0',
+        date: '2026-12-23',
+        titleAr: 'إدراج شيت المخزون وصافي الربح في المتجر',
+        titleEn: 'Inventory & Net Profit Sheet added to catalog',
+        notesAr: ['توثيق خصائص حركة المخزون وحساب التكلفة وصافي الربح.'],
+        notesEn: ['Documented stock movement and net profit tracking features.'],
+      },
+    ],
+    webLaunchUrl: null,
+    googlePlayUrl: null,
+    apkDownloadUrl: null,
+    endorsement: 'A WADDAH AI Product',
+    audienceAr: 'أصحاب المتاجر، المشاريع الصغيرة، والموزعون',
+    audienceEn: 'Retailers, small businesses, and distributors',
+    previewImagePath: './brand-assets/marketing/waddah-ai-product-showcase-template.svg',
+  },
+  {
+    id: 'crm-commission-sales-sheet',
+    slug: 'crm-commission-sales-sheet',
+    index: '09',
+    itemType: 'service-product',
+    category: 'excel-sheets',
+    nameAr: 'شيت متابعة العملاء والمبيعات بالعمولة',
+    nameEn: 'CRM & Commission Sales Tracker Sheet',
+    displayTitleAr: 'شيت متابعة العملاء والمبيعات بالعمولة',
+    displayTitleEn: 'CRM & Commission Sales Tracker Sheet',
+    shortDescAr:
+      'أداة منظمة لإدارة بيانات العملاء المحتملين ومراحل إغلاق الصفقات واحتساب العمولات تلقائياً.',
+    shortDescEn:
+      'An organized sheet to track customer leads, deal stages, and automated sales commission payouts.',
+    fullDescAr:
+      'مخصص لفرق المبيعات والمسوقين بالعمولة لتنظيم التواصل مع العملاء ومنع فقدان الفرص مع سجل واضح لقيمة الصفقات ونسب العمولات المستحقة.',
+    fullDescEn:
+      'Built for sales reps and affiliate marketers to structure follow-ups, avoid missed leads, and accurately compute earned commissions.',
+    fullDescriptionAr:
+      'تم إعداد هذا الشيت لتبسيط متابعة العملاء المحتملين عبر مراحل البيع المختلفة (تواصل، متابعة، إغلاق، إلغاء)، مع حساب تلقائي لقيمة العمولات المستحقة لكل مندوب أو مسوق بالعمولة وفق النسب المحددة.',
+    fullDescriptionEn:
+      'Designed to streamline lead tracking across pipeline stages (contacted, follow-up, closed, lost) while automatically computing earned commission payouts per agent or affiliate.',
+    featuresAr: [
+      'سجل موحد للعملاء وحالة التواصل ومواعيد المتابعة.',
+      'حساب تلقائي لإجمالي المبيعات ونسبة العمولة المستحقة.',
+      'تصنيف واضح للعملاء حسب المصدر أو القناة التسويقية.',
+      'يعمل بسهولة على Google Sheets و Microsoft Excel.',
+    ],
+    featuresEn: [
+      'Unified client directory with status and follow-up dates.',
+      'Automatic sales totals and commission payout formulas.',
+      'Lead segmentation by acquisition channel or source.',
+      'Runs smoothly on Google Sheets and Microsoft Excel.',
+    ],
+    iconUrl: null,
+    accentHex: '#35689C',
+    surfaceHex: '#101B29',
+    textHex: '#F3F7FB',
+    iconText: 'عم',
+    version: '1.0.0',
+    platforms: ['Excel / Sheets'],
+    androidFormat: 'Excel / Google Sheets',
+    releaseStatus: 'in-development',
+    googlePlayStatus: 'in-development',
+    statusLabelAr: 'قيد التجهيز للنشر الرقمي',
+    statusLabelEn: 'Preparing for Digital Release',
+    lastUpdated: '2026-12-23',
+    changelog: [
+      {
+        version: '1.0.0',
+        date: '2026-12-23',
+        titleAr: 'اعتماد وصف شيت متابعة العملاء والعمولات',
+        titleEn: 'Catalog record added for CRM & Commission Sheet',
+        notesAr: ['إضافة مراحل البيع وآليات احتساب العمولات.'],
+        notesEn: ['Defined sales pipeline stages and commission formulas.'],
+      },
+    ],
+    webLaunchUrl: null,
+    googlePlayUrl: null,
+    apkDownloadUrl: null,
+    endorsement: 'A WADDAH AI Product',
+    audienceAr: 'فرق المبيعات، المسوقون بالعمولة، وأصحاب الخدمات',
+    audienceEn: 'Sales teams, affiliate marketers, and agencies',
+    previewImagePath: './brand-assets/marketing/waddah-ai-product-showcase-template.svg',
+  },
+  {
+    id: 'ad-budget-planning-template',
+    slug: 'ad-budget-planning-template',
+    index: '10',
+    itemType: 'service-product',
+    category: 'excel-sheets',
+    nameAr: 'قالب إدارة ميزانية الإعلانات وحساب التكلفة',
+    nameEn: 'Ad Budget Planning & Cost Template',
+    displayTitleAr: 'قالب إدارة ميزانية الإعلانات وحساب التكلفة والعائد',
+    displayTitleEn: 'Ad Budget Planning & Cost Template',
+    shortDescAr:
+      'قالب تخطيط جاهز لتقدير ميزانيات الإعلانات وتوزيع الحصص الشهرية وحساب نقطة التعادل قبل إطلاق الحملات.',
+    shortDescEn:
+      'A ready-to-use planning template for forecasting campaign budgets, monthly allocations, and break-even cost before launch.',
+    fullDescAr:
+      'يساعد هذا القالب في التخطيط المسبق لميزانيات الإعلانات وتحديد الحد الأقصى المسموح به لتكلفة النتيجة الواحدة بما يحافظ على ربحية المشروع.',
+    fullDescEn:
+      'Supports proactive campaign budgeting and break-even CPA modeling so teams protect margin before spending.',
+    fullDescriptionAr:
+      'قالب تخطيط إعلاني مرن يسبق إطلاق الحملات: يساعدك على تقسيم الميزانية بين الاختبار والتوسع، محاكاة تكلفة النقرة والطلب، ومعرفة نقطة التعادل (Break-Even ROAS) بدقة قبل صرف أول مبلغ إعلاني.',
+    fullDescriptionEn:
+      'A pre-launch planning template to split budgets across testing and scaling, model click and acquisition costs, and establish break-even ROAS before spending the first dollar.',
+    featuresAr: [
+      'محاكاة سيناريوهات الميزانية وتكلفة النتيجة قبل الإطلاق.',
+      'حساب واضح لنقطة التعادل الإعلانية (Break-Even ROAS).',
+      'توزيع مرن للحصص الإعلانية بين القنوات والفترات.',
+      'جاهز للنسخ والتعديل الفوري في Excel و Google Sheets.',
+    ],
+    featuresEn: [
+      'Pre-launch budget and acquisition cost scenario modeling.',
+      'Clear Break-Even ROAS calculator for safer scaling.',
+      'Flexible monthly split across channels and campaign phases.',
+      'Ready to duplicate and customize in Excel or Google Sheets.',
+    ],
+    iconUrl: null,
+    accentHex: '#9C6B3B',
+    surfaceHex: '#211710',
+    textHex: '#FDF7F1',
+    iconText: 'ق إ',
+    version: '1.0.0',
+    platforms: ['Excel / Sheets'],
+    androidFormat: 'Excel / Google Sheets',
+    releaseStatus: 'in-development',
+    googlePlayStatus: 'in-development',
+    statusLabelAr: 'قيد التجهيز للنشر الرقمي',
+    statusLabelEn: 'Preparing for Digital Release',
+    lastUpdated: '2026-12-23',
+    changelog: [
+      {
+        version: '1.0.0',
+        date: '2026-12-23',
+        titleAr: 'إضافة قالب تخطيط ميزانية الإعلانات للكتالوج',
+        titleEn: 'Added Ad Budget Planning Template to catalog',
+        notesAr: ['توثيق مزايا محاكاة نقطة التعادل والتخطيط المسبق للحملات.'],
+        notesEn: ['Documented break-even modeling and pre-launch planning capabilities.'],
+      },
+    ],
+    webLaunchUrl: null,
+    googlePlayUrl: null,
+    apkDownloadUrl: null,
+    endorsement: 'A WADDAH AI Product',
+    audienceAr: 'أصحاب المتاجر، المستشارون التسويقيون، ومديرو المشاريع',
+    audienceEn: 'Founders, marketing consultants, and project leads',
+    previewImagePath: './brand-assets/marketing/waddah-ai-product-showcase-template.svg',
+  },
+  {
+    id: 'smart-ecommerce-tracker-pro',
+    slug: 'smart-ecommerce-tracker-pro',
+    index: '11',
+    itemType: 'service-product',
+    category: 'excel-sheets',
+    nameAr: 'متتبع التجارة الإلكترونية الذكي الاحترافي',
+    nameEn: 'Smart E-Commerce Tracker Pro',
+    displayTitleAr: 'متتبع التجارة الإلكترونية الذكي الاحترافي',
+    displayTitleEn: 'Smart E-Commerce Tracker Pro',
+    shortDescAr:
+      'لوحة متابعة شاملة للطلبات والمرتجعات ومؤشرات الأداء والمبيعات الشهرية للمتاجر الإلكترونية.',
+    shortDescEn:
+      'A comprehensive tracking sheet for orders, returns, KPIs, and monthly revenue across online stores.',
+    fullDescAr:
+      'يجمع بيانات الطلبات والمرتجعات ونسب التأكيد والتوصيل مع مؤشرات الإيرادات الشهرية في لوحة قراءة سريعة تدعم المتاجر العاملة بنظام الدفع المسبق أو الدفع عند الاستلام.',
+    fullDescEn:
+      'Consolidates orders, returns, confirmation/delivery rates, and monthly revenue metrics into a concise overview tailored for prepaid and COD stores.',
+    fullDescriptionAr:
+      'تم تصميم «متتبع التجارة الإلكترونية الذكي الاحترافي» لمنح صاحب المتجر صورة شاملة للأداء التشغيلي: متابعة الطلبات اليومية، نسب التأكيد والتوصيل والمرتجعات، ومقارنة المبيعات الشهرية عبر لوحة مؤشرات واضحة وسريعة القراءة.',
+    fullDescriptionEn:
+      'Designed to give online store operators full operational visibility: tracking daily orders, confirmation/delivery/return rates, and monthly revenue trends in one clean spreadsheet dashboard.',
+    featuresAr: [
+      'متابعة دورة الطلب من التسجيل حتى التوصيل أو الإرجاع.',
+      'قياس نسب التأكيد والتسليم الفعلي للمتاجر.',
+      'ملخص شهري للمبيعات والطلبات وتكاليف الشحن.',
+      'واجهة جداول منظمة تدعم اللغة العربية بسلاسة.',
+    ],
+    featuresEn: [
+      'Order lifecycle tracking from placement through delivery or return.',
+      'Tracks confirmation and successful delivery percentages.',
+      'Monthly revenue, order volume, and shipping summaries.',
+      'Clean Arabic-ready spreadsheet dashboard.',
+    ],
+    iconUrl: null,
+    accentHex: '#256F92',
+    surfaceHex: '#0D1E26',
+    textHex: '#F3F8FB',
+    iconText: 'ت ذ',
+    version: '1.0.0',
+    platforms: ['Excel / Sheets'],
+    androidFormat: 'Excel / Google Sheets',
+    releaseStatus: 'in-development',
+    googlePlayStatus: 'in-development',
+    statusLabelAr: 'قيد التجهيز للنشر الرقمي',
+    statusLabelEn: 'Preparing for Digital Release',
+    lastUpdated: '2026-12-23',
+    changelog: [
+      {
+        version: '1.0.0',
+        date: '2026-12-23',
+        titleAr: 'إدراج المتتبع الاحترافي ضمن أدوات التجارة الإلكترونية',
+        titleEn: 'Registered Smart E-Commerce Tracker Pro',
+        notesAr: ['توثيق مؤشرات الطلبات والمرتجعات والتوصيل.'],
+        notesEn: ['Documented order, return, and delivery KPI tracking.'],
+      },
+    ],
+    webLaunchUrl: null,
+    googlePlayUrl: null,
+    apkDownloadUrl: null,
+    endorsement: 'A WADDAH AI Product',
+    audienceAr: 'متاجر التجارة الإلكترونية وفرق التشغيل والتوصيل',
+    audienceEn: 'E-commerce teams and operations managers',
+    previewImagePath: './brand-assets/marketing/waddah-ai-product-showcase-template.svg',
+  },
+  {
+    id: 'auto-accounting-inventory-system',
+    slug: 'auto-accounting-inventory-system',
+    index: '12',
+    itemType: 'service-product',
+    category: 'excel-sheets',
+    nameAr: 'نظام المحاسب الآلي والمخزون (Auto Accounting)',
+    nameEn: 'Auto Accounting & Inventory System',
+    displayTitleAr: 'نظام المحاسب الآلي والمخزون (Auto Accounting)',
+    displayTitleEn: 'Auto Accounting & Inventory System',
+    shortDescAr:
+      'نظام جداول محاسبي متكامل يربط الإيرادات والمصروفات وحركة المخزون بالتقارير المالية التلقائية.',
+    shortDescEn:
+      'An integrated spreadsheet accounting system connecting income, expenses, and inventory to automated financial reports.',
+    fullDescAr:
+      'يوفر للشركات الصغيرة والمتاجر بديلاً عملياً ومنظماً لتسجيل القيود اليومية ومراقبة المخزون واستخراج خلاصة الأرباح والخسائر دون تعقيد برمجي.',
+    fullDescEn:
+      'Gives small businesses and stores a structured way to record daily entries, monitor inventory, and review profit-and-loss summaries without bloated software.',
+    fullDescriptionAr:
+      'نظام «المحاسب الآلي والمخزون (Auto Accounting)» هو هيكل متكامل داخل الجداول الذكية يربط المبيعات والمشتريات والمصروفات التشغيلية وحركة المخزون بتقارير مالية آلية تساعد أصحاب الأنشطة على ضبط السيولة والربحية بوضوح.',
+    fullDescriptionEn:
+      'Auto Accounting & Inventory System connects sales, purchases, operating expenses, and stock logs inside one automated spreadsheet structure—helping small businesses monitor cash flow and profitability cleanly.',
+    featuresAr: [
+      'ربط تلقائي بين المبيعات والمشتريات والمخزون والمصروفات.',
+      'ملخص مالي آلي يوضح الإيرادات والتكاليف وصافي النتيجة.',
+      'سجل مبسط للذمم والمدفوعات اليومية.',
+      'مناسب للمشاريع الصغيرة والمتوسطة عبر Excel و Google Sheets.',
+    ],
+    featuresEn: [
+      'Linked sales, purchases, inventory, and operating expenses.',
+      'Automated financial summary of revenue, costs, and net result.',
+      'Clean ledger for receivables and daily payments.',
+      'Suited for SMBs using Excel and Google Sheets.',
+    ],
+    iconUrl: null,
+    accentHex: '#4F6C8A',
+    surfaceHex: '#101822',
+    textHex: '#F3F6FA',
+    iconText: 'AA',
+    version: '1.0.0',
+    platforms: ['Excel / Sheets'],
+    androidFormat: 'Excel / Google Sheets',
+    releaseStatus: 'in-development',
+    googlePlayStatus: 'in-development',
+    statusLabelAr: 'قيد التجهيز للنشر الرقمي',
+    statusLabelEn: 'Preparing for Digital Release',
+    lastUpdated: '2026-12-23',
+    changelog: [
+      {
+        version: '1.0.0',
+        date: '2026-12-23',
+        titleAr: 'إضافة نظام المحاسب الآلي والمخزون للكتالوج',
+        titleEn: 'Added Auto Accounting & Inventory System to catalog',
+        notesAr: ['تثبيت مواصفات الربط المحاسبي وحركة المخزون والتقارير الآلية.'],
+        notesEn: ['Defined linked accounting ledger and automated reporting specs.'],
+      },
+    ],
+    webLaunchUrl: null,
+    googlePlayUrl: null,
+    apkDownloadUrl: null,
+    endorsement: 'A WADDAH AI Product',
+    audienceAr: 'الشركات الصغيرة، المحلات، ورواد الأعمال',
+    audienceEn: 'Small businesses, shops, and entrepreneurs',
+    previewImagePath: './brand-assets/marketing/waddah-ai-product-showcase-template.svg',
+  },
+
+  // ===========================================================================
+  // 2 PROFESSIONAL DIGITAL SERVICES (itemType: 'service-product')
+  // ===========================================================================
+  {
+    id: 'smart-cv-service',
+    slug: 'smart-cv-service',
+    index: '13',
+    itemType: 'service-product',
+    category: 'digital-services',
+    nameAr: 'خدمة السيرة الذاتية الذكية',
+    nameEn: 'Smart CV Service',
+    displayTitleAr: 'خدمة السيرة الذاتية الذكية',
+    displayTitleEn: 'Smart CV Service',
+    shortDescAr:
+      'خدمة احترافية لإعداد وصياغة سير ذاتية متوافقة مع أنظمة الفرز الآلي (ATS) بالعربية والإنجليزية.',
+    shortDescEn:
+      'Professional drafting and structuring of ATS-friendly resumes in both Arabic and English.',
+    fullDescAr:
+      'تساعد الباحثين عن عمل والمهنيين على عرض خبراتهم ومهاراتهم بصياغة احترافية واضحة وتنسيق منضبط يرفع قابلية القراءة لدى مسؤولي التوظيف وأنظمة الفرز الحديثة.',
+    fullDescEn:
+      'Helps job seekers and professionals present experience clearly with structured, recruiter-friendly formatting optimized for modern ATS screening.',
+    fullDescriptionAr:
+      'تقدم خدمة السيرة الذاتية الذكية إعادة هيكلة وصياغة مهنية للسير الذاتية باللغتين العربية والإنجليزية، مع التركيز على إبراز الإنجازات الفعلية وتنسيق نظيف متوافق مع أنظمة الفرز الآلي (ATS) لتسهيل وصول ملفك إلى جهات التوظيف.',
+    fullDescriptionEn:
+      'Smart CV Service delivers structured Arabic and English resume drafting focused on clear achievements, disciplined typography, and ATS-compatible formatting for confident job applications.',
+    featuresAr: [
+      'صياغة مهنية دقيقة باللغتين العربية والإنجليزية.',
+      'هيكلة وتنسيق نظيف متوافق مع أنظمة الفرز الآلي (ATS).',
+      'إبراز المهارات والإنجازات العملية بدون حشو لغوي.',
+      'جاهزية للتصدير والمشاركة الرقمية بصيغ احترافية.',
+    ],
+    featuresEn: [
+      'Sharp professional writing in Arabic and English.',
+      'Clean, ATS-friendly layout and section hierarchy.',
+      'Highlights tangible achievements without filler wording.',
+      'Ready for digital export and recruiter sharing.',
+    ],
+    iconUrl: null,
+    accentHex: '#7A689C',
+    surfaceHex: '#181422',
+    textHex: '#F6F4FA',
+    iconText: 'CV',
+    version: '1.0',
+    platforms: ['Service'],
+    androidFormat: 'Digital Service',
+    releaseStatus: 'in-development',
+    googlePlayStatus: 'in-development',
+    statusLabelAr: 'متاحة عبر طلب التنسيق في صفحة الدعم',
+    statusLabelEn: 'Available via Support Request Form',
+    lastUpdated: '2026-12-23',
+    changelog: [
+      {
+        version: '1.0',
+        date: '2026-12-23',
+        titleAr: 'إدراج خدمة السيرة الذاتية الذكية في قسم الخدمات',
+        titleEn: 'Smart CV Service added to digital services catalog',
+        notesAr: ['توضيح نطاق الصياغة ثنائية اللغة والتوافق مع معايير ATS.'],
+        notesEn: ['Outlined bilingual drafting and ATS compatibility scope.'],
+      },
+    ],
+    webLaunchUrl: null,
+    googlePlayUrl: null,
+    apkDownloadUrl: null,
+    endorsement: 'A WADDAH AI Product',
+    audienceAr: 'الباحثون عن عمل، الخريجون، والمهنيون',
+    audienceEn: 'Job seekers, graduates, and professionals',
+    previewImagePath: './brand-assets/marketing/waddah-ai-product-showcase-template.svg',
+  },
+  {
+    id: 'smart-hotspot-pro',
+    slug: 'smart-hotspot-pro',
+    index: '14',
+    itemType: 'service-product',
+    category: 'digital-services',
+    nameAr: 'خدمات وأنظمة الشبكات (SMART-HOTSPOT-PRO)',
+    nameEn: 'Network & Hotspot Systems (SMART-HOTSPOT-PRO)',
+    displayTitleAr: 'خدمات وأنظمة الشبكات (SMART-HOTSPOT-PRO)',
+    displayTitleEn: 'Network & Hotspot Systems (SMART-HOTSPOT-PRO)',
+    shortDescAr:
+      'حلول وتجهيزات احترافية لأنظمة الشبكات وصفحات الهوتسبوت وتنظيم الوصول للمقاهي والمنشآت.',
+    shortDescEn:
+      'Professional networking solutions, custom hotspot portals, and structured access control for venues and businesses.',
+    fullDescAr:
+      'تشمل خدمة SMART-HOTSPOT-PRO تصميم وتهيئة بوابات الدخول اللاسلكية وإعداد قواعد تنظيم الشبكات لتحسين تجربة المستخدم واستقرار الخدمة في المنشآت التجارية والمكتبية.',
+    fullDescEn:
+      'SMART-HOTSPOT-PRO covers wireless portal design, access policy setup, and network reliability workflows for commercial venues and offices.',
+    fullDescriptionAr:
+      'تقدم حزمة خدمات وأنظمة الشبكات (SMART-HOTSPOT-PRO) حلولاً عملية لتنظيم شبكات الإنترنت اللاسلكية، تصميم واجهات دخول هوتسبوت أنيقة ومهنية، وضبط سياسات الاستخدام والاستقرار التشغيلي للمنشآت التجارية والمقاهي والجهات التعليمية.',
+    fullDescriptionEn:
+      'SMART-HOTSPOT-PRO provides practical wireless network organization, branded hotspot login portals, and disciplined usage-policy setup supporting cafés, offices, and learning centers.',
+    featuresAr: [
+      'تصميم واجهات دخول هوتسبوت احترافية متجاوبة مع الهواتف.',
+      'تنظيم سياسات الوصول وتوزيع السرعات لرفع استقرار الشبكة.',
+      'هيكلة واضحة قابلة للتوسع حسب عدد المستخدمين.',
+      'تنسيق فني موثق عبر صفحة الطلبات والدعم.',
+    ],
+    featuresEn: [
+      'Clean, mobile-responsive branded hotspot login portals.',
+      'Access policy and bandwidth discipline for network stability.',
+      'Structured setup scalable to venue user counts.',
+      'Coordinated technical onboarding via Support requests.',
+    ],
+    iconUrl: null,
+    accentHex: '#123D63',
+    surfaceHex: '#0D1926',
+    textHex: '#F3F7FB',
+    iconText: 'SH',
+    version: '1.0',
+    platforms: ['Service'],
+    androidFormat: 'Technical Service',
+    releaseStatus: 'in-development',
+    googlePlayStatus: 'in-development',
+    statusLabelAr: 'متاحة عبر طلب التنسيق في صفحة الدعم',
+    statusLabelEn: 'Available via Support Request Form',
+    lastUpdated: '2026-12-23',
+    changelog: [
+      {
+        version: '1.0',
+        date: '2026-12-23',
+        titleAr: 'توثيق حزمة خدمات SMART-HOTSPOT-PRO',
+        titleEn: 'SMART-HOTSPOT-PRO service package documented',
+        notesAr: ['إضافة وصف أنظمة الشبكات وبوابات الدخول اللاسلكية ضمن الخدمات الرسمية.'],
+        notesEn: ['Published network systems and hotspot portal service scope.'],
+      },
+    ],
+    webLaunchUrl: null,
+    googlePlayUrl: null,
+    apkDownloadUrl: null,
+    endorsement: 'A WADDAH AI Product',
+    audienceAr: 'المقاهي، الفنادق، المكاتب، والمنشآت التجارية والتعليمية',
+    audienceEn: 'Venues, cafés, offices, and educational facilities',
     previewImagePath: './brand-assets/marketing/waddah-ai-product-showcase-template.svg',
   },
 ];

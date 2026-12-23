@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Check, Copy, RotateCcw, Send } from 'lucide-react';
 import { BRAND_META, Language } from '../../data/brandData';
-import { OFFICIAL_ASSETS, STORE_PRODUCTS } from '../../data/products';
+import { OFFICIAL_ASSETS } from '../../data/products';
+import { useProducts } from '../../context/ProductsContext';
 
 interface StoreSupportPageProps {
   lang: Language;
@@ -31,13 +32,14 @@ const INITIAL_FORM: FormState = {
 
 const TOPICS = [
   { id: 'general-inquiry', ar: 'استفسار عام', en: 'General Inquiry' },
-  { id: 'product-support', ar: 'دعم تطبيق', en: 'Application Support' },
-  { id: 'early-access', ar: 'طلب تجربة مبكرة', en: 'Early Access Request' },
+  { id: 'product-support', ar: 'دعم تطبيق أو منتج', en: 'Application / Product Support' },
+  { id: 'early-access', ar: 'طلب تجربة أو شراء', en: 'Early Access / Order Request' },
   { id: 'partnership', ar: 'شراكة أو تعاون', en: 'Partnership & Collaboration' },
 ];
 
 export function StoreSupportPage({ lang }: StoreSupportPageProps) {
   const isAr = lang === 'ar';
+  const { items, apps, services } = useProducts();
   const [form, setForm] = useState<FormState>(INITIAL_FORM);
   const [errors, setErrors] = useState<FormErrors>({});
   const [summary, setSummary] = useState<string | null>(null);
@@ -71,7 +73,7 @@ export function StoreSupportPage({ lang }: StoreSupportPageProps) {
           ? 'عام — WADDAH AI'
           : 'General — WADDAH AI'
         : (() => {
-            const p = STORE_PRODUCTS.find((item) => item.id === form.productId);
+            const p = items.find((item) => item.id === form.productId);
             return p ? (isAr ? p.displayTitleAr : p.displayTitleEn) : form.productId;
           })();
     const selectedTopic = TOPICS.find((t) => t.id === form.topic);
@@ -86,7 +88,7 @@ export function StoreSupportPage({ lang }: StoreSupportPageProps) {
       '--------------------------------',
       `${isAr ? 'الاسم' : 'Name'}: ${form.name.trim()}`,
       `${isAr ? 'البريد الإلكتروني' : 'Email'}: ${form.email.trim()}`,
-      `${isAr ? 'المنتج' : 'Product'}: ${selectedProduct}`,
+      `${isAr ? 'المنتج / الخدمة' : 'Product / Service'}: ${selectedProduct}`,
       `${isAr ? 'الموضوع' : 'Topic'}: ${topicLabel}`,
       `${isAr ? 'التفاصيل' : 'Message'}:`,
       form.message.trim(),
@@ -277,7 +279,7 @@ export function StoreSupportPage({ lang }: StoreSupportPageProps) {
                       htmlFor="support-product"
                       className="block text-xs font-medium text-[#F5F7FA] mb-2"
                     >
-                      {isAr ? 'المنتج المعني' : 'Product'}
+                      {isAr ? 'التطبيق / المنتج / الخدمة' : 'App / Product / Service'}
                     </label>
                     <select
                       id="support-product"
@@ -290,11 +292,26 @@ export function StoreSupportPage({ lang }: StoreSupportPageProps) {
                       <option value="general">
                         {isAr ? 'استفسار عام — WADDAH AI' : 'General — WADDAH AI'}
                       </option>
-                      {STORE_PRODUCTS.map((product) => (
-                        <option key={product.id} value={product.id}>
-                          {isAr ? product.displayTitleAr : product.displayTitleEn}
-                        </option>
-                      ))}
+                      <optgroup label={isAr ? 'التطبيقات الرسمية' : 'Official Applications'}>
+                        {apps.map((product) => (
+                          <option key={product.id} value={product.id}>
+                            {isAr ? product.displayTitleAr : product.displayTitleEn}
+                          </option>
+                        ))}
+                      </optgroup>
+                      <optgroup
+                        label={
+                          isAr
+                            ? 'المنتجات الرقمية والخدمات'
+                            : 'Digital Products & Services'
+                        }
+                      >
+                        {services.map((product) => (
+                          <option key={product.id} value={product.id}>
+                            {isAr ? product.displayTitleAr : product.displayTitleEn}
+                          </option>
+                        ))}
+                      </optgroup>
                     </select>
                   </div>
 
@@ -341,7 +358,7 @@ export function StoreSupportPage({ lang }: StoreSupportPageProps) {
                     }}
                     placeholder={
                       isAr
-                        ? 'اكتب استفسارك أو ملاحظتك حول التطبيق...'
+                        ? 'اكتب استفسارك أو طلبك حول التطبيق أو الخدمة...'
                         : 'Describe your question, feedback, or request...'
                     }
                     aria-invalid={Boolean(errors.message)}

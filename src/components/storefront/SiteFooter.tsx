@@ -109,6 +109,15 @@ export function SiteFooter({ lang, onNavigate }: SiteFooterProps) {
                     : 'Visual Quality Review'}
                 </a>
               </li>
+              <li>
+                <a
+                  href="#/manage"
+                  onClick={handleNav('manage')}
+                  className="text-xs text-[#A9B7C6]/80 hover:text-[#E8B84A] transition-colors"
+                >
+                  {isAr ? 'إدارة التطبيقات | App Manager' : 'App Manager | إدارة التطبيقات'}
+                </a>
+              </li>
             </ul>
             <p className="mt-5 text-xs text-[#A9B7C6] leading-relaxed">
               {isAr
