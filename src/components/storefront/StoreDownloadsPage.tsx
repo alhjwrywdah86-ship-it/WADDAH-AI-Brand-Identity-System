@@ -15,6 +15,10 @@ import {
 } from '../../data/products';
 import { useProducts } from '../../context/ProductsContext';
 import { ItemIcon } from './ItemIcon';
+import {
+  getCategoryAccent,
+  getReleaseStatusBadgeClass,
+} from './categoryAccents';
 
 interface StoreDownloadsPageProps {
   lang: Language;
@@ -99,10 +103,12 @@ export function StoreDownloadsPage({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 space-y-5">
           {apps.map((product) => {
             const releaseMeta = RELEASE_STATUS_META[product.releaseStatus];
+            const accent = getCategoryAccent(product.category);
+            const statusBadgeClass = getReleaseStatusBadgeClass(product.releaseStatus);
             return (
               <article
                 key={product.id}
-                className="border border-[#F5F7FA]/10 bg-[#0E1522] p-5 sm:p-7"
+                className={`border bg-[#0C131F] p-5 sm:p-7 transition-colors ${accent.cardBorder} ${accent.cardHover}`}
               >
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
                   {/* Identity + Info */}
@@ -135,13 +141,16 @@ export function StoreDownloadsPage({
                       <h2 className="mt-1.5 text-lg sm:text-xl font-semibold text-[#F5F7FA]">
                         {isAr ? product.displayTitleAr : product.displayTitleEn}
                       </h2>
-                      <p className="mt-1 text-xs sm:text-sm text-[#E8B84A]/95">
-                        {isAr ? releaseMeta.labelAr : releaseMeta.labelEn}
-                        <span className="mx-1.5 text-[#F5F7FA]/25" aria-hidden="true">·</span>
+                      <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px]">
+                        <span
+                          className={`inline-flex items-center px-2 py-0.5 border rounded-sm font-medium whitespace-nowrap ${statusBadgeClass}`}
+                        >
+                          {isAr ? releaseMeta.labelAr : releaseMeta.labelEn}
+                        </span>
                         <span className="text-[#A9B7C6] font-mono text-xs" dir="ltr">
                           {product.androidFormat}
                         </span>
-                      </p>
+                      </div>
                       <p
                         dir="ltr"
                         className="mt-2 inline-flex items-center gap-2 text-xs text-[#A9B7C6]"

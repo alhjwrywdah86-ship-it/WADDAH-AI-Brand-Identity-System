@@ -15,6 +15,11 @@ import {
   StoreProduct,
 } from '../../data/products';
 import { ItemIcon } from './ItemIcon';
+import {
+  getCategoryAccent,
+  getItemTypeBadgeClass,
+  getReleaseStatusBadgeClass,
+} from './categoryAccents';
 
 interface ProductDetailModalProps {
   product: StoreProduct | null;
@@ -53,6 +58,9 @@ export function ProductDetailModal({
     ? product.fullDescriptionAr || product.fullDescAr
     : product.fullDescriptionEn || product.fullDescEn;
   const releaseMeta = RELEASE_STATUS_META[product.releaseStatus];
+  const accent = getCategoryAccent(product.category);
+  const typeBadgeClass = getItemTypeBadgeClass(product.itemType, product.category);
+  const statusBadgeClass = getReleaseStatusBadgeClass(product.releaseStatus);
   const isApp = product.itemType === 'app';
 
   return (
@@ -116,11 +124,30 @@ export function ProductDetailModal({
             <div className="flex-1 min-w-0">
               <h2
                 id="product-modal-title"
-                className="text-2xl sm:text-3xl font-semibold text-[#F5F7FA] leading-snug"
+                className="text-2xl sm:text-3xl font-bold text-[#F5F7FA] leading-snug"
               >
                 {isAr ? product.displayTitleAr : product.displayTitleEn}
               </h2>
-              <p className="mt-2.5 text-sm sm:text-base text-[#A9B7C6] leading-relaxed">
+              <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px]">
+                <span
+                  className={`inline-flex items-center gap-1.5 px-2 py-0.5 border rounded-sm font-medium whitespace-nowrap ${typeBadgeClass}`}
+                >
+                  <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${accent.dot}`} aria-hidden="true" />
+                  {isApp
+                    ? isAr
+                      ? 'تطبيق رسمي'
+                      : 'Official App'
+                    : isAr
+                    ? 'منتج رقمي / خدمة'
+                    : 'Digital / Service'}
+                </span>
+                <span
+                  className={`inline-flex items-center px-2 py-0.5 border rounded-sm font-medium whitespace-nowrap ${statusBadgeClass}`}
+                >
+                  {isAr ? releaseMeta.labelAr : releaseMeta.labelEn}
+                </span>
+              </div>
+              <p className="mt-3 text-sm sm:text-base text-[#A9B7C6] leading-relaxed">
                 {fullDescription}
               </p>
 

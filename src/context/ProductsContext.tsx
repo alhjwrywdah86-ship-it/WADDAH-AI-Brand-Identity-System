@@ -23,6 +23,30 @@ interface ProductsContextValue {
 
 const ProductsContext = createContext<ProductsContextValue | null>(null);
 
+function sanitizeExternalUrl(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:'
+      ? parsed.toString()
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function sanitizeAssetUrl(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  if (trimmed.startsWith('./') && !trimmed.includes('..') && !/[\s<>"'`\\]/.test(trimmed)) {
+    return trimmed;
+  }
+  return sanitizeExternalUrl(trimmed);
+}
+
 function normalizeProduct(raw: Partial<StoreProduct>, fallbackIndex: number): StoreProduct | null {
   if (!raw || typeof raw.id !== 'string' || !raw.id.trim()) return null;
   const fullAr =
@@ -74,7 +98,7 @@ function normalizeProduct(raw: Partial<StoreProduct>, fallbackIndex: number): St
     featuresEn: Array.isArray(raw.featuresEn)
       ? raw.featuresEn.filter((s): s is string => typeof s === 'string')
       : [],
-    iconUrl: typeof raw.iconUrl === 'string' && raw.iconUrl.trim() ? raw.iconUrl.trim() : null,
+    iconUrl: sanitizeAssetUrl(raw.iconUrl),
     accentHex: typeof raw.accentHex === 'string' && raw.accentHex.trim() ? raw.accentHex : '#E8B84A',
     surfaceHex: typeof raw.surfaceHex === 'string' && raw.surfaceHex.trim() ? raw.surfaceHex : '#101826',
     textHex: typeof raw.textHex === 'string' && raw.textHex.trim() ? raw.textHex : '#F5F7FA',
@@ -114,25 +138,15 @@ function normalizeProduct(raw: Partial<StoreProduct>, fallbackIndex: number): St
             typeof entry.date === 'string'
         )
       : [],
-    webLaunchUrl:
-      typeof raw.webLaunchUrl === 'string' && raw.webLaunchUrl.trim()
-        ? raw.webLaunchUrl.trim()
-        : null,
-    googlePlayUrl:
-      typeof raw.googlePlayUrl === 'string' && raw.googlePlayUrl.trim()
-        ? raw.googlePlayUrl.trim()
-        : null,
-    apkDownloadUrl:
-      typeof raw.apkDownloadUrl === 'string' && raw.apkDownloadUrl.trim()
-        ? raw.apkDownloadUrl.trim()
-        : null,
+    webLaunchUrl: sanitizeExternalUrl(raw.webLaunchUrl),
+    googlePlayUrl: sanitizeExternalUrl(raw.googlePlayUrl),
+    apkDownloadUrl: sanitizeExternalUrl(raw.apkDownloadUrl),
     endorsement: 'A WADDAH AI Product',
     audienceAr: typeof raw.audienceAr === 'string' ? raw.audienceAr : '',
     audienceEn: typeof raw.audienceEn === 'string' ? raw.audienceEn : '',
     previewImagePath:
-      typeof raw.previewImagePath === 'string' && raw.previewImagePath.trim()
-        ? raw.previewImagePath
-        : './brand-assets/marketing/waddah-ai-product-showcase-template.svg',
+      sanitizeAssetUrl(raw.previewImagePath) ??
+      './brand-assets/marketing/waddah-ai-product-showcase-template.svg',
   };
 }
 
@@ -207,6 +221,25 @@ export function ProductsProvider({ children }: { children: React.ReactNode }) {
             patch.statusLabelEn ??
             (patch.releaseStatus ? statusMeta.labelEn : item.statusLabelEn),
           lastUpdated: patch.lastUpdated ?? today,
+          iconUrl:
+            'iconUrl' in patch ? sanitizeAssetUrl(patch.iconUrl) : item.iconUrl,
+          previewImagePath:
+            'previewImagePath' in patch
+              ? sanitizeAssetUrl(patch.previewImagePath) ??
+                './brand-assets/marketing/waddah-ai-product-showcase-template.svg'
+              : item.previewImagePath,
+          webLaunchUrl:
+            'webLaunchUrl' in patch
+              ? sanitizeExternalUrl(patch.webLaunchUrl)
+              : item.webLaunchUrl,
+          googlePlayUrl:
+            'googlePlayUrl' in patch
+              ? sanitizeExternalUrl(patch.googlePlayUrl)
+              : item.googlePlayUrl,
+          apkDownloadUrl:
+            'apkDownloadUrl' in patch
+              ? sanitizeExternalUrl(patch.apkDownloadUrl)
+              : item.apkDownloadUrl,
           endorsement: 'A WADDAH AI Product' as const,
         };
       });

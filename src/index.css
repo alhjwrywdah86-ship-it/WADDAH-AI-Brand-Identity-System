@@ -46,6 +46,18 @@
   [dir="rtl"] .font-mono {
     font-family: var(--font-mono);
   }
+
+  h1, h2, h3 {
+    text-rendering: optimizeLegibility;
+  }
+
+  html[dir="ltr"] h1 {
+    letter-spacing: -0.025em;
+  }
+
+  html[dir="ltr"] h2 {
+    letter-spacing: -0.015em;
+  }
 }
 
 .text-balance {

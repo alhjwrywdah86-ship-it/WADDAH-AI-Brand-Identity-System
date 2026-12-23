@@ -11,6 +11,11 @@ import {
 } from '../../data/products';
 import { useProducts } from '../../context/ProductsContext';
 import { ItemIcon } from './ItemIcon';
+import {
+  getCategoryAccent,
+  getItemTypeBadgeClass,
+  getReleaseStatusBadgeClass,
+} from './categoryAccents';
 
 interface StoreCatalogPageProps {
   lang: Language;
@@ -88,7 +93,7 @@ export function StoreCatalogPage({ lang, onSelectProduct }: StoreCatalogPageProp
               >
                 {isAr ? 'متجر التطبيقات والمنتجات الرقمية' : 'Official Storefront & Digital Catalog'}
               </p>
-              <h1 className="mt-3 text-3xl sm:text-4xl lg:text-5xl font-bold text-[#F5F7FA] leading-tight">
+              <h1 className="mt-3 text-3xl sm:text-4xl lg:text-5xl font-bold text-[#F5F7FA] leading-[1.2] text-balance">
                 {isAr ? 'كتالوج منتجات WADDAH AI' : 'WADDAH AI Product Catalog'}
               </h1>
               <p className="mt-4 text-sm sm:text-base text-[#A9B7C6] leading-relaxed">
@@ -157,16 +162,22 @@ export function StoreCatalogPage({ lang, onSelectProduct }: StoreCatalogPageProp
                 ]
               ).map((tab) => {
                 const isActive = typeFilter === tab.id;
+                const activeStyle =
+                  tab.id === 'service-product'
+                    ? 'bg-[#123D63] text-[#F5F7FA] border border-[#5CA2D6]/55'
+                    : tab.id === 'app'
+                    ? 'bg-[#E8B84A] text-[#080D16] border border-[#E8B84A]'
+                    : 'bg-[#E8B84A] text-[#080D16] border border-[#E8B84A]';
                 return (
                   <button
                     key={tab.id}
                     type="button"
                     aria-pressed={isActive}
                     onClick={() => handleTypeChange(tab.id)}
-                    className={`px-4 py-2 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                    className={`px-4 py-2 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer border ${
                       isActive
-                        ? 'bg-[#E8B84A] text-[#080D16]'
-                        : 'text-[#A9B7C6] hover:text-[#F5F7FA]'
+                        ? activeStyle
+                        : 'border-transparent text-[#A9B7C6] hover:text-[#F5F7FA]'
                     }`}
                   >
                     {isAr ? tab.ar : tab.en}
@@ -182,7 +193,7 @@ export function StoreCatalogPage({ lang, onSelectProduct }: StoreCatalogPageProp
             </p>
           </div>
 
-          {/* Sub-Category Filter Tabs */}
+          {/* Sub-Category Filter Pills */}
           <div
             role="tablist"
             aria-label={isAr ? 'تصنيفات الكتالوج' : 'Catalog categories'}
@@ -190,6 +201,7 @@ export function StoreCatalogPage({ lang, onSelectProduct }: StoreCatalogPageProp
           >
             {availableCategories.map((category) => {
               const isActive = selectedCategory === category.id;
+              const accent = getCategoryAccent(category.id);
               return (
                 <button
                   key={category.id}
@@ -197,13 +209,17 @@ export function StoreCatalogPage({ lang, onSelectProduct }: StoreCatalogPageProp
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => setSelectedCategory(category.id)}
-                  className={`px-3.5 py-2 text-xs font-medium border transition-colors whitespace-nowrap cursor-pointer ${
-                    isActive
-                      ? 'bg-[#123D63] text-[#F5F7FA] border-[#E8B84A]/60'
-                      : 'bg-[#0E1522] text-[#A9B7C6] border-[#F5F7FA]/15 hover:text-[#F5F7FA] hover:border-[#F5F7FA]/35'
+                  className={`inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-sm border transition-colors whitespace-nowrap cursor-pointer ${
+                    isActive ? accent.pillActive : accent.pillIdle
                   }`}
                 >
-                  {isAr ? category.labelAr : category.labelEn}
+                  {category.id !== 'all' && (
+                    <span
+                      className={`w-1.5 h-1.5 rounded-full shrink-0 ${accent.dot}`}
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span>{isAr ? category.labelAr : category.labelEn}</span>
                 </button>
               );
             })}
@@ -240,6 +256,14 @@ export function StoreCatalogPage({ lang, onSelectProduct }: StoreCatalogPageProp
                   (c) => c.id === product.category
                 );
                 const releaseMeta = RELEASE_STATUS_META[product.releaseStatus];
+                const accent = getCategoryAccent(product.category);
+                const typeBadgeClass = getItemTypeBadgeClass(
+                  product.itemType,
+                  product.category
+                );
+                const statusBadgeClass = getReleaseStatusBadgeClass(
+                  product.releaseStatus
+                );
                 const typeLabel =
                   product.itemType === 'app'
                     ? isAr
@@ -247,12 +271,12 @@ export function StoreCatalogPage({ lang, onSelectProduct }: StoreCatalogPageProp
                       : 'App'
                     : isAr
                     ? 'منتج رقمي / خدمة'
-                    : 'Digital Product / Service';
+                    : 'Digital / Service';
 
                 return (
                   <article
                     key={product.id}
-                    className="border border-[#F5F7FA]/10 bg-[#0E1522] flex flex-col hover:border-[#E8B84A]/50 transition-colors"
+                    className={`border bg-[#0C131F] flex flex-col transition-colors ${accent.cardBorder} ${accent.cardHover}`}
                   >
                     {/* Header */}
                     <div className="p-6 border-b border-[#F5F7FA]/10 flex items-start justify-between gap-4">
@@ -262,17 +286,29 @@ export function StoreCatalogPage({ lang, onSelectProduct }: StoreCatalogPageProp
                           <h2 className="text-lg sm:text-xl font-semibold text-[#F5F7FA] leading-snug">
                             {isAr ? product.displayTitleAr : product.displayTitleEn}
                           </h2>
-                          <p className="mt-1 text-xs text-[#A9B7C6]">
-                            <span className="text-[#E8B84A]/95">{typeLabel}</span>
-                            <span className="mx-1.5" aria-hidden="true">·</span>
-                            <span>
+                          <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px]">
+                            <span
+                              className={`inline-flex items-center gap-1.5 px-2 py-0.5 border rounded-sm font-medium whitespace-nowrap ${typeBadgeClass}`}
+                            >
+                              <span
+                                className={`w-1.5 h-1.5 rounded-full shrink-0 ${accent.dot}`}
+                                aria-hidden="true"
+                              />
+                              {typeLabel}
+                            </span>
+                            <span
+                              className={`inline-flex items-center px-2 py-0.5 border rounded-sm font-medium whitespace-nowrap ${statusBadgeClass}`}
+                            >
+                              {isAr ? releaseMeta.labelAr : releaseMeta.labelEn}
+                            </span>
+                            <span className="text-[#A9B7C6] ms-1">
                               {category
                                 ? isAr
                                   ? category.labelAr
                                   : category.labelEn
                                 : product.category}
                             </span>
-                          </p>
+                          </div>
                         </div>
                       </div>
                       <span dir="ltr" className="font-mono text-xs text-[#E8B84A] tabular-nums shrink-0">

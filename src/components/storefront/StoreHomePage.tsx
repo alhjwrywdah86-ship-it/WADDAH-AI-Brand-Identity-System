@@ -9,6 +9,10 @@ import {
 import { useProducts } from '../../context/ProductsContext';
 import { AppRoute } from './SiteHeader';
 import { ItemIcon } from './ItemIcon';
+import {
+  getCategoryAccent,
+  getReleaseStatusBadgeClass,
+} from './categoryAccents';
 
 interface StoreHomePageProps {
   lang: Language;
@@ -42,7 +46,7 @@ export function StoreHomePage({
                 {BRAND_META.descriptor}
               </p>
 
-              <h1 className="mt-4 text-3xl sm:text-4xl lg:text-5xl font-bold text-[#F5F7FA] leading-[1.18] text-balance">
+              <h1 className="mt-4 text-3xl sm:text-4xl lg:text-5xl font-bold text-[#F5F7FA] leading-[1.2] text-balance">
                 {isAr ? BRAND_META.sloganAr : BRAND_META.positioningEn}
               </h1>
 
@@ -169,10 +173,12 @@ export function StoreHomePage({
             {apps.map((product) => {
               const cat = PRODUCT_CATEGORIES.find((c) => c.id === product.category);
               const releaseMeta = RELEASE_STATUS_META[product.releaseStatus];
+              const accent = getCategoryAccent(product.category);
+              const statusBadgeClass = getReleaseStatusBadgeClass(product.releaseStatus);
               return (
                 <article
                   key={product.id}
-                  className="border border-[#F5F7FA]/10 bg-[#0E1522] flex flex-col hover:border-[#E8B84A]/50 transition-colors"
+                  className={`border bg-[#0C131F] flex flex-col transition-colors ${accent.cardBorder} ${accent.cardHover}`}
                 >
                   <div className="p-6 flex-1 flex flex-col">
                     <div className="flex items-start justify-between gap-3">
@@ -185,13 +191,22 @@ export function StoreHomePage({
                     <h3 className="mt-4 text-lg font-semibold text-[#F5F7FA] leading-snug">
                       {isAr ? product.displayTitleAr : product.displayTitleEn}
                     </h3>
-                    <p className="mt-1 text-xs text-[#A9B7C6]">
-                      <span>{cat ? (isAr ? cat.labelAr : cat.labelEn) : product.category}</span>
-                      <span className="mx-1.5" aria-hidden="true">·</span>
-                      <span className="text-[#E8B84A]/90">
+                    <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px]">
+                      <span
+                        className={`inline-flex items-center gap-1.5 px-2 py-0.5 border rounded-sm font-medium whitespace-nowrap ${accent.badge}`}
+                      >
+                        <span
+                          className={`w-1.5 h-1.5 rounded-full shrink-0 ${accent.dot}`}
+                          aria-hidden="true"
+                        />
+                        {cat ? (isAr ? cat.labelAr : cat.labelEn) : product.category}
+                      </span>
+                      <span
+                        className={`inline-flex items-center px-2 py-0.5 border rounded-sm font-medium whitespace-nowrap ${statusBadgeClass}`}
+                      >
                         {isAr ? releaseMeta.labelAr : releaseMeta.labelEn}
                       </span>
-                    </p>
+                    </div>
 
                     <p className="mt-3.5 text-sm text-[#A9B7C6] leading-relaxed flex-1">
                       {isAr ? product.shortDescAr : product.shortDescEn}
@@ -217,10 +232,11 @@ export function StoreHomePage({
             })}
 
             {/* Digital Products & Services Summary Tile */}
-            <article className="border border-[#E8B84A]/30 bg-[#080D16] p-6 flex flex-col justify-between gap-5">
+            <article className="border border-[#5CA2D6]/35 bg-[#0A1320] p-6 flex flex-col justify-between gap-5">
               <div>
-                <p className="text-xs font-medium text-[#E8B84A]">
-                  {isAr ? 'المنتجات الرقمية والخدمات' : 'Digital Products & Services'}
+                <p className="inline-flex items-center gap-1.5 px-2 py-0.5 border border-[#5CA2D6]/30 bg-[#123D63]/40 rounded-sm text-[11px] font-medium text-[#8EC2EA]">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#5CA2D6] shrink-0" aria-hidden="true" />
+                  <span>{isAr ? 'المنتجات الرقمية والخدمات' : 'Digital Products & Services'}</span>
                 </p>
                 <h3 className="mt-2.5 text-xl font-semibold text-[#F5F7FA] leading-snug">
                   {isAr
