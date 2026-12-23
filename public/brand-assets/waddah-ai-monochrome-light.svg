@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 88" width="420" height="88" fill="none" role="img" aria-label="WADDAH AI Monochrome Light Logo">
+  <defs>
+    <mask id="w-cut-light">
+      <rect width="64" height="64" fill="white"/>
+      <line x1="11.2" y1="14" x2="23.7" y2="50" stroke="black" stroke-width="2.2"/>
+      <line x1="52.8" y1="14" x2="40.3" y2="50" stroke="black" stroke-width="2.2"/>
+      <line x1="32" y1="14" x2="32" y2="30" stroke="black" stroke-width="1.8"/>
+    </mask>
+  </defs>
+  <g transform="translate(12, 12)" mask="url(#w-cut-light)">
+    <polygon points="2.8,14 11.2,14 23.7,50 15.3,50" fill="#F5F7FA"/>
+    <polygon points="15.3,50 23.7,50 32,27.4 32,16 27.8,16" fill="#F5F7FA"/>
+    <polygon points="48.7,50 40.3,50 32,27.4 32,16 36.2,16" fill="#F5F7FA"/>
+    <polygon points="61.2,14 52.8,14 40.3,50 48.7,50" fill="#F5F7FA"/>
+  </g>
+  <line x1="92" y1="22" x2="92" y2="66" stroke="#F5F7FA" stroke-opacity="0.28" stroke-width="1"/>
+  <text x="110" y="45" fill="#F5F7FA" font-family="'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="31" font-weight="700" letter-spacing="0.09em">WADDAH AI</text>
+  <text x="111" y="65" fill="#F5F7FA" fill-opacity="0.72" font-family="'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="10.5" font-weight="500" letter-spacing="0.28em">AI &amp; DIGITAL INNOVATION</text>
+</svg>

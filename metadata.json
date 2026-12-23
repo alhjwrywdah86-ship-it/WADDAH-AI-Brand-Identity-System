@@ -1,0 +1,6 @@
+{
+  "name": "WADDAH AI — Brand Identity System",
+  "description": "Official Phase 01 brand identity foundation, logo system, color palette, bilingual typography, endorsement rules, and exportable assets for WADDAH AI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

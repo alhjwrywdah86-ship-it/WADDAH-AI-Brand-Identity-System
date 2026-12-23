@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080" width="1080" height="1080" fill="none" role="img" aria-label="WADDAH AI New Product Launch Template (English)">
+  <rect width="1080" height="1080" fill="#080D16"/>
+  <polygon points="0,780 1080,580 1080,1080 0,1080" fill="#0C1728"/>
+  <polygon points="0,870 1080,690 1080,1080 0,1080" fill="#123D63" fill-opacity="0.38"/>
+  <line x1="0" y1="780" x2="1080" y2="580" stroke="#E8B84A" stroke-opacity="0.55" stroke-width="2"/>
+  <rect x="44" y="44" width="992" height="992" stroke="#F5F7FA" stroke-opacity="0.12" stroke-width="1"/>
+  <text x="104" y="132" fill="#E8B84A" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-size="20" font-weight="600" letter-spacing="0.22em">NEW PRODUCT LAUNCH</text>
+  <g transform="translate(914, 92) scale(0.85)">
+    <polygon points="2.8,14 11.2,14 23.7,50 15.3,50" fill="#E8B84A"/>
+    <polygon points="15.3,50 23.7,50 32,27.4 32,16 27.8,16" fill="#F5F7FA"/>
+    <polygon points="48.7,50 40.3,50 32,27.4 32,16 36.2,16" fill="#C9D4E0"/>
+    <polygon points="61.2,14 52.8,14 40.3,50 48.7,50" fill="#E8B84A"/>
+  </g>
+  <text x="104" y="232" fill="#F5F7FA" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-size="60" font-weight="700">[ New App Name ]</text>
+  <text x="104" y="290" fill="#A9B7C6" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-size="24" font-weight="400">[ Concise value proposition highlighting core capability ]</text>
+  <rect x="104" y="352" width="872" height="440" fill="#0B1322" stroke="#F5F7FA" stroke-opacity="0.2" stroke-dasharray="10 8" stroke-width="1.5"/>
+  <text x="540" y="562" text-anchor="middle" fill="#F5F7FA" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-size="28" font-weight="600">Application Visual Preview Slot</text>
+  <text x="540" y="608" text-anchor="middle" fill="#A9B7C6" font-family="'IBM Plex Mono', monospace" font-size="18">872 × 440 px Placeholder</text>
+  <rect x="104" y="838" width="300" height="72" fill="#E8B84A"/>
+  <text x="254" y="883" text-anchor="middle" fill="#080D16" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="0.06em">Try It Now</text>
+  <text x="976" y="882" text-anchor="end" fill="#F5F7FA" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-size="24" font-weight="600" letter-spacing="0.05em">A WADDAH <tspan fill="#E8B84A">AI</tspan> Product</text>
+  <text x="976" y="968" text-anchor="end" fill="#A9B7C6" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-size="18">Building Intelligent Solutions That Make a Difference.</text>
+</svg>

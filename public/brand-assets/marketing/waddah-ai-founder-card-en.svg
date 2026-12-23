@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" fill="none" role="img" aria-label="Waddah Al-Zulil Executive Founder Card (English)">
+  <rect width="1200" height="675" fill="#080D16"/>
+  <polygon points="810,0 1200,0 1200,675 630,675" fill="#0C1728"/>
+  <polygon points="980,0 1200,0 1200,675 810,675" fill="#123D63" fill-opacity="0.46"/>
+  <line x1="810" y1="0" x2="630" y2="675" stroke="#E8B84A" stroke-width="2.5" stroke-opacity="0.8"/>
+  <rect x="44" y="44" width="1112" height="587" stroke="#F5F7FA" stroke-opacity="0.14" stroke-width="1"/>
+  <g transform="translate(88, 92) scale(1.1)">
+    <polygon points="2.8,14 11.2,14 23.7,50 15.3,50" fill="#E8B84A"/>
+    <polygon points="15.3,50 23.7,50 32,27.4 32,16 27.8,16" fill="#F5F7FA"/>
+    <polygon points="48.7,50 40.3,50 32,27.4 32,16 36.2,16" fill="#C9D4E0"/>
+    <polygon points="61.2,14 52.8,14 40.3,50 48.7,50" fill="#E8B84A"/>
+  </g>
+  <text x="174" y="132" fill="#F5F7FA" font-family="'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="28" font-weight="700" letter-spacing="0.1em">WADDAH <tspan fill="#E8B84A">AI</tspan></text>
+  <text x="175" y="156" fill="#A9B7C6" font-family="'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="11" font-weight="500" letter-spacing="0.28em">AI &amp; DIGITAL INNOVATION</text>
+  <text x="88" y="316" fill="#E8B84A" font-family="'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="18" font-weight="600" letter-spacing="0.26em">EXECUTIVE LEADERSHIP</text>
+  <text x="88" y="392" fill="#F5F7FA" font-family="'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="60" font-weight="700">Waddah Al-Zulil</text>
+  <text x="88" y="444" fill="#A9B7C6" font-family="'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="24" font-weight="500" letter-spacing="0.08em">Founder &amp; CEO  ·  WADDAH AI</text>
+  <line x1="88" y1="494" x2="540" y2="494" stroke="#E8B84A" stroke-opacity="0.45" stroke-width="1.5"/>
+  <text x="88" y="556" fill="#F5F7FA" fill-opacity="0.86" font-family="'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="22" font-weight="400">“Building Intelligent Solutions That Make a Difference.”</text>
+  <g transform="translate(868, 224) scale(3.55)">
+    <polygon points="2.8,14 11.2,14 23.7,50 15.3,50" fill="#E8B84A" fill-opacity="0.92"/>
+    <polygon points="15.3,50 23.7,50 32,27.4 32,16 27.8,16" fill="#F5F7FA" fill-opacity="0.92"/>
+    <polygon points="48.7,50 40.3,50 32,27.4 32,16 36.2,16" fill="#C9D4E0" fill-opacity="0.82"/>
+    <polygon points="61.2,14 52.8,14 40.3,50 48.7,50" fill="#E8B84A" fill-opacity="0.92"/>
+  </g>
+</svg>

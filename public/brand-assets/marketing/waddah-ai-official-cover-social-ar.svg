@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 500" width="1500" height="500" fill="none" role="img" aria-label="WADDAH AI Arabic-First Social Cover Banner">
+  <rect width="1500" height="500" fill="#080D16"/>
+  <polygon points="0,0 440,0 590,500 0,500" fill="#0C1728"/>
+  <polygon points="0,0 260,0 410,500 0,500" fill="#123D63" fill-opacity="0.48"/>
+  <line x1="440" y1="0" x2="590" y2="500" stroke="#E8B84A" stroke-width="2.5" stroke-opacity="0.82"/>
+  <line x1="260" y1="0" x2="410" y2="500" stroke="#F5F7FA" stroke-width="1" stroke-opacity="0.12"/>
+  <!-- Original W Monogram left focal -->
+  <g transform="translate(106, 154) scale(2.85)">
+    <polygon points="2.8,14 11.2,14 23.7,50 15.3,50" fill="#E8B84A"/>
+    <polygon points="15.3,50 23.7,50 32,27.4 32,16 27.8,16" fill="#F5F7FA"/>
+    <polygon points="48.7,50 40.3,50 32,27.4 32,16 36.2,16" fill="#C9D4E0"/>
+    <polygon points="61.2,14 52.8,14 40.3,50 48.7,50" fill="#E8B84A"/>
+  </g>
+  <!-- Right-aligned safe brand lockup -->
+  <text x="1376" y="198" text-anchor="end" fill="#F5F7FA" font-family="'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="76" font-weight="700" letter-spacing="0.1em">WADDAH <tspan fill="#E8B84A">AI</tspan></text>
+  <text x="1376" y="242" text-anchor="end" fill="#A9B7C6" font-family="'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="18" font-weight="500" letter-spacing="0.3em">AI &amp; DIGITAL INNOVATION</text>
+  <line x1="1120" y1="274" x2="1376" y2="274" stroke="#E8B84A" stroke-opacity="0.55" stroke-width="1.5"/>
+  <text x="1376" y="336" text-anchor="end" direction="rtl" unicode-bidi="plaintext" fill="#E8B84A" font-family="'IBM Plex Sans Arabic', 'Segoe UI', Arial, sans-serif" font-size="34" font-weight="600">نصنع حلولاً ذكية تصنع الفرق.</text>
+  <text x="1376" y="388" text-anchor="end" fill="#F5F7FA" fill-opacity="0.82" font-family="'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="20" font-weight="400">Building Intelligent Solutions That Make a Difference.</text>
+</svg>

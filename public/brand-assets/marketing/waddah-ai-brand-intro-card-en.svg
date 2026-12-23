@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1500" width="1200" height="1500" fill="none" role="img" aria-label="WADDAH AI Brand Introduction Card (English)">
+  <rect width="1200" height="1500" fill="#080D16"/>
+  <polygon points="820,0 1200,0 1200,1500 540,1500" fill="#0B1422"/>
+  <polygon points="1010,0 1200,0 1200,1500 760,1500" fill="#123D63" fill-opacity="0.34"/>
+  <line x1="820" y1="0" x2="540" y2="1500" stroke="#E8B84A" stroke-opacity="0.32" stroke-width="2"/>
+  <rect x="72" y="72" width="1056" height="1356" stroke="#F5F7FA" stroke-opacity="0.12" stroke-width="1.5"/>
+  <text x="136" y="152" fill="#E8B84A" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-size="20" font-weight="600" letter-spacing="0.2em">BRAND INTRODUCTION CARD</text>
+  <text x="1064" y="152" text-anchor="end" fill="#A9B7C6" font-family="'IBM Plex Mono', monospace" font-size="20">WADDAH AI · 2026</text>
+  <line x1="136" y1="196" x2="1064" y2="196" stroke="#F5F7FA" stroke-opacity="0.14" stroke-width="1"/>
+  <g transform="translate(424, 304) scale(5.5)">
+    <polygon points="2.8,14 11.2,14 23.7,50 15.3,50" fill="#E8B84A"/>
+    <polygon points="15.3,50 23.7,50 32,27.4 32,16 27.8,16" fill="#F5F7FA"/>
+    <polygon points="48.7,50 40.3,50 32,27.4 32,16 36.2,16" fill="#C9D4E0"/>
+    <polygon points="61.2,14 52.8,14 40.3,50 48.7,50" fill="#E8B84A"/>
+  </g>
+  <text x="600" y="688" text-anchor="middle" fill="#F5F7FA" font-family="'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="88" font-weight="700" letter-spacing="0.11em">WADDAH <tspan fill="#E8B84A">AI</tspan></text>
+  <text x="600" y="746" text-anchor="middle" fill="#A9B7C6" font-family="'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="24" font-weight="500" letter-spacing="0.32em">AI &amp; DIGITAL INNOVATION</text>
+  <line x1="460" y1="808" x2="740" y2="808" stroke="#E8B84A" stroke-opacity="0.6" stroke-width="2"/>
+  <text x="600" y="896" text-anchor="middle" fill="#F5F7FA" font-family="'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="30" font-weight="600">“Building Intelligent Solutions That Make a Difference.”</text>
+  <text x="600" y="966" text-anchor="middle" direction="rtl" unicode-bidi="plaintext" fill="#E8B84A" font-family="'IBM Plex Sans Arabic', 'Segoe UI', Arial, sans-serif" font-size="38" font-weight="600">«نصنع حلولاً ذكية تصنع الفرق.»</text>
+  <text x="136" y="1104" fill="#A9B7C6" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-size="18" font-weight="500" letter-spacing="0.18em">OFFICIAL COLOR SYSTEM</text>
+  <rect x="136" y="1136" width="210" height="108" fill="#080D16" stroke="#F5F7FA" stroke-opacity="0.24" stroke-width="1.5"/>
+  <text x="136" y="1282" fill="#F5F7FA" font-family="'IBM Plex Mono', monospace" font-size="22">#080D16</text>
+  <text x="136" y="1312" fill="#A9B7C6" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-size="16">Charcoal Black</text>
+  <rect x="372" y="1136" width="210" height="108" fill="#E8B84A"/>
+  <text x="372" y="1282" fill="#F5F7FA" font-family="'IBM Plex Mono', monospace" font-size="22">#E8B84A</text>
+  <text x="372" y="1312" fill="#A9B7C6" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-size="16">Premium Gold</text>
+  <rect x="608" y="1136" width="210" height="108" fill="#123D63"/>
+  <text x="608" y="1282" fill="#F5F7FA" font-family="'IBM Plex Mono', monospace" font-size="22">#123D63</text>
+  <text x="608" y="1312" fill="#A9B7C6" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-size="16">Deep Tech Blue</text>
+  <rect x="844" y="1136" width="220" height="108" fill="#F5F7FA"/>
+  <text x="844" y="1282" fill="#F5F7FA" font-family="'IBM Plex Mono', monospace" font-size="22">#F5F7FA</text>
+  <text x="844" y="1312" fill="#A9B7C6" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-size="16">Crisp White</text>
+  <line x1="136" y1="1364" x2="1064" y2="1364" stroke="#F5F7FA" stroke-opacity="0.12" stroke-width="1"/>
+  <text x="136" y="1400" fill="#A9B7C6" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-size="18">Waddah Al-Zulil · Founder &amp; CEO</text>
+  <text x="1064" y="1400" text-anchor="end" fill="#A9B7C6" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-size="18">Official Brand Identity</text>
+</svg>

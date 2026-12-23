@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WADDAH AI — نظام الهوية البصرية الرسمية</title>
+    <meta
+      name="description"
+      content="المرحلة 01 من تأسيس الهوية البصرية الرسمية لـ WADDAH AI: نظام الشعارات، الألوان، الخطوط ثنائية اللغة، قواعد اعتماد المنتجات، والأصول المتجهة القابلة للتصدير."
+    />
+    <meta property="og:title" content="WADDAH AI — نظام الهوية البصرية الرسمية" />
+    <meta
+      property="og:description"
+      content="المرحلة 01 من تأسيس الهوية البصرية الرسمية لـ WADDAH AI: نظام الشعارات، الألوان، الخطوط ثنائية اللغة، قواعد اعتماد المنتجات، والأصول المتجهة القابلة للتصدير."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('waddah_ai_lang');
+          var lang = saved === 'en' ? 'en' : 'ar';
+          document.documentElement.lang = lang;
+          document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+        } catch (e) {
+          document.documentElement.lang = 'ar';
+          document.documentElement.dir = 'rtl';
+        }
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-[#080D16] text-[#F5F7FA] antialiased selection:bg-[#E8B84A]/30 selection:text-[#F5F7FA]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
