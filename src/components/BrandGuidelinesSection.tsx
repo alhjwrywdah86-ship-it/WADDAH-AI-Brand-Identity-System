@@ -7,8 +7,8 @@ import {
 } from '../data/brandData';
 import { WMonogram } from './LogoMarks';
 
-const PRESENTATION_BACKDROP = '/src/assets/images/brand_presentation_backdrop_1797968703955.jpg';
-const SOCIAL_BACKDROP = '/src/assets/images/social_cover_backdrop_1797968706160.jpg';
+import PRESENTATION_BACKDROP from '../assets/images/brand_presentation_backdrop_1797968703955.jpg';
+import SOCIAL_BACKDROP from '../assets/images/social_cover_backdrop_1797968706160.jpg';
 
 export function BrandGuidelinesSection({ lang }: { lang: Language }) {
   const isAr = lang === 'ar';

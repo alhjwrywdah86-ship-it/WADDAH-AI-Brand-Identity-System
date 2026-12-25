@@ -9,11 +9,13 @@ import {
 } from 'lucide-react';
 import { Language } from '../../data/brandData';
 import {
+  formatAndroidFormat,
+  formatPlatform,
   OFFICIAL_ASSETS,
   RELEASE_STATUS_META,
   StoreProduct,
 } from '../../data/products';
-import { useProducts } from '../../context/ProductsContext';
+import { sanitizeExternalUrl, useProducts } from '../../context/ProductsContext';
 import { ItemIcon } from './ItemIcon';
 import {
   getCategoryAccent,
@@ -92,19 +94,52 @@ export function StoreDownloadsPage({
           </h1>
           <p className="mt-4 text-sm sm:text-base text-[#A9B7C6] leading-relaxed max-w-2xl">
             {isAr
-              ? `يجمع هذا المركز حالة التطبيقات الخمسة الرسمية (${apps.length}) لنظامي Android والويب وسجل أحدث تحديثاتها. أما المنتجات الرقمية والخدمات (${services.length}) فمتاحة للاستعراض في صفحة المتجر.`
+              ? `يجمع هذا المركز حالة التطبيقات الرسمية (${apps.length}) لنظامي Android والويب وسجل أحدث تحديثاتها. أما المنتجات الرقمية والخدمات (${services.length}) فمتاحة للاستعراض في صفحة المتجر.`
               : `This hub tracks the ${apps.length} official Android & Web applications and their recent release notes. Browse the ${services.length} digital products and services in the Store catalog.`}
           </p>
         </div>
       </section>
 
-      {/* Release Cards (5 Apps) */}
+      {/* Release Cards */}
       <section className="py-12 sm:py-16 bg-[#0A101B]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 space-y-5">
-          {apps.map((product) => {
+          {apps.length === 0 ? (
+            <div className="border border-[#F5F7FA]/10 bg-[#0E1522] p-10 text-center space-y-2">
+              <p className="text-base font-medium text-[#F5F7FA]">
+                {isAr
+                  ? 'لا توجد تطبيقات مسجلة في مركز التحميل حالياً.'
+                  : 'No applications are currently listed in the Download Center.'}
+              </p>
+              <p className="text-xs text-[#A9B7C6]">
+                {isAr
+                  ? 'ستظهر التطبيقات هنا فور إضافتها إلى الكتالوج.'
+                  : 'Applications will appear here as soon as they are added to the catalog.'}
+              </p>
+            </div>
+          ) : (
+            apps.map((product) => {
             const releaseMeta = RELEASE_STATUS_META[product.releaseStatus];
             const accent = getCategoryAccent(product.category);
             const statusBadgeClass = getReleaseStatusBadgeClass(product.releaseStatus);
+            const validPlayUrl = sanitizeExternalUrl(product.googlePlayUrl);
+            const validApkUrl = sanitizeExternalUrl(product.apkDownloadUrl);
+            const validWebUrl = sanitizeExternalUrl(product.webLaunchUrl);
+            const playUnavailableReason =
+              product.releaseStatus === 'play-store-ready' ||
+              product.releaseStatus === 'published'
+                ? isAr
+                  ? 'يجري التحقق من رابط Google Play الرسمي.'
+                  : 'Official Google Play URL verification pending.'
+                : product.releaseStatus === 'beta'
+                ? isAr
+                  ? 'التطبيق في مرحلة الاختبار التجريبي.'
+                  : 'Currently in beta testing.'
+                : isAr
+                ? 'التطبيق قيد التطوير ولم يُنشر بعد.'
+                : 'In development; not yet published.';
+            const apkUnavailableReason = isAr
+              ? 'لم يُرفع ملف تثبيت موقّع بعد.'
+              : 'No signed APK / AAB uploaded yet.';
             return (
               <article
                 key={product.id}
@@ -115,6 +150,7 @@ export function StoreDownloadsPage({
                   <div className="flex items-start gap-4 min-w-0">
                     <ItemIcon
                       product={product}
+                      lang={lang}
                       sizeClass="w-12 h-12 sm:w-14 sm:h-14"
                       textSizeClass="text-base sm:text-lg"
                     />
@@ -133,8 +169,8 @@ export function StoreDownloadsPage({
                           {product.lastUpdated}
                         </span>
                         <span aria-hidden="true">·</span>
-                        <span dir="ltr" className="font-mono">
-                          {product.platforms.join(' / ')}
+                        <span dir={isAr ? 'rtl' : 'ltr'} className={isAr ? '' : 'font-mono'}>
+                          {product.platforms.map((p) => formatPlatform(p, lang)).join(' / ')}
                         </span>
                       </div>
 
@@ -147,9 +183,21 @@ export function StoreDownloadsPage({
                         >
                           {isAr ? releaseMeta.labelAr : releaseMeta.labelEn}
                         </span>
-                        <span className="text-[#A9B7C6] font-mono text-xs" dir="ltr">
-                          {product.androidFormat}
+                        <span
+                          className={`text-[#A9B7C6] text-xs ${isAr ? '' : 'font-mono'}`}
+                          dir={isAr ? 'rtl' : 'ltr'}
+                        >
+                          {formatAndroidFormat(product.androidFormat, lang)}
                         </span>
+                        {!validPlayUrl &&
+                          (product.releaseStatus === 'published' ||
+                            product.releaseStatus === 'play-store-ready') && (
+                            <span className="text-[#A9B7C6]/85 text-[11px]">
+                              {isAr
+                                ? '· رابط المتجر قيد التحقق'
+                                : '· Store link pending verification'}
+                            </span>
+                          )}
                       </div>
                       <p
                         dir="ltr"
@@ -166,77 +214,90 @@ export function StoreDownloadsPage({
                   </div>
 
                   {/* Release Action Controls */}
-                  <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-                    {product.googlePlayUrl ? (
-                      <a
-                        href={product.googlePlayUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold bg-[#123D63] text-[#F5F7FA] border border-[#E8B84A]/40 hover:border-[#E8B84A] transition-colors whitespace-nowrap"
-                      >
-                        <Smartphone className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                        <span>Google Play</span>
-                      </a>
-                    ) : (
+                  <div className="flex flex-col lg:items-end gap-2 shrink-0">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      {validPlayUrl ? (
+                        <a
+                          href={validPlayUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold bg-[#123D63] text-[#F5F7FA] border border-[#E8B84A]/40 hover:border-[#E8B84A] transition-colors whitespace-nowrap"
+                        >
+                          <Smartphone className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                          <span>Google Play</span>
+                        </a>
+                      ) : (
+                        <div
+                          aria-disabled="true"
+                          title={playUnavailableReason}
+                          className="inline-flex items-center gap-2 px-3.5 py-2 text-xs border border-dashed border-[#123D63] bg-[#123D63]/15 text-[#A9B7C6] cursor-default select-none whitespace-nowrap"
+                        >
+                          <Smartphone className="w-3.5 h-3.5 shrink-0 opacity-70" aria-hidden="true" />
+                          <span>
+                            {isAr ? 'Google Play — قيد التجهيز' : 'Google Play — Preparing'}
+                          </span>
+                        </div>
+                      )}
+
+                      {validApkUrl ? (
+                        <a
+                          href={validApkUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold bg-[#E8B84A] text-[#080D16] hover:bg-[#F0C764] transition-colors whitespace-nowrap"
+                        >
+                          <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                          <span>APK</span>
+                        </a>
+                      ) : (
+                        <div
+                          aria-disabled="true"
+                          title={apkUnavailableReason}
+                          className="inline-flex items-center gap-2 px-3.5 py-2 text-xs border border-dashed border-[#F5F7FA]/15 bg-[#080D16]/60 text-[#A9B7C6] cursor-default select-none whitespace-nowrap"
+                        >
+                          <Download className="w-3.5 h-3.5 shrink-0 opacity-60" aria-hidden="true" />
+                          <span>
+                            {isAr ? 'APK / AAB — غير متاح بعد' : 'APK / AAB — Not Available'}
+                          </span>
+                        </div>
+                      )}
+
+                      {validWebUrl && (
+                        <a
+                          href={validWebUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium border border-[#F5F7FA]/20 text-[#F5F7FA] hover:border-[#E8B84A] transition-colors whitespace-nowrap"
+                        >
+                          <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                          <span>{isAr ? 'نسخة الويب' : 'Web'}</span>
+                        </a>
+                      )}
+
                       <button
                         type="button"
-                        disabled
-                        className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium border border-[#123D63] bg-[#123D63]/30 text-[#A9B7C6] cursor-not-allowed whitespace-nowrap"
+                        onClick={() => onSelectProduct(product)}
+                        className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium border border-[#F5F7FA]/15 text-[#F5F7FA] hover:border-[#E8B84A] transition-colors whitespace-nowrap cursor-pointer"
                       >
-                        <Smartphone className="w-3.5 h-3.5 shrink-0 opacity-70" aria-hidden="true" />
-                        <span>
-                          {isAr ? 'Google Play — قريباً' : 'Google Play — Soon'}
-                        </span>
+                        <span>{isAr ? 'التفاصيل والسجل' : 'Details & Log'}</span>
                       </button>
-                    )}
+                    </div>
 
-                    {product.apkDownloadUrl ? (
-                      <a
-                        href={product.apkDownloadUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold bg-[#E8B84A] text-[#080D16] hover:bg-[#F0C764] transition-colors whitespace-nowrap"
-                      >
-                        <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                        <span>APK</span>
-                      </a>
-                    ) : (
-                      <button
-                        type="button"
-                        disabled
-                        className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium border border-[#F5F7FA]/15 bg-[#080D16] text-[#A9B7C6] cursor-not-allowed whitespace-nowrap"
-                      >
-                        <Download className="w-3.5 h-3.5 shrink-0 opacity-60" aria-hidden="true" />
-                        <span>
-                          {isAr ? 'APK / AAB — مخطط' : 'APK / AAB — Planned'}
-                        </span>
-                      </button>
+                    {(!validPlayUrl || !validApkUrl) && (
+                      <p className="text-[11px] text-[#A9B7C6]/80 leading-relaxed max-w-md lg:text-end">
+                        {!validPlayUrl && !validApkUrl
+                          ? `${playUnavailableReason} ${apkUnavailableReason}`
+                          : !validPlayUrl
+                          ? playUnavailableReason
+                          : apkUnavailableReason}
+                      </p>
                     )}
-
-                    {product.webLaunchUrl && (
-                      <a
-                        href={product.webLaunchUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium border border-[#F5F7FA]/20 text-[#F5F7FA] hover:border-[#E8B84A] transition-colors whitespace-nowrap"
-                      >
-                        <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                        <span>{isAr ? 'نسخة الويب' : 'Web'}</span>
-                      </a>
-                    )}
-
-                    <button
-                      type="button"
-                      onClick={() => onSelectProduct(product)}
-                      className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium border border-[#F5F7FA]/15 text-[#F5F7FA] hover:border-[#E8B84A] transition-colors whitespace-nowrap cursor-pointer"
-                    >
-                      <span>{isAr ? 'التفاصيل والسجل' : 'Details & Log'}</span>
-                    </button>
                   </div>
                 </div>
               </article>
             );
-          })}
+            })
+          )}
         </div>
       </section>
 
@@ -251,8 +312,8 @@ export function StoreDownloadsPage({
               </p>
               <h2 className="mt-2 text-2xl sm:text-3xl font-semibold text-[#F5F7FA]">
                 {isAr
-                  ? 'سجل التغييرات عبر التطبيقات الخمسة'
-                  : 'Recent Release Notes Across the 5 Applications'}
+                  ? `سجل التغييرات عبر التطبيقات (${apps.length})`
+                  : `Recent Release Notes (${apps.length} Applications)`}
               </h2>
             </div>
             <p className="text-xs font-mono text-[#A9B7C6] tabular-nums">
@@ -270,7 +331,7 @@ export function StoreDownloadsPage({
                 const notes = isAr ? entry.notesAr : entry.notesEn;
                 return (
                   <article key={key} className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-start gap-4">
-                    <ItemIcon product={app} sizeClass="w-10 h-10" textSizeClass="text-xs" />
+                    <ItemIcon product={app} lang={lang} sizeClass="w-10 h-10" textSizeClass="text-xs" />
                     <div className="flex-1 min-w-0 space-y-2">
                       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                         <div className="flex flex-wrap items-center gap-2">
@@ -372,7 +433,7 @@ export function StoreDownloadsPage({
               <div className="flex flex-col items-center gap-2">
                 <img
                   src={OFFICIAL_ASSETS.favicon64Png}
-                  alt="WADDAH AI 64px favicon"
+                  alt={isAr ? 'أيقونة WADDAH AI مقاس 64 بكسل' : 'WADDAH AI 64px favicon'}
                   className="w-10 h-10 object-contain"
                 />
                 <span dir="ltr" className="font-mono text-[11px] text-[#A9B7C6]">
@@ -382,7 +443,7 @@ export function StoreDownloadsPage({
               <div className="flex flex-col items-center gap-2">
                 <img
                   src={OFFICIAL_ASSETS.icon192Png}
-                  alt="WADDAH AI 192px icon"
+                  alt={isAr ? 'أيقونة WADDAH AI مقاس 192 بكسل' : 'WADDAH AI 192px icon'}
                   className="w-16 h-16 object-contain"
                 />
                 <span dir="ltr" className="font-mono text-[11px] text-[#A9B7C6]">
@@ -392,7 +453,7 @@ export function StoreDownloadsPage({
               <div className="flex flex-col items-center gap-2">
                 <img
                   src={OFFICIAL_ASSETS.icon512Png}
-                  alt="WADDAH AI 512px icon"
+                  alt={isAr ? 'أيقونة WADDAH AI مقاس 512 بكسل' : 'WADDAH AI 512px icon'}
                   className="w-20 h-20 object-contain"
                 />
                 <span dir="ltr" className="font-mono text-[11px] text-[#A9B7C6]">

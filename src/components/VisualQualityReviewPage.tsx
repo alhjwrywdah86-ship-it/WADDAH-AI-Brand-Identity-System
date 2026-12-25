@@ -440,22 +440,25 @@ export function VisualQualityReviewPage({
           {/* Jump Links */}
           <div className="mt-6 flex flex-wrap gap-2 text-xs">
             {[
-              { href: '#qa-logos', ar: '1. الشعارات (12)', en: '1. Logos (12)' },
-              { href: '#qa-profile', ar: '2. صورة الحساب (4)', en: '2. Profile (4)' },
-              { href: '#qa-covers', ar: '3. الأغلفة (3)', en: '3. Covers (3)' },
-              { href: '#qa-intro', ar: '4. بطاقتا التعريف (2)', en: '4. Intro Cards (2)' },
-              { href: '#qa-founder', ar: '5. بطاقتا المؤسس (2)', en: '5. Founder Cards (2)' },
-              { href: '#qa-showcase', ar: '6. قالب التطبيقات (1)', en: '6. Showcase (1)' },
-              { href: '#qa-launch', ar: '7. قالبا الإطلاق (2)', en: '7. Launch (2)' },
-              { href: '#qa-checklist', ar: 'قائمة التدقيق (6)', en: 'Checklist (6)' },
+              { id: 'qa-logos', ar: '1. الشعارات (12)', en: '1. Logos (12)' },
+              { id: 'qa-profile', ar: '2. صورة الحساب (4)', en: '2. Profile (4)' },
+              { id: 'qa-covers', ar: '3. الأغلفة (3)', en: '3. Covers (3)' },
+              { id: 'qa-intro', ar: '4. بطاقتا التعريف (2)', en: '4. Intro Cards (2)' },
+              { id: 'qa-founder', ar: '5. بطاقتا المؤسس (2)', en: '5. Founder Cards (2)' },
+              { id: 'qa-showcase', ar: '6. قالب التطبيقات (1)', en: '6. Showcase (1)' },
+              { id: 'qa-launch', ar: '7. قالبا الإطلاق (2)', en: '7. Launch (2)' },
+              { id: 'qa-checklist', ar: 'قائمة التدقيق (6)', en: 'Checklist (6)' },
             ].map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                className="px-3 py-1.5 bg-[#0E1522] border border-[#F5F7FA]/10 text-[#A9B7C6] hover:text-[#F5F7FA] hover:border-[#E8B84A] transition-colors whitespace-nowrap"
+              <button
+                key={item.id}
+                type="button"
+                onClick={() =>
+                  document.getElementById(item.id)?.scrollIntoView({ behavior: 'smooth' })
+                }
+                className="px-3 py-1.5 bg-[#0E1522] border border-[#F5F7FA]/10 text-[#A9B7C6] hover:text-[#F5F7FA] hover:border-[#E8B84A] transition-colors whitespace-nowrap cursor-pointer"
               >
                 {isAr ? item.ar : item.en}
-              </a>
+              </button>
             ))}
           </div>
         </div>
@@ -624,7 +627,11 @@ export function VisualQualityReviewPage({
                   <div className={`${item.size} rounded-full overflow-hidden border border-[#F5F7FA]/20 bg-[#080D16]`}>
                     <img
                       src="./brand-assets/marketing/waddah-ai-social-profile-official.svg"
-                      alt={`Circular crop preview ${item.label}`}
+                      alt={
+                        isAr
+                          ? `معاينة القص الدائري ${item.label}`
+                          : `Circular crop preview ${item.label}`
+                      }
                       className="w-full h-full object-cover"
                     />
                   </div>
@@ -960,7 +967,13 @@ export function VisualQualityReviewPage({
                       className={`w-6 h-6 border cursor-pointer ${getBgClass(m)} ${
                         lightboxBg === m ? 'border-[#E8B84A]' : 'border-[#F5F7FA]/20'
                       }`}
-                      aria-label={`Set preview background to ${m}`}
+                      aria-label={(() => {
+                        const opt = bgOptions.find((o) => o.id === m);
+                        const label = opt ? (isAr ? opt.ar : opt.en) : m;
+                        return isAr
+                          ? `تعيين خلفية المعاينة إلى ${label}`
+                          : `Set preview background to ${label}`;
+                      })()}
                     />
                   )
                 )}

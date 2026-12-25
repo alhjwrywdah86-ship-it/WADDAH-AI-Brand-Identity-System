@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
+import { Language } from '../../data/brandData';
 import { StoreProduct } from '../../data/products';
 
 interface ItemIconProps {
   product: Pick<
     StoreProduct,
     'iconUrl' | 'iconText' | 'surfaceHex' | 'textHex' | 'accentHex' | 'nameAr'
-  >;
+  > & { nameEn?: string };
+  lang?: Language;
   sizeClass?: string;
   textSizeClass?: string;
 }
@@ -16,6 +18,7 @@ interface ItemIconProps {
  */
 export function ItemIcon({
   product,
+  lang = 'ar',
   sizeClass = 'w-14 h-14',
   textSizeClass = 'text-lg',
 }: ItemIconProps) {
@@ -26,6 +29,8 @@ export function ItemIcon({
   }, [product.iconUrl]);
 
   const showImage = Boolean(product.iconUrl) && !imgFailed;
+  const altText =
+    lang === 'en' && product.nameEn ? product.nameEn : product.nameAr;
 
   if (showImage && product.iconUrl) {
     return (
@@ -35,7 +40,7 @@ export function ItemIcon({
       >
         <img
           src={product.iconUrl}
-          alt={product.nameAr}
+          alt={altText}
           onError={() => setImgFailed(true)}
           className="w-full h-full object-cover"
         />

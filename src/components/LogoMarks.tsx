@@ -151,7 +151,10 @@ export function LogoConstructionBlueprint({ lang }: { lang: Language }) {
             <div key={row.k} className="py-4 first:pt-0 last:pb-0">
               <div className="flex items-baseline justify-between gap-4">
                 <span className="text-sm font-medium text-[#F5F7FA]">{row.k}</span>
-                <span dir={lang === 'en' ? 'ltr' : 'rtl'} className="font-mono text-xs text-[#E8B84A] tabular-nums">
+                <span
+                  dir={row.v.includes('(1.622)') || lang === 'en' ? 'ltr' : 'rtl'}
+                  className="font-mono text-xs text-[#E8B84A] tabular-nums"
+                >
                   {row.v}
                 </span>
               </div>

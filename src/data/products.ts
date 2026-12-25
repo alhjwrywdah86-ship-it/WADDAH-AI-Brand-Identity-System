@@ -109,6 +109,36 @@ export const RELEASE_STATUS_META: Record<
   },
 };
 
+const PLATFORM_LABELS_AR: Record<StoreProduct['platforms'][number], string> = {
+  Android: 'Android',
+  Web: 'الويب',
+  'Excel / Sheets': 'Excel / Sheets',
+  Service: 'خدمة رقمية',
+};
+
+export function formatPlatform(
+  platform: StoreProduct['platforms'][number],
+  lang: 'ar' | 'en'
+): string {
+  return lang === 'ar' ? PLATFORM_LABELS_AR[platform] ?? platform : platform;
+}
+
+const ANDROID_FORMAT_LABELS_AR: Record<string, string> = {
+  'AAB Preparing': 'جاري تجهيز حزمة AAB',
+  'APK / AAB Planned': 'حزمة APK / AAB مخطط لها',
+  'Web + Android Planned': 'الويب + Android مخطط له',
+  'Excel / Google Sheets': 'Excel / Google Sheets',
+  'Digital Service': 'خدمة رقمية',
+  'Technical Service': 'خدمة تقنية',
+  'Digital Product': 'منتج رقمي',
+  Planned: 'مخطط',
+};
+
+export function formatAndroidFormat(format: string, lang: 'ar' | 'en'): string {
+  if (lang === 'en') return format;
+  return ANDROID_FORMAT_LABELS_AR[format] ?? format;
+}
+
 export const PRODUCT_CATEGORIES: ProductCategory[] = [
   {
     id: 'all',
@@ -196,15 +226,15 @@ export const STORE_PRODUCTS: StoreProduct[] = [
     nameAr: 'المعلم العربي المحترف',
     nameEn: 'Arabic Teacher Pro',
     displayTitleAr: 'المعلم العربي المحترف',
-    displayTitleEn: 'المعلم العربي المحترف (Arabic Teacher Pro)',
+    displayTitleEn: 'Arabic Teacher Pro',
     shortDescAr:
       'بيئة ذكية لدعم المعلمين العرب في إعداد الدروس والتخطيط التربوي وبناء المحتوى التعليمي المنظّم.',
     shortDescEn:
       'An intelligent workspace supporting Arabic educators with structured lesson planning and educational content preparation.',
     fullDescAr:
-      'تم تصميم تطبيق «المعلم العربي المحترف» ليمنح المعلم أدوات عملية واضحة ترفع جودة التخطيط الدراسي وتوفر الوقت في إعداد الأنشطة والتقييمات، مع الحفاظ على لغة عربية سليمة وتجربة استخدام هادئة على الهاتف والويب.',
+      'تم تصميم تطبيق «المعلم العربي المحترف» ليمنح المعلم أدوات عملية واضحة ترفع جودة التخطيط الدراسي وتوفر الوقت في إعداد الأنشطة والتقييمات وأوراق العمل، مع الحفاظ على لغة عربية سليمة وتجربة استخدام هادئة وموثوقة على الهاتف والويب.',
     fullDescEn:
-      'Arabic Teacher Pro provides practical, structured workflows that help educators save preparation time and deliver clearer lessons, activities, and assessments with clean Arabic readability across mobile and web.',
+      'Arabic Teacher Pro provides practical, structured workflows that help Arabic educators save preparation time and craft clearer lesson plans, classroom activities, worksheets, and assessments across mobile and web.',
     fullDescriptionAr:
       'تم تصميم تطبيق «المعلم العربي المحترف» ليمنح المعلم أدوات عملية واضحة ترفع جودة التخطيط الدراسي وتوفر الوقت في إعداد الأنشطة والتقييمات وأوراق العمل، مع الحفاظ على لغة عربية سليمة وتجربة استخدام هادئة وموثوقة على الهاتف والويب.',
     fullDescriptionEn:
@@ -281,15 +311,15 @@ export const STORE_PRODUCTS: StoreProduct[] = [
     nameAr: 'المدرس الذكي – AL-MUALLIM AI',
     nameEn: 'AL-MUALLIM AI – Smart Tutor',
     displayTitleAr: 'المدرس الذكي – AL-MUALLIM AI',
-    displayTitleEn: 'المدرس الذكي – AL-MUALLIM AI',
+    displayTitleEn: 'AL-MUALLIM AI – Smart Tutor',
     shortDescAr:
       'مساعد دراسي ذكي وواضح يدعم طلاب المدارس في فهم الدروس والمراجعة اليومية بأسلوب متدرج.',
     shortDescEn:
       'A focused, responsive tutoring companion guiding school students through concepts and structured daily revision.',
     fullDescAr:
-      'يجمع تطبيق «المدرس الذكي – AL-MUALLIM AI» بين الوضوح الأكاديمي وسهولة الوصول عبر الهاتف لتبسيط المفاهيم المدرسية ودعم الطالب في المذاكرة اليومية دون تعقيد في الواجهة أو ازدحام في العناصر.',
+      'يجمع تطبيق «المدرس الذكي – AL-MUALLIM AI» بين الوضوح الأكاديمي وسهولة الوصول عبر الهاتف لتبسيط المفاهيم المدرسية ومرافقة الطالب خطوة بخطوة في المراجعة اليومية وحل التدريبات، مع واجهة هادئة تركز على الفهم والاستيعاب.',
     fullDescEn:
-      'AL-MUALLIM AI combines academic clarity with straightforward mobile usability to break down school topics and support steady revision without distracting interface clutter.',
+      'AL-MUALLIM AI combines academic clarity with straightforward mobile usability to break down school topics step by step, guiding students through daily revision and practice exercises without distracting clutter.',
     fullDescriptionAr:
       'يجمع تطبيق «المدرس الذكي – AL-MUALLIM AI» بين الوضوح الأكاديمي وسهولة الوصول عبر الهاتف لتبسيط المفاهيم المدرسية ومرافقة الطالب خطوة بخطوة في المراجعة اليومية وحل التدريبات، مع واجهة هادئة تركز على الفهم والاستيعاب.',
     fullDescriptionEn:
@@ -360,9 +390,9 @@ export const STORE_PRODUCTS: StoreProduct[] = [
     shortDescEn:
       'A warm, safe, interactive early-learning experience helping children discover and learn under parent confidence.',
     fullDescAr:
-      'يحافظ تطبيق NOUR KIDS AI على شخصية مرئية دافئة ومبسطة بعيدة عن التشتيت، ليقدم للطفل أنشطة تعليمية هادفة ومتدرجة، مع وضع اعتماد WADDAH AI داخل نطاق معلومات أولياء الأمور والخصوصية.',
+      'يحافظ تطبيق NOUR KIDS AI على شخصية مرئية دافئة ومبسطة بعيدة عن التشتيت البصري، ليقدم للطفل أنشطة تعليمية هادفة ومتدرجة تنمي المهارات الأساسية بلغة قريبة من عمره، مع إبراز اعتماد WADDAH AI في مساحة معلومات أولياء الأمور.',
     fullDescEn:
-      'NOUR KIDS AI preserves a calm, child-friendly visual identity free of clutter, delivering guided early-learning activities while presenting WADDAH AI parent-brand trust inside parent information and store metadata.',
+      'NOUR KIDS AI preserves a calm, child-friendly visual identity free from visual noise, offering guided early-learning activities that build foundational skills while presenting WADDAH AI trust inside parent information and store metadata.',
     fullDescriptionAr:
       'يحافظ تطبيق NOUR KIDS AI على شخصية مرئية دافئة ومبسطة بعيدة عن التشتيت البصري، ليقدم للطفل أنشطة تعليمية هادفة ومتدرجة تنمي المهارات الأساسية بلغة قريبة من عمره، مع إبراز اعتماد WADDAH AI في مساحة معلومات أولياء الأمور.',
     fullDescriptionEn:
@@ -425,15 +455,15 @@ export const STORE_PRODUCTS: StoreProduct[] = [
     nameAr: 'استعد السيطرة',
     nameEn: 'Regain Control',
     displayTitleAr: 'استعد السيطرة',
-    displayTitleEn: 'استعد السيطرة (Regain Control)',
+    displayTitleEn: 'Regain Control',
     shortDescAr:
       'أداة هادئة ومنضبطة تساعد المستخدمين على تقليل التشتيت واستعادة التركيز وتنظيم العادات الرقمية.',
     shortDescEn:
       'A calm, disciplined utility designed to reduce distraction, restore personal focus, and cultivate healthier digital habits.',
     fullDescAr:
-      'يُبنى تطبيق «استعد السيطرة» على فلسفة البساطة والانضباط، ليوفر تجربة استخدام خالية من الإزعاج البصري تساعد الأفراد على متابعة أولوياتهم اليومية واستعادة التوازن في علاقتهم مع الأجهزة الذكية.',
+      'يُبنى تطبيق «استعد السيطرة» على فلسفة البساطة والانضباط، ليوفر تجربة استخدام خالية من الإزعاج البصري والإشعارات غير الضرورية، ويساعد المستخدمين على متابعة أولوياتهم اليومية وبناء روتين رقمي متوازن.',
     fullDescEn:
-      'Regain Control is grounded in minimal restraint, offering a calm, distraction-free experience that supports daily priorities, focus routines, and balanced digital wellbeing.',
+      'Regain Control is grounded in minimal restraint, offering a calm, distraction-free experience without noisy alerts—helping users structure daily priorities, focus sessions, and healthier digital habits.',
     fullDescriptionAr:
       'يُبنى تطبيق «استعد السيطرة» على فلسفة البساطة والانضباط، ليوفر تجربة استخدام خالية من الإزعاج البصري والإشعارات غير الضرورية، ويساعد المستخدمين على متابعة أولوياتهم اليومية وبناء روتين رقمي متوازن.',
     fullDescriptionEn:
@@ -496,15 +526,15 @@ export const STORE_PRODUCTS: StoreProduct[] = [
     nameAr: 'منصة أثر طيب – ATHAR AI',
     nameEn: 'ATHAR AI – Ongoing Charity & Adhkar',
     displayTitleAr: 'منصة أثر طيب – ATHAR AI',
-    displayTitleEn: 'منصة أثر طيب – ATHAR AI',
+    displayTitleEn: 'ATHAR AI – Ongoing Charity & Adhkar',
     shortDescAr:
       'منصة روحانية هادئة مخصصة للصدقة الجارية والأذكار التلقائية اليومية بأسلوب مبسط وخالٍ من الإعلانات المزعجة.',
     shortDescEn:
       'A serene platform dedicated to ongoing charity (Sadaqah Jariyah) and automated daily remembrance (Adhkar) with a calm, distraction-free design.',
     fullDescAr:
-      'تقدم منصة «أثر طيب – ATHAR AI» مساحة رقمية وقورة تساعد المستخدمين على المداومة على الأذكار اليومية والتنبيهات اللطيفة ومشاركة مبادرات الأثر الطيب والصدقة الجارية بسهولة ووضوح على الجوال والويب.',
+      'تقدم منصة «أثر طيب – ATHAR AI» مساحة رقمية وقورة وخالية من التشتيت تساعد المستخدمين على المداومة على أذكار الصباح والمساء والأذكار التلقائية بتوقيتات هادئة، إلى جانب عرض بطاقات الأثر الطيب ومبادرات الصدقة الجارية بوضوح وموثوقية تحت مظلة WADDAH AI.',
     fullDescEn:
-      'ATHAR AI provides a respectful, serene digital space helping users maintain daily Adhkar reminders and share ongoing charity initiatives cleanly across mobile and web.',
+      'ATHAR AI provides a dignified, distraction-free digital space supporting morning, evening, and gentle automated daily Adhkar reminders alongside ongoing charity (Sadaqah Jariyah) sharing cards under WADDAH AI.',
     fullDescriptionAr:
       'تقدم منصة «أثر طيب – ATHAR AI» مساحة رقمية وقورة وخالية من التشتيت تساعد المستخدمين على المداومة على أذكار الصباح والمساء والأذكار التلقائية بتوقيتات هادئة، إلى جانب عرض بطاقات الأثر الطيب ومبادرات الصدقة الجارية بوضوح وموثوقية تحت مظلة WADDAH AI.',
     fullDescriptionEn:
@@ -579,9 +609,9 @@ export const STORE_PRODUCTS: StoreProduct[] = [
     shortDescEn:
       'A practical digital toolkit bundling e-commerce spreadsheet workflows and planning templates for online stores.',
     fullDescAr:
-      'صُممت حقيبة AI E-COMMERCE TOOLKIT لمساعدة أصحاب المتاجر الإلكترونية على تنظيم بيانات المنتجات والتسعير والحملات والتدفق المالي داخل مجموعة متكاملة من القوالب الجاهزة للاستخدام الفوري.',
+      'صُممت حقيبة AI E-COMMERCE TOOLKIT لمساعدة أصحاب المتاجر الإلكترونية ومسوقي التجارة الرقمية على تنظيم التسعير، تحليل المنتجات، متابعة الحملات الإعلانية، ومراقبة هامش الربح داخل مجموعة قوالب ذكية مترابطة وسهلة التخصيص.',
     fullDescEn:
-      'AI E-COMMERCE TOOLKIT helps online store owners organize product pricing, campaign tracking, and operational workflows inside a cohesive collection of ready-to-use templates.',
+      'AI E-COMMERCE TOOLKIT helps online store owners and digital marketers organize pricing, product validation, campaign tracking, and profit margin monitoring in one cohesive, customizable spreadsheet kit.',
     fullDescriptionAr:
       'صُممت حقيبة AI E-COMMERCE TOOLKIT لمساعدة أصحاب المتاجر الإلكترونية ومسوقي التجارة الرقمية على تنظيم التسعير، تحليل المنتجات، متابعة الحملات الإعلانية، ومراقبة هامش الربح داخل مجموعة قوالب ذكية مترابطة وسهلة التخصيص.',
     fullDescriptionEn:
@@ -648,9 +678,9 @@ export const STORE_PRODUCTS: StoreProduct[] = [
     shortDescEn:
       'A structured sheet to allocate campaign ad budgets, monitor daily spend, and calculate actual ROAS.',
     fullDescAr:
-      'يساعد هذا الشيت مديري الحملات وأصحاب المشاريع على ضبط الإنفاق الإعلاني عبر المنصات المختلفة ومقارنة الأداء بالعائد الصافي لاتخاذ قرارات سريعة مبنية على الأرقام.',
+      'يساعد هذا الشيت مديري الحملات الإعلانية وأصحاب المشاريع على توزيع الميزانيات عبر منصات الإعلان المختلفة، تسجيل الإنفاق اليومي والنتائج، وحساب مؤشرات الكلفة والعائد الفعلي (CPA / ROAS) تلقائياً لتفادي الهدر المالي.',
     fullDescEn:
-      'Helps media buyers and business owners govern ad spend across platforms and measure return on ad spend for data-driven scaling decisions.',
+      'Helps media buyers and founders allocate ad budgets across channels, log daily spend and conversions, and automatically compute CPA and ROAS to reduce wasted spend.',
     fullDescriptionAr:
       'يساعد هذا الشيت مديري الحملات الإعلانية وأصحاب المشاريع على توزيع الميزانيات عبر منصات الإعلان المختلفة، تسجيل الإنفاق اليومي والنتائج، وحساب مؤشرات الكلفة والعائد الفعلي (CPA / ROAS) تلقائياً لتفادي الهدر المالي.',
     fullDescriptionEn:
@@ -713,9 +743,9 @@ export const STORE_PRODUCTS: StoreProduct[] = [
     shortDescEn:
       'A practical spreadsheet system tracking stock movements, reorder alerts, and true net profit per product.',
     fullDescAr:
-      'يجمع بين سجل المخزون الدقيق وحساب التكاليف التشغيلية والشحن والخصومات للوصول إلى رقم صافي ربح واقعي يساعد صاحب العمل على معرفة المنتجات الأعلى جدوى.',
+      'يجمع هذا الشيت بين تتبع حركة المخزون (وارد / صادر / متبقي) وحساب جميع التكاليف الفعلية من سعر الشراء والشحن والعمولات والخصومات، ليمنحك قراءة دقيقة لصافي الربح الحقيقي لكل منتج ولإجمالي النشاط.',
     fullDescEn:
-      'Combines accurate inventory logging with landed costs, shipping, and discounts to reveal genuine net profit per SKU.',
+      'Combines real-time stock movement logs (in / out / remaining) with landed costs, shipping, fees, and discounts to calculate true net profit per SKU and across the entire catalog.',
     fullDescriptionAr:
       'يجمع هذا الشيت بين تتبع حركة المخزون (وارد / صادر / متبقي) وحساب جميع التكاليف الفعلية من سعر الشراء والشحن والعمولات والخصومات، ليمنحك قراءة دقيقة لصافي الربح الحقيقي لكل منتج ولإجمالي النشاط.',
     fullDescriptionEn:
@@ -778,9 +808,9 @@ export const STORE_PRODUCTS: StoreProduct[] = [
     shortDescEn:
       'An organized sheet to track customer leads, deal stages, and automated sales commission payouts.',
     fullDescAr:
-      'مخصص لفرق المبيعات والمسوقين بالعمولة لتنظيم التواصل مع العملاء ومنع فقدان الفرص مع سجل واضح لقيمة الصفقات ونسب العمولات المستحقة.',
+      'تم إعداد هذا الشيت لتبسيط متابعة العملاء المحتملين عبر مراحل البيع المختلفة (تواصل، متابعة، إغلاق، إلغاء)، مع حساب تلقائي لقيمة العمولات المستحقة لكل مندوب أو مسوق بالعمولة وفق النسب المحددة.',
     fullDescEn:
-      'Built for sales reps and affiliate marketers to structure follow-ups, avoid missed leads, and accurately compute earned commissions.',
+      'Designed to streamline lead tracking across pipeline stages (contacted, follow-up, closed, lost) while automatically computing earned commission payouts per agent or affiliate.',
     fullDescriptionAr:
       'تم إعداد هذا الشيت لتبسيط متابعة العملاء المحتملين عبر مراحل البيع المختلفة (تواصل، متابعة، إغلاق، إلغاء)، مع حساب تلقائي لقيمة العمولات المستحقة لكل مندوب أو مسوق بالعمولة وفق النسب المحددة.',
     fullDescriptionEn:
@@ -843,9 +873,9 @@ export const STORE_PRODUCTS: StoreProduct[] = [
     shortDescEn:
       'A ready-to-use planning template for forecasting campaign budgets, monthly allocations, and break-even cost before launch.',
     fullDescAr:
-      'يساعد هذا القالب في التخطيط المسبق لميزانيات الإعلانات وتحديد الحد الأقصى المسموح به لتكلفة النتيجة الواحدة بما يحافظ على ربحية المشروع.',
+      'قالب تخطيط إعلاني مرن يسبق إطلاق الحملات: يساعدك على تقسيم الميزانية بين الاختبار والتوسع، محاكاة تكلفة النقرة والطلب، ومعرفة نقطة التعادل (Break-Even ROAS) بدقة قبل صرف أول مبلغ إعلاني.',
     fullDescEn:
-      'Supports proactive campaign budgeting and break-even CPA modeling so teams protect margin before spending.',
+      'A pre-launch planning template to split budgets across testing and scaling, model click and acquisition costs, and establish break-even ROAS before spending the first dollar.',
     fullDescriptionAr:
       'قالب تخطيط إعلاني مرن يسبق إطلاق الحملات: يساعدك على تقسيم الميزانية بين الاختبار والتوسع، محاكاة تكلفة النقرة والطلب، ومعرفة نقطة التعادل (Break-Even ROAS) بدقة قبل صرف أول مبلغ إعلاني.',
     fullDescriptionEn:
@@ -908,9 +938,9 @@ export const STORE_PRODUCTS: StoreProduct[] = [
     shortDescEn:
       'A comprehensive tracking sheet for orders, returns, KPIs, and monthly revenue across online stores.',
     fullDescAr:
-      'يجمع بيانات الطلبات والمرتجعات ونسب التأكيد والتوصيل مع مؤشرات الإيرادات الشهرية في لوحة قراءة سريعة تدعم المتاجر العاملة بنظام الدفع المسبق أو الدفع عند الاستلام.',
+      'تم تصميم «متتبع التجارة الإلكترونية الذكي الاحترافي» لمنح صاحب المتجر صورة شاملة للأداء التشغيلي: متابعة الطلبات اليومية، نسب التأكيد والتوصيل والمرتجعات، ومقارنة المبيعات الشهرية عبر لوحة مؤشرات واضحة وسريعة القراءة.',
     fullDescEn:
-      'Consolidates orders, returns, confirmation/delivery rates, and monthly revenue metrics into a concise overview tailored for prepaid and COD stores.',
+      'Designed to give online store operators full operational visibility: tracking daily orders, confirmation/delivery/return rates, and monthly revenue trends in one clean spreadsheet dashboard.',
     fullDescriptionAr:
       'تم تصميم «متتبع التجارة الإلكترونية الذكي الاحترافي» لمنح صاحب المتجر صورة شاملة للأداء التشغيلي: متابعة الطلبات اليومية، نسب التأكيد والتوصيل والمرتجعات، ومقارنة المبيعات الشهرية عبر لوحة مؤشرات واضحة وسريعة القراءة.',
     fullDescriptionEn:
@@ -973,9 +1003,9 @@ export const STORE_PRODUCTS: StoreProduct[] = [
     shortDescEn:
       'An integrated spreadsheet accounting system connecting income, expenses, and inventory to automated financial reports.',
     fullDescAr:
-      'يوفر للشركات الصغيرة والمتاجر بديلاً عملياً ومنظماً لتسجيل القيود اليومية ومراقبة المخزون واستخراج خلاصة الأرباح والخسائر دون تعقيد برمجي.',
+      'نظام «المحاسب الآلي والمخزون (Auto Accounting)» هو هيكل متكامل داخل الجداول الذكية يربط المبيعات والمشتريات والمصروفات التشغيلية وحركة المخزون بتقارير مالية آلية تساعد أصحاب الأنشطة على ضبط السيولة والربحية بوضوح.',
     fullDescEn:
-      'Gives small businesses and stores a structured way to record daily entries, monitor inventory, and review profit-and-loss summaries without bloated software.',
+      'Auto Accounting & Inventory System connects sales, purchases, operating expenses, and stock logs inside one automated spreadsheet structure—helping small businesses monitor cash flow and profitability cleanly.',
     fullDescriptionAr:
       'نظام «المحاسب الآلي والمخزون (Auto Accounting)» هو هيكل متكامل داخل الجداول الذكية يربط المبيعات والمشتريات والمصروفات التشغيلية وحركة المخزون بتقارير مالية آلية تساعد أصحاب الأنشطة على ضبط السيولة والربحية بوضوح.',
     fullDescriptionEn:
@@ -1042,9 +1072,9 @@ export const STORE_PRODUCTS: StoreProduct[] = [
     shortDescEn:
       'Professional drafting and structuring of ATS-friendly resumes in both Arabic and English.',
     fullDescAr:
-      'تساعد الباحثين عن عمل والمهنيين على عرض خبراتهم ومهاراتهم بصياغة احترافية واضحة وتنسيق منضبط يرفع قابلية القراءة لدى مسؤولي التوظيف وأنظمة الفرز الحديثة.',
+      'تقدم خدمة السيرة الذاتية الذكية إعادة هيكلة وصياغة مهنية للسير الذاتية باللغتين العربية والإنجليزية، مع التركيز على إبراز الإنجازات الفعلية وتنسيق نظيف متوافق مع أنظمة الفرز الآلي (ATS) لتسهيل وصول ملفك إلى جهات التوظيف.',
     fullDescEn:
-      'Helps job seekers and professionals present experience clearly with structured, recruiter-friendly formatting optimized for modern ATS screening.',
+      'Smart CV Service delivers structured Arabic and English resume drafting focused on clear achievements, disciplined typography, and ATS-compatible formatting for confident job applications.',
     fullDescriptionAr:
       'تقدم خدمة السيرة الذاتية الذكية إعادة هيكلة وصياغة مهنية للسير الذاتية باللغتين العربية والإنجليزية، مع التركيز على إبراز الإنجازات الفعلية وتنسيق نظيف متوافق مع أنظمة الفرز الآلي (ATS) لتسهيل وصول ملفك إلى جهات التوظيف.',
     fullDescriptionEn:
@@ -1071,8 +1101,8 @@ export const STORE_PRODUCTS: StoreProduct[] = [
     androidFormat: 'Digital Service',
     releaseStatus: 'in-development',
     googlePlayStatus: 'in-development',
-    statusLabelAr: 'متاحة عبر طلب التنسيق في صفحة الدعم',
-    statusLabelEn: 'Available via Support Request Form',
+    statusLabelAr: 'قيد التجهيز — التنسيق عبر صفحة الدعم',
+    statusLabelEn: 'Preparing — Coordinate via Support Page',
     lastUpdated: '2026-12-23',
     changelog: [
       {
@@ -1107,9 +1137,9 @@ export const STORE_PRODUCTS: StoreProduct[] = [
     shortDescEn:
       'Professional networking solutions, custom hotspot portals, and structured access control for venues and businesses.',
     fullDescAr:
-      'تشمل خدمة SMART-HOTSPOT-PRO تصميم وتهيئة بوابات الدخول اللاسلكية وإعداد قواعد تنظيم الشبكات لتحسين تجربة المستخدم واستقرار الخدمة في المنشآت التجارية والمكتبية.',
+      'تقدم حزمة خدمات وأنظمة الشبكات (SMART-HOTSPOT-PRO) حلولاً عملية لتنظيم شبكات الإنترنت اللاسلكية، تصميم واجهات دخول هوتسبوت أنيقة ومهنية، وضبط سياسات الاستخدام والاستقرار التشغيلي للمنشآت التجارية والمقاهي والجهات التعليمية.',
     fullDescEn:
-      'SMART-HOTSPOT-PRO covers wireless portal design, access policy setup, and network reliability workflows for commercial venues and offices.',
+      'SMART-HOTSPOT-PRO provides practical wireless network organization, branded hotspot login portals, and disciplined usage-policy setup supporting cafés, offices, and learning centers.',
     fullDescriptionAr:
       'تقدم حزمة خدمات وأنظمة الشبكات (SMART-HOTSPOT-PRO) حلولاً عملية لتنظيم شبكات الإنترنت اللاسلكية، تصميم واجهات دخول هوتسبوت أنيقة ومهنية، وضبط سياسات الاستخدام والاستقرار التشغيلي للمنشآت التجارية والمقاهي والجهات التعليمية.',
     fullDescriptionEn:
@@ -1136,8 +1166,8 @@ export const STORE_PRODUCTS: StoreProduct[] = [
     androidFormat: 'Technical Service',
     releaseStatus: 'in-development',
     googlePlayStatus: 'in-development',
-    statusLabelAr: 'متاحة عبر طلب التنسيق في صفحة الدعم',
-    statusLabelEn: 'Available via Support Request Form',
+    statusLabelAr: 'قيد التجهيز — التنسيق عبر صفحة الدعم',
+    statusLabelEn: 'Preparing — Coordinate via Support Page',
     lastUpdated: '2026-12-23',
     changelog: [
       {

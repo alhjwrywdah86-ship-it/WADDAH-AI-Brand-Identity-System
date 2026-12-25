@@ -14,5 +14,5 @@
   <text x="316" y="232" fill="#F5F7FA" font-family="'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="68" font-weight="700" letter-spacing="0.11em">WADDAH <tspan fill="#E8B84A">AI</tspan></text>
   <text x="319" y="274" fill="#A9B7C6" font-family="'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="18" font-weight="500" letter-spacing="0.3em">AI &amp; DIGITAL INNOVATION</text>
   <text x="319" y="330" fill="#F5F7FA" fill-opacity="0.86" font-family="'IBM Plex Sans Arabic', 'Segoe UI', Arial, sans-serif" font-size="24" font-weight="500">Building Intelligent Solutions That Make a Difference.</text>
-  <text x="116" y="426" fill="#E8B84A" font-family="'IBM Plex Sans Arabic', 'Segoe UI', Arial, sans-serif" font-size="22" font-weight="500" direction="rtl">نصنع حلولاً ذكية تصنع الفرق.</text>
+  <text x="116" y="426" text-anchor="end" fill="#E8B84A" font-family="'IBM Plex Sans Arabic', 'Segoe UI', Arial, sans-serif" font-size="22" font-weight="500" direction="rtl" unicode-bidi="plaintext">نصنع حلولاً ذكية تصنع الفرق.</text>
 </svg>

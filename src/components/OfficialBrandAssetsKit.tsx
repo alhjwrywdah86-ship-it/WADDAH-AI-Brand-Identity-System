@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Archive, Check, Download, ImageDown, SlidersHorizontal } from 'lucide-react';
 import { INITIAL_PRODUCTS, Language } from '../data/brandData';
 import {
@@ -8,6 +8,7 @@ import {
   READY_PNG_ASSETS,
 } from '../data/officialKitData';
 import {
+  DownloadOutcome,
   downloadBrandKitZip,
   downloadDirectFile,
   downloadSvgAsPng,
@@ -56,8 +57,8 @@ function buildCustomTemplateSvg(params: {
   <rect x="${isAr ? '844' : '108'}" y="128" width="128" height="128" rx="22" fill="${accent}"/>
   <text x="${isAr ? '908' : '172'}" y="206" text-anchor="middle" fill="#FFFFFF" font-family="'IBM Plex Sans Arabic', 'Plus Jakarta Sans', Arial, sans-serif" font-size="38" font-weight="700">${safeInitials}</text>
   <text x="${isAr ? '804' : '276'}" y="170" text-anchor="${isAr ? 'end' : 'start'}" fill="#E8B84A" font-family="'IBM Plex Mono', monospace" font-size="18">PRODUCT SHOWCASE · 4:5</text>
-  <text x="${isAr ? '804' : '276'}" y="222" text-anchor="${isAr ? 'end' : 'start'}" ${isAr ? 'direction="rtl" unicode-bidi="plaintext"' : ''} fill="#F5F7FA" font-family="'IBM Plex Sans Arabic', 'Plus Jakarta Sans', Arial, sans-serif" font-size="46" font-weight="700">${safeName}</text>
-  <text x="${isAr ? '972' : '108'}" y="302" text-anchor="${isAr ? 'end' : 'start'}" ${isAr ? 'direction="rtl" unicode-bidi="plaintext"' : ''} fill="#A9B7C6" font-family="'IBM Plex Sans Arabic', 'Plus Jakarta Sans', Arial, sans-serif" font-size="24" font-weight="400">${safeDesc}</text>
+  <text x="${isAr ? '804' : '276'}" y="222" text-anchor="${isAr ? 'start' : 'start'}" ${isAr ? 'direction="rtl" unicode-bidi="plaintext"' : ''} fill="#F5F7FA" font-family="'IBM Plex Sans Arabic', 'Plus Jakarta Sans', Arial, sans-serif" font-size="46" font-weight="700">${safeName}</text>
+  <text x="${isAr ? '972' : '108'}" y="302" text-anchor="${isAr ? 'start' : 'start'}" ${isAr ? 'direction="rtl" unicode-bidi="plaintext"' : ''} fill="#A9B7C6" font-family="'IBM Plex Sans Arabic', 'Plus Jakarta Sans', Arial, sans-serif" font-size="24" font-weight="400">${safeDesc}</text>
   <rect x="108" y="356" width="864" height="724" fill="#0D1626" stroke="${accent}" stroke-opacity="0.6" stroke-width="2"/>
   <rect x="148" y="396" width="784" height="644" fill="#080D16" stroke="#F5F7FA" stroke-opacity="0.14" stroke-dasharray="10 8" stroke-width="1.5"/>
   <text x="540" y="704" text-anchor="middle" ${isAr ? 'direction="rtl" unicode-bidi="plaintext"' : ''} fill="#F5F7FA" font-family="'IBM Plex Sans Arabic', 'Plus Jakarta Sans', Arial, sans-serif" font-size="32" font-weight="600">${isAr ? 'مساحة معاينة لقطات التطبيق' : 'App Screenshot Preview Area'}</text>
@@ -69,8 +70,7 @@ function buildCustomTemplateSvg(params: {
     <polygon points="48.7,50 40.3,50 32,27.4 32,16 36.2,16" fill="#C9D4E0"/>
     <polygon points="61.2,14 52.8,14 40.3,50 48.7,50" fill="#E8B84A"/>
   </g>
-  <text x="184" y="1224" fill="#F5F7FA" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-size="28" font-weight="600" letter-spacing="0.06em">A WADDAH <tspan fill="#E8B84A">AI</tspan> Product</text>
-  <text x="972" y="1224" text-anchor="end" direction="rtl" unicode-bidi="plaintext" fill="#A9B7C6" font-family="'IBM Plex Sans Arabic', Arial, sans-serif" font-size="20">أحد منتجات WADDAH AI</text>
+  <text x="184" y="1224" fill="#F5F7FA" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-size="28" font-weight="600" letter-spacing="0.06em">A WADDAH <tspan fill="#E8B84A">AI</tspan> Product</text>${isAr ? `\n  <text x="972" y="1224" text-anchor="start" direction="rtl" unicode-bidi="plaintext" fill="#A9B7C6" font-family="'IBM Plex Sans Arabic', Arial, sans-serif" font-size="20">أحد منتجات WADDAH AI</text>` : ''}
 </svg>`;
   }
 
@@ -81,15 +81,15 @@ function buildCustomTemplateSvg(params: {
   <polygon points="0,870 1080,690 1080,1080 0,1080" fill="#123D63" fill-opacity="0.38"/>
   <line x1="0" y1="780" x2="1080" y2="580" stroke="#E8B84A" stroke-opacity="0.55" stroke-width="2"/>
   <rect x="44" y="44" width="992" height="992" stroke="#F5F7FA" stroke-opacity="0.12" stroke-width="1"/>
-  <text x="${isAr ? '976' : '104'}" y="132" text-anchor="${isAr ? 'end' : 'start'}" ${isAr ? 'direction="rtl" unicode-bidi="plaintext"' : ''} fill="#E8B84A" font-family="'IBM Plex Sans Arabic', 'Plus Jakarta Sans', Arial, sans-serif" font-size="24" font-weight="600">${isAr ? 'إطلاق منتج جديد' : 'NEW PRODUCT LAUNCH'}</text>
+  <text x="${isAr ? '976' : '104'}" y="132" text-anchor="start" ${isAr ? 'direction="rtl" unicode-bidi="plaintext"' : ''} fill="#E8B84A" font-family="'IBM Plex Sans Arabic', 'Plus Jakarta Sans', Arial, sans-serif" font-size="24" font-weight="600">${isAr ? 'إطلاق منتج جديد' : 'NEW PRODUCT LAUNCH'}</text>
   <g transform="translate(${isAr ? '104' : '914'}, 92) scale(0.85)">
     <polygon points="2.8,14 11.2,14 23.7,50 15.3,50" fill="#E8B84A"/>
     <polygon points="15.3,50 23.7,50 32,27.4 32,16 27.8,16" fill="#F5F7FA"/>
     <polygon points="48.7,50 40.3,50 32,27.4 32,16 36.2,16" fill="#C9D4E0"/>
     <polygon points="61.2,14 52.8,14 40.3,50 48.7,50" fill="#E8B84A"/>
   </g>
-  <text x="${isAr ? '976' : '104'}" y="232" text-anchor="${isAr ? 'end' : 'start'}" ${isAr ? 'direction="rtl" unicode-bidi="plaintext"' : ''} fill="#F5F7FA" font-family="'IBM Plex Sans Arabic', 'Plus Jakarta Sans', Arial, sans-serif" font-size="60" font-weight="700">${safeName}</text>
-  <text x="${isAr ? '976' : '104'}" y="294" text-anchor="${isAr ? 'end' : 'start'}" ${isAr ? 'direction="rtl" unicode-bidi="plaintext"' : ''} fill="#A9B7C6" font-family="'IBM Plex Sans Arabic', 'Plus Jakarta Sans', Arial, sans-serif" font-size="24" font-weight="400">${safeDesc}</text>
+  <text x="${isAr ? '976' : '104'}" y="232" text-anchor="start" ${isAr ? 'direction="rtl" unicode-bidi="plaintext"' : ''} fill="#F5F7FA" font-family="'IBM Plex Sans Arabic', 'Plus Jakarta Sans', Arial, sans-serif" font-size="60" font-weight="700">${safeName}</text>
+  <text x="${isAr ? '976' : '104'}" y="294" text-anchor="start" ${isAr ? 'direction="rtl" unicode-bidi="plaintext"' : ''} fill="#A9B7C6" font-family="'IBM Plex Sans Arabic', 'Plus Jakarta Sans', Arial, sans-serif" font-size="24" font-weight="400">${safeDesc}</text>
   <rect x="104" y="352" width="872" height="440" fill="#0B1322" stroke="${accent}" stroke-opacity="0.7" stroke-width="2"/>
   <rect x="140" y="388" width="800" height="368" fill="#080D16" stroke="#F5F7FA" stroke-opacity="0.14" stroke-dasharray="10 8" stroke-width="1.5"/>
   <rect x="484" y="476" width="112" height="112" rx="20" fill="${accent}"/>
@@ -98,7 +98,7 @@ function buildCustomTemplateSvg(params: {
   <rect x="${isAr ? '656' : '104'}" y="838" width="320" height="72" fill="#E8B84A"/>
   <text x="${isAr ? '816' : '264'}" y="883" text-anchor="middle" ${isAr ? 'direction="rtl" unicode-bidi="plaintext"' : ''} fill="#080D16" font-family="'IBM Plex Sans Arabic', 'Plus Jakarta Sans', Arial, sans-serif" font-size="26" font-weight="700">${safeCta}</text>
   <text x="${isAr ? '104' : '976'}" y="882" text-anchor="${isAr ? 'start' : 'end'}" fill="#F5F7FA" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-size="24" font-weight="600" letter-spacing="0.05em">A WADDAH <tspan fill="#E8B84A">AI</tspan> Product</text>
-  <text x="${isAr ? '104' : '976'}" y="968" text-anchor="${isAr ? 'start' : 'end'}" ${isAr ? 'direction="rtl" unicode-bidi="plaintext"' : ''} fill="#A9B7C6" font-family="'IBM Plex Sans Arabic', 'Plus Jakarta Sans', Arial, sans-serif" font-size="20">${isAr ? 'نصنع حلولاً ذكية تصنع الفرق.' : 'Building Intelligent Solutions That Make a Difference.'}</text>
+  <text x="${isAr ? '104' : '976'}" y="968" text-anchor="end" ${isAr ? 'direction="rtl" unicode-bidi="plaintext"' : ''} fill="#A9B7C6" font-family="'IBM Plex Sans Arabic', 'Plus Jakarta Sans', Arial, sans-serif" font-size="20">${isAr ? 'نصنع حلولاً ذكية تصنع الفرق.' : 'Building Intelligent Solutions That Make a Difference.'}</text>
 </svg>`;
 }
 
@@ -107,19 +107,128 @@ export function OfficialBrandAssetsKit({ lang }: { lang: Language }) {
   const [filter, setFilter] = useState<KitFilter>('all');
   const [busyId, setBusyId] = useState<string | null>(null);
   const [doneId, setDoneId] = useState<string | null>(null);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [zipStatus, setZipStatus] = useState<string | null>(null);
+  const [errorState, setErrorState] = useState<
+    | { kind: 'download'; filename: string }
+    | { kind: 'png'; filename: string }
+    | { kind: 'zip' }
+    | { kind: 'custom-png' }
+    | null
+  >(null);
+  const [zipState, setZipState] = useState<
+    | { kind: 'preparing' }
+    | { kind: 'progress'; loaded: number; count: number }
+    | { kind: 'done'; total: number }
+    | null
+  >(null);
   const [zipBusy, setZipBusy] = useState(false);
+  const [readyDownload, setReadyDownload] = useState<(DownloadOutcome & { kind: 'svg' | 'png' | 'zip' }) | null>(null);
+  const doneTimerRef = useRef<number | null>(null);
+  const zipTimerRef = useRef<number | null>(null);
+  const activeUrlRef = useRef<string | null>(null);
+
+  const replaceReadyDownload = (next: (DownloadOutcome & { kind: 'svg' | 'png' | 'zip' }) | null) => {
+    if (activeUrlRef.current && activeUrlRef.current !== next?.url) {
+      try {
+        URL.revokeObjectURL(activeUrlRef.current);
+      } catch {
+        // Ignore revoke errors
+      }
+    }
+    activeUrlRef.current = next?.url ?? null;
+    setReadyDownload(next);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (doneTimerRef.current !== null) window.clearTimeout(doneTimerRef.current);
+      if (zipTimerRef.current !== null) window.clearTimeout(zipTimerRef.current);
+      if (activeUrlRef.current) {
+        try {
+          URL.revokeObjectURL(activeUrlRef.current);
+        } catch {
+          // Ignore revoke errors
+        }
+      }
+    };
+  }, []);
+
+  const flashDone = (id: string) => {
+    if (doneTimerRef.current !== null) window.clearTimeout(doneTimerRef.current);
+    setDoneId(id);
+    doneTimerRef.current = window.setTimeout(() => {
+      setDoneId(null);
+      doneTimerRef.current = null;
+    }, 1600);
+  };
+
+  const errorMsg = errorState
+    ? errorState.kind === 'download'
+      ? isAr
+        ? `تعذر تحميل ${errorState.filename}.`
+        : `Could not download ${errorState.filename}.`
+      : errorState.kind === 'png'
+      ? isAr
+        ? `تعذر تحويل ${errorState.filename} إلى PNG.`
+        : `Could not export ${errorState.filename} as PNG.`
+      : errorState.kind === 'zip'
+      ? isAr
+        ? 'حدث خطأ أثناء تجميع حزمة ZIP.'
+        : 'Failed to package complete ZIP kit.'
+      : isAr
+      ? 'تعذر تصدير القالب المخصص إلى PNG.'
+      : 'Failed to export custom template as PNG.'
+    : null;
+
+  const zipStatus = zipState
+    ? zipState.kind === 'preparing'
+      ? isAr
+        ? 'جاري تجهيز الحزمة...'
+        : 'Preparing package...'
+      : zipState.kind === 'progress'
+      ? isAr
+        ? `تم تجميع ${zipState.loaded} من ${zipState.count} ملف...`
+        : `Packing ${zipState.loaded} of ${zipState.count} files...`
+      : isAr
+      ? `بدأ تنزيل الحزمة الكاملة (${zipState.total} ملفاً · ZIP)`
+      : `Download started (${zipState.total} files · ZIP)`
+    : null;
 
   // Reusable Template Customizer state
   const [templateKind, setTemplateKind] = useState<TemplateKind>('showcase');
   const [templateLang, setTemplateLang] = useState<Language>(lang);
   const [selectedProductId, setSelectedProductId] = useState<string>(INITIAL_PRODUCTS[0].id);
-  const [customName, setCustomName] = useState<string>(INITIAL_PRODUCTS[0].nameAr);
-  const [customDesc, setCustomDesc] = useState<string>(INITIAL_PRODUCTS[0].personalityAr);
-  const [customCta, setCustomCta] = useState<string>('جرّبه الآن');
+  const [customName, setCustomName] = useState<string>(
+    lang === 'ar' ? INITIAL_PRODUCTS[0].nameAr : INITIAL_PRODUCTS[0].nameEn
+  );
+  const [customDesc, setCustomDesc] = useState<string>(
+    lang === 'ar' ? INITIAL_PRODUCTS[0].personalityAr : INITIAL_PRODUCTS[0].personality
+  );
+  const [customCta, setCustomCta] = useState<string>(
+    lang === 'ar' ? 'جرّبه الآن' : 'Try It Now'
+  );
   const [customAccent, setCustomAccent] = useState<string>(INITIAL_PRODUCTS[0].accentHex);
   const [customInitials, setCustomInitials] = useState<string>(INITIAL_PRODUCTS[0].monogramLetters);
+
+  const selectedProductIdRef = useRef(selectedProductId);
+  selectedProductIdRef.current = selectedProductId;
+
+  useEffect(() => {
+    setTemplateLang(lang);
+    setCustomCta(lang === 'ar' ? 'جرّبه الآن' : 'Try It Now');
+    const product = INITIAL_PRODUCTS.find((p) => p.id === selectedProductIdRef.current);
+    if (product) {
+      setCustomName(
+        product.id === 'al-muallim-ai'
+          ? lang === 'ar'
+            ? 'AL-MUALLIM AI – المدرس الذكي'
+            : 'AL-MUALLIM AI'
+          : lang === 'ar'
+          ? product.nameAr
+          : product.nameEn
+      );
+      setCustomDesc(lang === 'ar' ? product.personalityAr : product.personality);
+    }
+  }, [lang]);
 
   const allKitAssets = useMemo<OfficialKitAsset[]>(
     () => [...OFFICIAL_MARKETING_SVGS, ...READY_PNG_ASSETS],
@@ -156,7 +265,9 @@ export function OfficialBrandAssetsKit({ lang }: { lang: Language }) {
     setSelectedProductId(productId);
     setCustomName(
       product.id === 'al-muallim-ai'
-        ? 'AL-MUALLIM AI – المدرس الذكي'
+        ? templateLang === 'ar'
+          ? 'AL-MUALLIM AI – المدرس الذكي'
+          : 'AL-MUALLIM AI'
         : templateLang === 'ar'
         ? product.nameAr
         : product.nameEn
@@ -173,7 +284,9 @@ export function OfficialBrandAssetsKit({ lang }: { lang: Language }) {
     if (product) {
       setCustomName(
         product.id === 'al-muallim-ai'
-          ? 'AL-MUALLIM AI – المدرس الذكي'
+          ? next === 'ar'
+            ? 'AL-MUALLIM AI – المدرس الذكي'
+            : 'AL-MUALLIM AI'
           : next === 'ar'
           ? product.nameAr
           : product.nameEn
@@ -183,54 +296,55 @@ export function OfficialBrandAssetsKit({ lang }: { lang: Language }) {
   };
 
   const handleAssetPrimaryDownload = async (asset: OfficialKitAsset) => {
-    setErrorMsg(null);
+    setErrorState(null);
     setBusyId(`${asset.id}-main`);
     try {
-      if (asset.format === 'PNG') {
-        await downloadDirectFile(asset.path, asset.filename);
-      } else {
-        await downloadSvgFile(asset.path, asset.filename);
-      }
-      setDoneId(`${asset.id}-main`);
-      setTimeout(() => setDoneId(null), 1600);
+      const outcome =
+        asset.format === 'PNG'
+          ? await downloadDirectFile(asset.path, asset.filename, 'png', true)
+          : await downloadSvgFile(asset.path, asset.filename, true);
+      replaceReadyDownload({ ...outcome, kind: asset.format === 'PNG' ? 'png' : 'svg' });
+      flashDone(`${asset.id}-main`);
     } catch {
-      setErrorMsg(
-        isAr ? `تعذر تحميل ${asset.filename}.` : `Could not download ${asset.filename}.`
-      );
+      replaceReadyDownload(null);
+      setErrorState({ kind: 'download', filename: asset.filename });
     } finally {
       setBusyId(null);
     }
   };
 
   const handleSvgToPngExport = async (asset: OfficialKitAsset) => {
-    setErrorMsg(null);
+    setErrorState(null);
     setBusyId(`${asset.id}-png`);
     try {
-      await downloadSvgAsPng(
+      const outcome = await downloadSvgAsPng(
         asset.path,
         asset.filename,
         asset.width,
         asset.height,
         asset.pngScale,
-        asset.transparentBg
+        asset.transparentBg,
+        '#080D16',
+        true
       );
-      setDoneId(`${asset.id}-png`);
-      setTimeout(() => setDoneId(null), 1600);
+      replaceReadyDownload({ ...outcome, kind: 'png' });
+      flashDone(`${asset.id}-png`);
     } catch {
-      setErrorMsg(
-        isAr
-          ? `تعذر تحويل ${asset.filename} إلى PNG.`
-          : `Could not export ${asset.filename} as PNG.`
-      );
+      replaceReadyDownload(null);
+      setErrorState({ kind: 'png', filename: asset.filename });
     } finally {
       setBusyId(null);
     }
   };
 
   const handleDownloadFullZip = async () => {
-    setErrorMsg(null);
+    setErrorState(null);
     setZipBusy(true);
-    setZipStatus(isAr ? 'جاري تجهيز الحزمة...' : 'Preparing package...');
+    if (zipTimerRef.current !== null) {
+      window.clearTimeout(zipTimerRef.current);
+      zipTimerRef.current = null;
+    }
+    setZipState({ kind: 'preparing' });
     try {
       const entries = [
         ...ORIGINAL_CORE_SVGS_MANIFEST,
@@ -244,55 +358,58 @@ export function OfficialBrandAssetsKit({ lang }: { lang: Language }) {
         })),
       ];
 
-      const total = await downloadBrandKitZip(
+      const outcome = await downloadBrandKitZip(
         entries,
         'WADDAH-AI-Official-Brand-Kit.zip',
         (loaded, count) => {
-          setZipStatus(
-            isAr
-              ? `تم تجميع ${loaded} من ${count} ملف...`
-              : `Packing ${loaded} of ${count} files...`
-          );
-        }
+          setZipState({ kind: 'progress', loaded, count });
+        },
+        true
       );
-      setZipStatus(
-        isAr
-          ? `تم تنزيل الحزمة الكاملة (${total} ملفاً فعلياً)`
-          : `Downloaded full kit (${total} files)`
-      );
-      setTimeout(() => setZipStatus(null), 3500);
+      replaceReadyDownload({ ...outcome, kind: 'zip' });
+      setZipState({ kind: 'done', total: outcome.total });
+      zipTimerRef.current = window.setTimeout(() => {
+        setZipState(null);
+        zipTimerRef.current = null;
+      }, 6000);
     } catch {
-      setZipStatus(null);
-      setErrorMsg(
-        isAr
-          ? 'حدث خطأ أثناء تجميع حزمة ZIP.'
-          : 'Failed to package complete ZIP kit.'
-      );
+      replaceReadyDownload(null);
+      setZipState(null);
+      setErrorState({ kind: 'zip' });
     } finally {
       setZipBusy(false);
     }
   };
 
   const handleDownloadCustomSvg = () => {
+    setErrorState(null);
     const file = `waddah-ai-${templateKind}-${templateLang}-custom.svg`;
-    downloadSvgString(customSvg, file);
-    setDoneId('custom-svg');
-    setTimeout(() => setDoneId(null), 1600);
+    const outcome = downloadSvgString(customSvg, file, true);
+    replaceReadyDownload({ ...outcome, kind: 'svg' });
+    flashDone('custom-svg');
   };
 
   const handleDownloadCustomPng = async () => {
-    setErrorMsg(null);
+    setErrorState(null);
     setBusyId('custom-png');
     try {
       const height = templateKind === 'showcase' ? 1350 : 1080;
       const file = `waddah-ai-${templateKind}-${templateLang}-custom.svg`;
-      await downloadSvgStringAsPng(customSvg, file, 1080, height, 1, false, '#080D16');
-      setDoneId('custom-png');
-      setTimeout(() => setDoneId(null), 1600);
-    } catch {
-      setErrorMsg(
-        isAr ? 'تعذر تصدير القالب المخصص إلى PNG.' : 'Failed to export custom template as PNG.'
+      const outcome = await downloadSvgStringAsPng(
+        customSvg,
+        file,
+        1080,
+        height,
+        1,
+        false,
+        '#080D16',
+        true
       );
+      replaceReadyDownload({ ...outcome, kind: 'png' });
+      flashDone('custom-png');
+    } catch {
+      replaceReadyDownload(null);
+      setErrorState({ kind: 'custom-png' });
     } finally {
       setBusyId(null);
     }
@@ -321,7 +438,7 @@ export function OfficialBrandAssetsKit({ lang }: { lang: Language }) {
               {isAr ? 'المرحلة 02 · حزمة الأصول التجارية الرسمية' : 'Phase 02 · Official Commercial Asset Kit'}
             </p>
             <h2 className="mt-3 text-2xl sm:text-3xl lg:text-4xl font-semibold text-[#F5F7FA] text-balance leading-snug">
-              الأصول البصرية الرسمية | Official Brand Assets
+              {isAr ? 'الأصول البصرية الرسمية' : 'Official Brand Assets'}
             </h2>
             <p className="mt-4 text-sm sm:text-base leading-relaxed text-[#A9B7C6]">
               {isAr
@@ -330,26 +447,43 @@ export function OfficialBrandAssetsKit({ lang }: { lang: Language }) {
             </p>
           </div>
 
-          <div className="flex flex-col items-start lg:items-end gap-2 shrink-0">
+          <div className="w-full sm:w-auto flex flex-col items-stretch sm:items-start lg:items-end gap-2 shrink-0">
             <button
               type="button"
               disabled={zipBusy}
               onClick={handleDownloadFullZip}
-              className="inline-flex items-center gap-2.5 px-5 py-3 text-xs font-semibold bg-[#E8B84A] text-[#080D16] hover:bg-[#F0C764] transition-colors whitespace-nowrap cursor-pointer disabled:opacity-60"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-5 py-3 text-xs font-semibold bg-[#E8B84A] text-[#080D16] hover:bg-[#F0C764] transition-colors text-center cursor-pointer disabled:opacity-60"
             >
               <Archive className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>
                 {zipBusy
                   ? isAr
-                    ? 'جاري إنشاء ZIP...'
-                    : 'Building ZIP...'
+                    ? 'جاري إنشاء حزمة ZIP...'
+                    : 'Building ZIP Package...'
                   : isAr
-                  ? 'تنزيل الحزمة الكاملة (33 ملفاً · ZIP)'
-                  : 'Download Complete Kit (33 files · ZIP)'}
+                  ? 'تنزيل حزمة الهوية الكاملة (ZIP · 33 ملفاً)'
+                  : 'Download Complete Brand Kit (ZIP · 33 files)'}
               </span>
             </button>
             {zipStatus && (
-              <p className="text-xs text-[#E8B84A]">{zipStatus}</p>
+              <p role="status" className="text-xs text-[#E8B84A]">
+                {zipStatus}
+              </p>
+            )}
+            {readyDownload?.kind === 'zip' && (
+              <a
+                href={readyDownload.url}
+                download={readyDownload.filename}
+                className="inline-flex items-center justify-center gap-1.5 text-xs font-medium text-[#F5F7FA] underline underline-offset-4 hover:text-[#E8B84A]"
+              >
+                <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>{isAr ? 'حفظ مباشر لملف ZIP على الهاتف' : 'Direct Save ZIP File'}</span>
+              </a>
+            )}
+            {errorState?.kind === 'zip' && errorMsg && (
+              <p role="alert" className="text-xs text-[#E57373]">
+                {errorMsg}
+              </p>
             )}
           </div>
         </div>
@@ -413,10 +547,40 @@ export function OfficialBrandAssetsKit({ lang }: { lang: Language }) {
           ))}
         </div>
 
-        {errorMsg && (
-          <p className="mt-4 text-xs text-[#E57373] border border-[#E57373]/30 bg-[#E57373]/10 px-4 py-2.5">
+        {errorMsg && errorState?.kind !== 'zip' && (
+          <p
+            role="alert"
+            className="mt-4 text-xs text-[#E57373] border border-[#E57373]/30 bg-[#E57373]/10 px-4 py-2.5"
+          >
             {errorMsg}
           </p>
+        )}
+
+        {readyDownload && readyDownload.kind !== 'zip' && (
+          <div
+            role="status"
+            className="mt-4 border border-[#E8B84A]/40 bg-[#0E1522] px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs"
+          >
+            <p className="text-[#F5F7FA] leading-relaxed">
+              {isAr ? (
+                <>
+                  بدأ تنزيل الملف <span dir="ltr" className="font-mono text-[#E8B84A]">{readyDownload.filename}</span> — إن لم يظهر تلقائياً في التنزيلات على الهاتف، اضغط رابط الحفظ المباشر.
+                </>
+              ) : (
+                <>
+                  Download started for <span dir="ltr" className="font-mono text-[#E8B84A]">{readyDownload.filename}</span> — if it did not appear automatically on mobile, tap the direct save link.
+                </>
+              )}
+            </p>
+            <a
+              href={readyDownload.url}
+              download={readyDownload.filename}
+              className="inline-flex items-center gap-2 px-3.5 py-2 bg-[#E8B84A] text-[#080D16] font-semibold whitespace-nowrap hover:bg-[#F0C764] transition-colors"
+            >
+              <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>{isAr ? 'حفظ مباشر' : 'Direct Save'}</span>
+            </a>
+          </div>
         )}
 
         {/* Official Assets Grid */}
@@ -498,8 +662,8 @@ export function OfficialBrandAssetsKit({ lang }: { lang: Language }) {
                     <span>
                       {mainDone
                         ? isAr
-                          ? 'تم التنزيل'
-                          : 'Saved'
+                          ? 'بدأ التنزيل'
+                          : 'Started'
                         : isAr
                         ? `تنزيل ${asset.format}`
                         : `Download ${asset.format}`}
@@ -521,8 +685,8 @@ export function OfficialBrandAssetsKit({ lang }: { lang: Language }) {
                       <span>
                         {pngDone
                           ? isAr
-                            ? 'تم التصدير'
-                            : 'Exported'
+                            ? 'بدأ التنزيل'
+                            : 'Started'
                           : isAr
                           ? 'تصدير PNG'
                           : 'Export PNG'}
@@ -626,7 +790,13 @@ export function OfficialBrandAssetsKit({ lang }: { lang: Language }) {
                           : 'border-[#F5F7FA]/15 bg-[#080D16]/60 text-[#A9B7C6] hover:text-[#F5F7FA]'
                       }`}
                     >
-                      {product.id === 'al-muallim-ai' ? 'AL-MUALLIM AI' : product.nameAr}
+                      {product.id === 'al-muallim-ai'
+                        ? isAr
+                          ? 'المدرس الذكي'
+                          : 'AL-MUALLIM AI'
+                        : isAr
+                        ? product.nameAr
+                        : product.nameEn}
                     </button>
                   ))}
                 </div>

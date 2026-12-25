@@ -16,10 +16,10 @@ interface FormState {
   message: string;
 }
 
-interface FormErrors {
-  name?: string;
-  email?: string;
-  message?: string;
+interface FormErrorKeys {
+  name?: boolean;
+  email?: boolean;
+  message?: boolean;
 }
 
 const INITIAL_FORM: FormState = {
@@ -41,67 +41,81 @@ export function StoreSupportPage({ lang }: StoreSupportPageProps) {
   const isAr = lang === 'ar';
   const { items, apps, services } = useProducts();
   const [form, setForm] = useState<FormState>(INITIAL_FORM);
-  const [errors, setErrors] = useState<FormErrors>({});
-  const [summary, setSummary] = useState<string | null>(null);
+  const [errorKeys, setErrorKeys] = useState<FormErrorKeys>({});
+  const [submittedData, setSubmittedData] = useState<FormState | null>(null);
   const [copied, setCopied] = useState(false);
 
-  const validate = (): FormErrors => {
-    const next: FormErrors = {};
-    if (form.name.trim().length < 2) {
-      next.name = isAr
+  const errors: Partial<Record<'name' | 'email' | 'message', string>> = {
+    name: errorKeys.name
+      ? isAr
         ? 'يرجى إدخال الاسم الكامل (حرفين على الأقل).'
-        : 'Please enter your name (at least 2 characters).';
+        : 'Please enter your name (at least 2 characters).'
+      : undefined,
+    email: errorKeys.email
+      ? isAr
+        ? 'يرجى إدخال بريد إلكتروني صحيح.'
+        : 'Please enter a valid email address.'
+      : undefined,
+    message: errorKeys.message
+      ? isAr
+        ? 'يرجى كتابة تفاصيل الرسالة (10 أحرف على الأقل).'
+        : 'Please provide at least 10 characters in your message.'
+      : undefined,
+  };
+
+  const validate = (): FormErrorKeys => {
+    const next: FormErrorKeys = {};
+    if (form.name.trim().length < 2) {
+      next.name = true;
     }
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailPattern.test(form.email.trim())) {
-      next.email = isAr
-        ? 'يرجى إدخال بريد إلكتروني صحيح.'
-        : 'Please enter a valid email address.';
+      next.email = true;
     }
     if (form.message.trim().length < 10) {
-      next.message = isAr
-        ? 'يرجى كتابة تفاصيل الرسالة (10 أحرف على الأقل).'
-        : 'Please provide at least 10 characters in your message.';
+      next.message = true;
     }
     return next;
   };
 
-  const buildSummaryText = () => {
+  const buildSummaryText = (data: FormState) => {
     const selectedProduct =
-      form.productId === 'general'
+      data.productId === 'general'
         ? isAr
           ? 'عام — WADDAH AI'
           : 'General — WADDAH AI'
         : (() => {
-            const p = items.find((item) => item.id === form.productId);
-            return p ? (isAr ? p.displayTitleAr : p.displayTitleEn) : form.productId;
+            const p = items.find((item) => item.id === data.productId);
+            return p ? (isAr ? p.displayTitleAr : p.displayTitleEn) : data.productId;
           })();
-    const selectedTopic = TOPICS.find((t) => t.id === form.topic);
+    const selectedTopic = TOPICS.find((t) => t.id === data.topic);
     const topicLabel = selectedTopic
       ? isAr
         ? selectedTopic.ar
         : selectedTopic.en
-      : form.topic;
+      : data.topic;
 
     return [
       `WADDAH AI — ${isAr ? 'طلب دعم وتواصل' : 'Support & Contact Request'}`,
       '--------------------------------',
-      `${isAr ? 'الاسم' : 'Name'}: ${form.name.trim()}`,
-      `${isAr ? 'البريد الإلكتروني' : 'Email'}: ${form.email.trim()}`,
+      `${isAr ? 'الاسم' : 'Name'}: ${data.name.trim()}`,
+      `${isAr ? 'البريد الإلكتروني' : 'Email'}: ${data.email.trim()}`,
       `${isAr ? 'المنتج / الخدمة' : 'Product / Service'}: ${selectedProduct}`,
       `${isAr ? 'الموضوع' : 'Topic'}: ${topicLabel}`,
       `${isAr ? 'التفاصيل' : 'Message'}:`,
-      form.message.trim(),
+      data.message.trim(),
     ].join('\n');
   };
+
+  const summary = submittedData ? buildSummaryText(submittedData) : null;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const validationErrors = validate();
-    setErrors(validationErrors);
+    setErrorKeys(validationErrors);
     if (Object.keys(validationErrors).length > 0) return;
 
-    setSummary(buildSummaryText());
+    setSubmittedData({ ...form });
     setCopied(false);
   };
 
@@ -125,8 +139,8 @@ export function StoreSupportPage({ lang }: StoreSupportPageProps) {
 
   const handleReset = () => {
     setForm(INITIAL_FORM);
-    setErrors({});
-    setSummary(null);
+    setErrorKeys({});
+    setSubmittedData(null);
     setCopied(false);
   };
 
@@ -230,7 +244,7 @@ export function StoreSupportPage({ lang }: StoreSupportPageProps) {
                       value={form.name}
                       onChange={(e) => {
                         setForm((prev) => ({ ...prev, name: e.target.value }));
-                        if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
+                        if (errorKeys.name) setErrorKeys((prev) => ({ ...prev, name: undefined }));
                       }}
                       placeholder={isAr ? 'اكتب اسمك هنا' : 'Your name'}
                       aria-invalid={Boolean(errors.name)}
@@ -257,7 +271,7 @@ export function StoreSupportPage({ lang }: StoreSupportPageProps) {
                       value={form.email}
                       onChange={(e) => {
                         setForm((prev) => ({ ...prev, email: e.target.value }));
-                        if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
+                        if (errorKeys.email) setErrorKeys((prev) => ({ ...prev, email: undefined }));
                       }}
                       placeholder="name@example.com"
                       aria-invalid={Boolean(errors.email)}
@@ -352,8 +366,8 @@ export function StoreSupportPage({ lang }: StoreSupportPageProps) {
                     value={form.message}
                     onChange={(e) => {
                       setForm((prev) => ({ ...prev, message: e.target.value }));
-                      if (errors.message) {
-                        setErrors((prev) => ({ ...prev, message: undefined }));
+                      if (errorKeys.message) {
+                        setErrorKeys((prev) => ({ ...prev, message: undefined }));
                       }
                     }}
                     placeholder={
@@ -423,8 +437,8 @@ export function StoreSupportPage({ lang }: StoreSupportPageProps) {
                 </div>
                 <div className="py-3 flex items-center justify-between gap-3">
                   <dt className="text-[#A9B7C6]">{isAr ? 'الصفة' : 'Role'}</dt>
-                  <dd dir="ltr" className="text-[#F5F7FA]">
-                    {BRAND_META.founderTitle}
+                  <dd dir={isAr ? 'rtl' : 'ltr'} className="text-[#F5F7FA]">
+                    {isAr ? BRAND_META.founderTitleAr : BRAND_META.founderTitle}
                   </dd>
                 </div>
                 <div className="py-3 flex items-center justify-between gap-3">

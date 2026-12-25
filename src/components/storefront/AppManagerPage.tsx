@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
   Download,
@@ -19,7 +19,11 @@ import {
   STORE_PRODUCTS,
   StoreProduct,
 } from '../../data/products';
-import { useProducts } from '../../context/ProductsContext';
+import {
+  isValidAssetUrlInput,
+  isValidExternalUrlInput,
+  useProducts,
+} from '../../context/ProductsContext';
 import { ItemIcon } from './ItemIcon';
 
 interface AppManagerPageProps {
@@ -125,6 +129,7 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
     apps,
     services,
     hasLocalEdits,
+    storageError,
     updateItem,
     addItem,
     deleteItem,
@@ -141,10 +146,132 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
   const [changelogForm, setChangelogForm] = useState<ChangelogForm>(() =>
     createBlankChangelog(items[0]?.version ?? '1.0.0')
   );
-  const [saveNotice, setSaveNotice] = useState<string | null>(null);
-  const [changelogNotice, setChangelogNotice] = useState<string | null>(null);
+  type SaveNoticeKey =
+    | 'saved'
+    | 'added-persisted'
+    | 'added-memory'
+    | 'reset-restored'
+    | 'deleted';
+  type SaveErrorKey =
+    | 'missing-name'
+    | 'invalid-icon'
+    | 'invalid-url'
+    | 'save-failed'
+    | 'save-memory-only'
+    | 'add-duplicate'
+    | 'add-failed'
+    | 'reset-memory-only'
+    | 'delete-memory-only';
+  type ChangelogNoticeKey =
+    | 'missing-fields'
+    | 'append-failed'
+    | 'added-persisted'
+    | 'added-memory';
+
+  const [saveNoticeKey, setSaveNoticeKey] = useState<SaveNoticeKey | null>(null);
+  const [saveErrorKey, setSaveErrorKey] = useState<SaveErrorKey | null>(null);
+  const [changelogNoticeKey, setChangelogNoticeKey] = useState<ChangelogNoticeKey | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+
+  const saveNoticeMessages: Record<SaveNoticeKey, { ar: string; en: string }> = {
+    saved: {
+      ar: 'تم حفظ التعديلات محلياً وتحديث المتجر فوراً.',
+      en: 'Changes saved locally and reflected across the site.',
+    },
+    'added-persisted': {
+      ar: 'تمت إضافة عنصر جديد — يمكنك تعديله الآن.',
+      en: 'New item added — edit details below.',
+    },
+    'added-memory': {
+      ar: 'أُضيف العنصر مؤقتاً، لكن تعذّر الحفظ في localStorage.',
+      en: 'Item added in memory, but localStorage write failed.',
+    },
+    'reset-restored': {
+      ar: 'تمت استعادة البيانات الافتراضية الرسمية.',
+      en: 'Restored default official catalog data.',
+    },
+    deleted: {
+      ar: 'تم حذف العنصر من السجل المحلي.',
+      en: 'Item removed from local registry.',
+    },
+  };
+
+  const saveErrorMessages: Record<SaveErrorKey, { ar: string; en: string }> = {
+    'missing-name': {
+      ar: 'يرجى إدخال اسم العنصر بالعربية أو بالإنجليزية قبل الحفظ.',
+      en: 'Please enter an Arabic or English name before saving.',
+    },
+    'invalid-icon': {
+      ar: 'رابط الأيقونة غير صالح. استخدم مساراً نسبياً آمناً يبدأ بـ ./ أو رابط http/https صحيح.',
+      en: 'Invalid iconUrl. Use a safe relative path starting with ./ or a valid http/https URL.',
+    },
+    'invalid-url': {
+      ar: 'أحد الروابط الخارجية غير صالح. اترك الحقل فارغاً أو أدخل رابطاً يبدأ بـ https:// أو http://.',
+      en: 'One or more external URLs are invalid. Leave empty or enter a valid https:// or http:// URL.',
+    },
+    'save-failed': {
+      ar: 'تعذّر حفظ التعديلات. تحقق من صحة البيانات.',
+      en: 'Could not save changes. Please verify your inputs.',
+    },
+    'save-memory-only': {
+      ar: 'تم تحديث العرض مؤقتاً لكن تعذّر الحفظ في المتصفح (localStorage). قد تُفقد التعديلات عند إعادة التحميل.',
+      en: 'Updated in memory, but browser localStorage write failed. Changes may not survive reload.',
+    },
+    'add-duplicate': {
+      ar: 'تعذرت الإضافة: معرّف العنصر مكرر.',
+      en: 'Could not add item: duplicate ID.',
+    },
+    'add-failed': {
+      ar: 'تعذرت إضافة العنصر الجديد.',
+      en: 'Could not add new item.',
+    },
+    'reset-memory-only': {
+      ar: 'استُعيدت البيانات مؤقتاً، لكن تعذّر مسح localStorage في المتصفح.',
+      en: 'Defaults restored in memory, but browser localStorage could not be cleared.',
+    },
+    'delete-memory-only': {
+      ar: 'حُذف العنصر مؤقتاً، لكن تعذّر حفظ التغيير في localStorage.',
+      en: 'Item removed in memory, but localStorage write failed.',
+    },
+  };
+
+  const changelogNoticeMessages: Record<ChangelogNoticeKey, { ar: string; en: string }> = {
+    'missing-fields': {
+      ar: 'يرجى إدخال رقم الإصدار وعنوان التحديث.',
+      en: 'Please enter a version number and update title.',
+    },
+    'append-failed': {
+      ar: 'تعذّرت إضافة التحديث.',
+      en: 'Failed to append release entry.',
+    },
+    'added-persisted': {
+      ar: 'تمت إضافة التحديث وظهوره فوراً في التفاصيل ومركز التحميل.',
+      en: 'Changelog entry added and synced to Details & Downloads.',
+    },
+    'added-memory': {
+      ar: 'أُضيف التحديث مؤقتاً لكن تعذّر الحفظ في localStorage.',
+      en: 'Entry added in memory, but localStorage write failed.',
+    },
+  };
+
+  const saveNotice = saveNoticeKey ? (isAr ? saveNoticeMessages[saveNoticeKey].ar : saveNoticeMessages[saveNoticeKey].en) : null;
+  const saveError = saveErrorKey ? (isAr ? saveErrorMessages[saveErrorKey].ar : saveErrorMessages[saveErrorKey].en) : null;
+  const changelogNotice = changelogNoticeKey
+    ? isAr
+      ? changelogNoticeMessages[changelogNoticeKey].ar
+      : changelogNoticeMessages[changelogNoticeKey].en
+    : null;
+
+  const saveTimerRef = useRef<number | null>(null);
+  const changelogTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (saveTimerRef.current !== null) window.clearTimeout(saveTimerRef.current);
+      if (changelogTimerRef.current !== null) window.clearTimeout(changelogTimerRef.current);
+    };
+  }, []);
 
   const visibleItems = useMemo(() => {
     if (listFilter === 'all') return items;
@@ -166,16 +293,58 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
     setConfirmDelete(false);
   }, [selectedItem?.id]);
 
-  const showTransient = (setter: (v: string | null) => void, message: string) => {
-    setter(message);
-    window.setTimeout(() => setter(null), 3200);
+  const showTransient = <T extends string>(
+    setter: (v: T | null) => void,
+    timerRef: React.MutableRefObject<number | null>,
+    key: T
+  ) => {
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+    }
+    setter(key);
+    timerRef.current = window.setTimeout(() => {
+      setter(null);
+      timerRef.current = null;
+    }, 3600);
+  };
+
+  const clearSaveNotice = () => {
+    if (saveTimerRef.current !== null) {
+      window.clearTimeout(saveTimerRef.current);
+      saveTimerRef.current = null;
+    }
+    setSaveNoticeKey(null);
   };
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedItem) return;
+    setSaveErrorKey(null);
+
+    if (!form.nameAr.trim() && !form.nameEn.trim()) {
+      clearSaveNotice();
+      setSaveErrorKey('missing-name');
+      return;
+    }
+
+    if (!isValidAssetUrlInput(form.iconUrl)) {
+      clearSaveNotice();
+      setSaveErrorKey('invalid-icon');
+      return;
+    }
+
+    if (
+      !isValidExternalUrlInput(form.webLaunchUrl) ||
+      !isValidExternalUrlInput(form.googlePlayUrl) ||
+      !isValidExternalUrlInput(form.apkDownloadUrl)
+    ) {
+      clearSaveNotice();
+      setSaveErrorKey('invalid-url');
+      return;
+    }
+
     const statusMeta = RELEASE_STATUS_META[form.releaseStatus];
-    updateItem(selectedItem.id, {
+    const result = updateItem(selectedItem.id, {
       itemType: form.itemType,
       category: form.category,
       nameAr: form.nameAr.trim() || selectedItem.nameAr,
@@ -204,12 +373,20 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
       googlePlayUrl: form.googlePlayUrl.trim() || null,
       apkDownloadUrl: form.apkDownloadUrl.trim() || null,
     });
-    showTransient(
-      setSaveNotice,
-      isAr
-        ? 'تم حفظ التعديلات محلياً وتحديث المتجر فوراً.'
-        : 'Changes saved locally and reflected across the site.'
-    );
+
+    if (!result.ok) {
+      clearSaveNotice();
+      setSaveErrorKey('save-failed');
+      return;
+    }
+
+    if (!result.persisted) {
+      clearSaveNotice();
+      setSaveErrorKey('save-memory-only');
+      return;
+    }
+
+    showTransient(setSaveNoticeKey, saveTimerRef, 'saved');
   };
 
   const handleAddNew = () => {
@@ -265,13 +442,20 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
       audienceEn: 'Target audience',
       previewImagePath: './brand-assets/marketing/waddah-ai-product-showcase-template.svg',
     };
-    addItem(newItem);
+    const result = addItem(newItem);
+    if (!result.ok) {
+      clearSaveNotice();
+      setSaveErrorKey(result.error === 'duplicate' ? 'add-duplicate' : 'add-failed');
+      return;
+    }
+    setSaveErrorKey(null);
     setSelectedId(uid);
     setForm(toEditorForm(newItem));
     setChangelogForm(createBlankChangelog(newItem.version));
     showTransient(
-      setSaveNotice,
-      isAr ? 'تمت إضافة عنصر جديد — يمكنك تعديله الآن.' : 'New item added — edit details below.'
+      setSaveNoticeKey,
+      saveTimerRef,
+      result.persisted ? 'added-persisted' : 'added-memory'
     );
   };
 
@@ -279,12 +463,7 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
     e.preventDefault();
     if (!selectedItem) return;
     if (!changelogForm.version.trim() || (!changelogForm.titleAr.trim() && !changelogForm.titleEn.trim())) {
-      showTransient(
-        setChangelogNotice,
-        isAr
-          ? 'يرجى إدخال رقم الإصدار وعنوان التحديث.'
-          : 'Please enter a version number and update title.'
-      );
+      showTransient(setChangelogNoticeKey, changelogTimerRef, 'missing-fields');
       return;
     }
     const entry: ChangelogEntry = {
@@ -295,7 +474,11 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
       notesAr: linesToArray(changelogForm.notesArText),
       notesEn: linesToArray(changelogForm.notesEnText),
     };
-    addChangelogEntry(selectedItem.id, entry);
+    const result = addChangelogEntry(selectedItem.id, entry);
+    if (!result.ok) {
+      showTransient(setChangelogNoticeKey, changelogTimerRef, 'append-failed');
+      return;
+    }
     setForm((prev) => ({
       ...prev,
       version: entry.version,
@@ -303,38 +486,44 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
     }));
     setChangelogForm(createBlankChangelog(entry.version));
     showTransient(
-      setChangelogNotice,
-      isAr
-        ? 'تمت إضافة التحديث وظهوره فوراً في التفاصيل ومركز التحميل.'
-        : 'Changelog entry added and synced to Details & Downloads.'
+      setChangelogNoticeKey,
+      changelogTimerRef,
+      result.persisted ? 'added-persisted' : 'added-memory'
     );
   };
 
   const handleConfirmReset = () => {
-    resetToDefaults();
+    const result = resetToDefaults();
     setConfirmReset(false);
     const firstDefault = STORE_PRODUCTS[0];
     setSelectedId(firstDefault.id);
     setForm(toEditorForm(firstDefault));
     setChangelogForm(createBlankChangelog(firstDefault.version));
-    showTransient(
-      setSaveNotice,
-      isAr ? 'تمت استعادة البيانات الافتراضية الرسمية.' : 'Restored default official catalog data.'
-    );
+    if (result.persisted) {
+      setSaveErrorKey(null);
+      showTransient(setSaveNoticeKey, saveTimerRef, 'reset-restored');
+    } else {
+      clearSaveNotice();
+      setSaveErrorKey('reset-memory-only');
+    }
   };
 
   const handleConfirmDelete = () => {
     if (!selectedItem || items.length <= 1) return;
     const remaining = items.find((i) => i.id !== selectedItem.id);
-    deleteItem(selectedItem.id);
+    const result = deleteItem(selectedItem.id);
     setConfirmDelete(false);
+    if (!result.ok) return;
     if (remaining) {
       setSelectedId(remaining.id);
     }
-    showTransient(
-      setSaveNotice,
-      isAr ? 'تم حذف العنصر من السجل المحلي.' : 'Item removed from local registry.'
-    );
+    if (result.persisted) {
+      setSaveErrorKey(null);
+      showTransient(setSaveNoticeKey, saveTimerRef, 'deleted');
+    } else {
+      clearSaveNotice();
+      setSaveErrorKey('delete-memory-only');
+    }
   };
 
   return (
@@ -356,8 +545,8 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
               </h1>
               <p className="mt-3 text-xs sm:text-sm text-[#A9B7C6] leading-relaxed">
                 {isAr
-                  ? 'تنبيه مهم: تُحفظ جميع التعديلات محلياً داخل هذا المتصفح فقط (localStorage: waddah_ai_products_v1) ولا تُنشر لبقية الزوار حتى تقوم بتصدير ملف JSON وتحديث المشروع به.'
-                  : 'Notice: All edits are saved locally in this browser only (localStorage: waddah_ai_products_v1) and will not go live for other visitors until exported as JSON and committed to the repository.'}
+                  ? 'تنبيه مهم: تُحفظ جميع التعديلات محلياً داخل هذا المتصفح فقط (localStorage: waddah_ai_products_v1). هذه اللوحة لا تعدّل مستودع GitHub مباشرة؛ لنشر التغييرات للجميع صدّر ملف JSON وحدّث src/data/products.ts يدوياً.'
+                  : 'Notice: All edits are saved locally in this browser only (localStorage: waddah_ai_products_v1). This console cannot modify the GitHub repository directly; export JSON and update src/data/products.ts manually to publish changes.'}
               </p>
             </div>
 
@@ -377,7 +566,7 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
                 className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold bg-[#123D63] text-[#F5F7FA] border border-[#E8B84A]/40 hover:border-[#E8B84A] transition-colors cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5 shrink-0 text-[#E8B84A]" aria-hidden="true" />
-                <span dir="ltr">Export JSON</span>
+                <span>{isAr ? 'تصدير JSON' : 'Export JSON'}</span>
               </button>
 
               <button
@@ -393,10 +582,17 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
 
           {/* Local status + Reset confirmation */}
           <div className="flex flex-wrap items-center justify-between gap-4 text-xs border-t border-[#F5F7FA]/10 pt-4">
-            <p className="text-[#A9B7C6] font-mono">
-              {isAr
-                ? `العناصر: ${items.length} (${apps.length} تطبيقات · ${services.length} منتجات رقمية وخدمات) · `
-                : `Total: ${items.length} (${apps.length} Apps · ${services.length} Products/Services) · `}
+            <p className={`text-[#A9B7C6] ${isAr ? '' : 'font-mono'}`}>
+              {isAr ? (
+                <>
+                  العناصر:{' '}
+                  <span dir="ltr" className="font-mono tabular-nums">{items.length}</span> (
+                  <span dir="ltr" className="font-mono tabular-nums">{apps.length}</span> تطبيقات ·{' '}
+                  <span dir="ltr" className="font-mono tabular-nums">{services.length}</span> منتجات رقمية وخدمات) ·{' '}
+                </>
+              ) : (
+                `Total: ${items.length} (${apps.length} Apps · ${services.length} Products/Services) · `
+              )}
               <span className={hasLocalEdits ? 'text-[#E8B84A]' : 'text-[#A9B7C6]'}>
                 {hasLocalEdits
                   ? isAr
@@ -440,6 +636,18 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
                   {isAr ? 'إلغاء' : 'Cancel'}
                 </button>
               </div>
+            </div>
+          )}
+
+          {(saveError || storageError) && (
+            <div
+              role="alert"
+              className="border border-red-400/50 bg-[#1B1216] px-4 py-3 text-xs sm:text-sm text-red-200 leading-relaxed"
+            >
+              {saveError ||
+                (isAr
+                  ? 'تنبيه تخزين: تعذّر الوصول الكامل إلى localStorage في هذا المتصفح.'
+                  : 'Storage warning: browser localStorage access is currently unavailable.')}
             </div>
           )}
 
@@ -488,31 +696,47 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
             </div>
 
             <div className="border border-[#F5F7FA]/10 bg-[#0E1522] divide-y divide-[#F5F7FA]/10 max-h-[60vh] lg:max-h-[75vh] overflow-y-auto">
-              {visibleItems.map((item) => {
-                const active = selectedItem?.id === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setSelectedId(item.id)}
-                    className={`w-full text-start p-3.5 flex items-center gap-3 transition-colors cursor-pointer ${
-                      active
-                        ? 'bg-[#123D63]/45 border-s-2 border-[#E8B84A]'
-                        : 'hover:bg-[#080D16]/60'
-                    }`}
-                  >
-                    <ItemIcon product={item} sizeClass="w-10 h-10" textSizeClass="text-xs" />
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium text-[#F5F7FA] truncate">
-                        {isAr ? item.displayTitleAr : item.displayTitleEn}
-                      </p>
-                      <p className="text-[11px] text-[#A9B7C6] font-mono truncate">
-                        {item.itemType === 'app' ? 'app' : 'service-product'} · v{item.version}
-                      </p>
-                    </div>
-                  </button>
-                );
-              })}
+              {visibleItems.length === 0 ? (
+                <p className="p-4 text-xs text-[#A9B7C6] text-center">
+                  {isAr ? 'لا توجد عناصر ضمن هذا التصنيف.' : 'No items in this filter.'}
+                </p>
+              ) : (
+                visibleItems.map((item) => {
+                  const active = selectedItem?.id === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedId(item.id);
+                        setSaveErrorKey(null);
+                      }}
+                      className={`w-full text-start p-3.5 flex items-center gap-3 transition-colors cursor-pointer ${
+                        active
+                          ? 'bg-[#123D63]/45 border-s-2 border-[#E8B84A]'
+                          : 'hover:bg-[#080D16]/60'
+                      }`}
+                    >
+                      <ItemIcon product={item} lang={lang} sizeClass="w-10 h-10" textSizeClass="text-xs" />
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-medium text-[#F5F7FA] truncate">
+                          {isAr ? item.displayTitleAr : item.displayTitleEn}
+                        </p>
+                        <p className={`text-[11px] text-[#A9B7C6] truncate ${isAr ? '' : 'font-mono'}`}>
+                          {item.itemType === 'app'
+                            ? isAr
+                              ? 'تطبيق'
+                              : 'app'
+                            : isAr
+                            ? 'منتج رقمي / خدمة'
+                            : 'service-product'}{' '}
+                          · <span dir="ltr" className="font-mono">v{item.version}</span>
+                        </p>
+                      </div>
+                    </button>
+                  );
+                })
+              )}
             </div>
           </aside>
 
@@ -521,6 +745,7 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
             <div className="lg:col-span-8 space-y-8 min-w-0">
               <form
                 onSubmit={handleSave}
+                noValidate
                 className="border border-[#F5F7FA]/10 bg-[#0E1522] p-5 sm:p-7 space-y-6"
               >
                 {/* Live Icon Preview + Header */}
@@ -534,7 +759,9 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
                         textHex: selectedItem.textHex,
                         accentHex: form.accentHex || '#E8B84A',
                         nameAr: form.nameAr,
+                        nameEn: form.nameEn,
                       }}
+                      lang={lang}
                       sizeClass="w-14 h-14"
                       textSizeClass="text-base"
                     />
@@ -602,12 +829,26 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
                     </label>
                     <select
                       value={form.itemType}
-                      onChange={(e) =>
-                        setForm((prev) => ({
-                          ...prev,
-                          itemType: e.target.value as ItemType,
-                        }))
-                      }
+                      onChange={(e) => {
+                        const nextType = e.target.value as ItemType;
+                        setForm((prev) => {
+                          const currentCat = PRODUCT_CATEGORIES.find((c) => c.id === prev.category);
+                          const catMatches =
+                            currentCat &&
+                            currentCat.id !== 'all' &&
+                            (currentCat.scope === 'all' || currentCat.scope === nextType);
+                          const nextCategory = catMatches
+                            ? prev.category
+                            : nextType === 'app'
+                            ? 'smart-education'
+                            : 'excel-sheets';
+                          return {
+                            ...prev,
+                            itemType: nextType,
+                            category: nextCategory,
+                          };
+                        });
+                      }}
                       className="w-full bg-[#080D16] border border-[#F5F7FA]/15 px-3 py-2 text-sm text-[#F5F7FA] focus:outline-none focus:border-[#E8B84A]"
                     >
                       <option value="app">{isAr ? 'تطبيق رسمي (app)' : 'Application (app)'}</option>
@@ -705,6 +946,7 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
                     </label>
                     <input
                       type="text"
+                      dir="rtl"
                       value={form.nameAr}
                       onChange={(e) => setForm((prev) => ({ ...prev, nameAr: e.target.value }))}
                       className="w-full bg-[#080D16] border border-[#F5F7FA]/15 px-3 py-2 text-sm text-[#F5F7FA] focus:outline-none focus:border-[#E8B84A]"
@@ -728,6 +970,7 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
                     </label>
                     <input
                       type="text"
+                      dir="rtl"
                       value={form.displayTitleAr}
                       onChange={(e) =>
                         setForm((prev) => ({ ...prev, displayTitleAr: e.target.value }))
@@ -760,6 +1003,7 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
                       </label>
                       <textarea
                         rows={2}
+                        dir="rtl"
                         value={form.shortDescAr}
                         onChange={(e) =>
                           setForm((prev) => ({ ...prev, shortDescAr: e.target.value }))
@@ -790,6 +1034,7 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
                       </label>
                       <textarea
                         rows={4}
+                        dir="rtl"
                         value={form.fullDescriptionAr}
                         onChange={(e) =>
                           setForm((prev) => ({ ...prev, fullDescriptionAr: e.target.value }))
@@ -822,6 +1067,7 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
                     </label>
                     <textarea
                       rows={4}
+                      dir="rtl"
                       value={form.featuresArText}
                       onChange={(e) =>
                         setForm((prev) => ({ ...prev, featuresArText: e.target.value }))
@@ -934,7 +1180,20 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
                 </div>
 
                 {changelogNotice && (
-                  <p role="status" className="text-xs text-[#E8B84A]">
+                  <p
+                    role={
+                      changelogNoticeKey === 'missing-fields' ||
+                      changelogNoticeKey === 'append-failed'
+                        ? 'alert'
+                        : 'status'
+                    }
+                    className={`text-xs ${
+                      changelogNoticeKey === 'missing-fields' ||
+                      changelogNoticeKey === 'append-failed'
+                        ? 'text-red-300'
+                        : 'text-[#E8B84A]'
+                    }`}
+                  >
                     {changelogNotice}
                   </p>
                 )}
@@ -976,6 +1235,7 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
                       </label>
                       <input
                         type="text"
+                        dir="rtl"
                         value={changelogForm.titleAr}
                         onChange={(e) =>
                           setChangelogForm((prev) => ({ ...prev, titleAr: e.target.value }))
@@ -995,7 +1255,7 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
                         onChange={(e) =>
                           setChangelogForm((prev) => ({ ...prev, titleEn: e.target.value }))
                         }
-                        placeholder="Performance & UI enhancements"
+                        placeholder={isAr ? 'عنوان التحديث بالإنجليزية' : 'Performance & UI enhancements'}
                         className="w-full bg-[#080D16] border border-[#F5F7FA]/15 px-3 py-2 text-sm text-[#F5F7FA] focus:outline-none focus:border-[#E8B84A]"
                       />
                     </div>
@@ -1008,6 +1268,7 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
                       </label>
                       <textarea
                         rows={3}
+                        dir="rtl"
                         value={changelogForm.notesArText}
                         onChange={(e) =>
                           setChangelogForm((prev) => ({ ...prev, notesArText: e.target.value }))

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Check, Copy } from 'lucide-react';
 import { COLOR_PALETTE, TYPOGRAPHY_SPECS, Language, BRAND_META } from '../data/brandData';
 import { copyToClipboard } from '../utils/exportAssets';
@@ -9,10 +9,20 @@ export function ColorAndTypeSection({ lang }: { lang: Language }) {
   const [specimenText, setSpecimenText] = useState<string>('');
   const [specimenSize, setSpecimenSize] = useState<'mobile' | 'body' | 'display'>('display');
 
+  const copyTimerRef = useRef<number | null>(null);
+
   useEffect(() => {
     setSpecimenLang(lang);
     setSpecimenText('');
   }, [lang]);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
 
   const isAr = lang === 'ar';
   const activeLang = specimenLang;
@@ -23,8 +33,14 @@ export function ColorAndTypeSection({ lang }: { lang: Language }) {
   const handleCopy = async (key: string, value: string) => {
     const ok = await copyToClipboard(value);
     if (ok) {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
       setCopiedKey(key);
-      setTimeout(() => setCopiedKey(null), 1600);
+      copyTimerRef.current = window.setTimeout(() => {
+        setCopiedKey(null);
+        copyTimerRef.current = null;
+      }, 1600);
     }
   };
 
@@ -260,11 +276,13 @@ export function ColorAndTypeSection({ lang }: { lang: Language }) {
                   <p className="leading-relaxed">
                     {isAr ? spec.usageAr : spec.usage}
                   </p>
-                  <p className="font-mono text-xs text-[#A9B7C6]/85">
+                  <p className={`text-xs text-[#A9B7C6]/85 ${isAr ? '' : 'font-mono'}`}>
                     {isAr ? 'ارتفاع السطر:' : 'Line-height:'}{' '}
-                    <span dir="ltr">{spec.lineHeight}</span> ·{' '}
+                    <span dir="ltr" className="font-mono">{spec.lineHeight}</span> ·{' '}
                     {isAr ? 'التباعد:' : 'Tracking:'}{' '}
-                    <span dir="ltr">{spec.letterSpacing}</span>
+                    <span dir={isAr && spec.letterSpacingAr ? 'rtl' : 'ltr'} className={isAr && spec.letterSpacingAr ? '' : 'font-mono'}>
+                      {isAr && spec.letterSpacingAr ? spec.letterSpacingAr : spec.letterSpacing}
+                    </span>
                   </p>
                 </div>
 

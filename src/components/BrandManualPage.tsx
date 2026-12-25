@@ -4,6 +4,7 @@ import {
   BRAND_META,
   BRAND_PERSONALITY,
   FOCUS_AREAS,
+  INITIAL_PRODUCTS,
   Language,
 } from '../data/brandData';
 import {
@@ -17,7 +18,7 @@ import { BrandAssetsVault } from './BrandAssetsVault';
 import { OfficialBrandAssetsKit } from './OfficialBrandAssetsKit';
 import { BrandGuidelinesSection } from './BrandGuidelinesSection';
 
-const HERO_BACKDROP = '/src/assets/images/brand_presentation_backdrop_1797968703955.jpg';
+import HERO_BACKDROP from '../assets/images/brand_presentation_backdrop_1797968703955.jpg';
 
 interface BrandManualPageProps {
   lang: Language;
@@ -40,6 +41,7 @@ export function BrandManualPage({
     { id: 'color-type', ar: 'الألوان والخطوط', en: 'Color & Type' },
     { id: 'products', ar: 'اعتماد المنتجات', en: 'Endorsement' },
     { id: 'assets', ar: 'الأصول', en: 'Assets' },
+    { id: 'official-assets', ar: 'حزمة ZIP الرسمية', en: 'Official ZIP Kit' },
   ];
 
   const scrollToSection = (id: string) => {
@@ -65,10 +67,14 @@ export function BrandManualPage({
 
               <div className="flex flex-wrap items-center gap-2 text-xs text-[#A9B7C6]">
                 <span className="text-[#E8B84A] font-medium">
-                  {isAr ? BRAND_META.phaseAr : BRAND_META.phase}
+                  {isAr ? 'الإصدار الرسمي المتكامل' : 'Official Complete Edition'}
                 </span>
                 <span aria-hidden="true">·</span>
-                <span>{isAr ? BRAND_META.phaseTitleAr : BRAND_META.phaseTitleEn}</span>
+                <span>
+                  {isAr
+                    ? 'نظام الهوية البصرية والأصول الرسمية'
+                    : 'Brand Identity System & Official Assets'}
+                </span>
                 <span aria-hidden="true">·</span>
                 <span dir="ltr" className="font-mono tabular-nums">
                   {BRAND_META.year}
@@ -139,13 +145,6 @@ export function BrandManualPage({
                 {isAr ? BRAND_META.sloganAr : BRAND_META.positioningEn}
               </p>
 
-              <p
-                className="mt-2.5 text-base sm:text-lg text-[#E8B84A]/95"
-                dir={isAr ? 'ltr' : 'rtl'}
-              >
-                {isAr ? BRAND_META.positioningEn : BRAND_META.sloganAr}
-              </p>
-
               <p className="mt-6 text-sm sm:text-base leading-relaxed text-[#A9B7C6] max-w-xl">
                 {isAr
                   ? 'المرجع الرسمي الشامل للهوية البصرية ونظام الشعار والألوان والخطوط وضوابط اعتماد المنتجات المستقلة التابعة للعلامة الأم WADDAH AI.'
@@ -153,9 +152,11 @@ export function BrandManualPage({
               </p>
 
               <div className="mt-8 pt-6 border-t border-[#F5F7FA]/10 flex flex-wrap items-center justify-between gap-6">
-                <div dir="ltr" className={isAr ? 'text-right' : 'text-left'}>
-                  <p className="text-xs text-[#A9B7C6]">{BRAND_META.founderTitle}</p>
-                  <p className="mt-0.5 text-sm font-semibold text-[#F5F7FA]">
+                <div dir={isAr ? 'rtl' : 'ltr'} className={isAr ? 'text-right' : 'text-left'}>
+                  <p className="text-xs text-[#A9B7C6]">
+                    {isAr ? BRAND_META.founderTitleAr : BRAND_META.founderTitle}
+                  </p>
+                  <p dir="ltr" className={`mt-0.5 text-sm font-semibold text-[#F5F7FA] ${isAr ? 'text-right' : 'text-left'}`}>
                     {BRAND_META.founder}
                   </p>
                 </div>
@@ -214,7 +215,7 @@ export function BrandManualPage({
                 sub: isAr ? 'محفوظة داخل المشروع' : 'Stored in /public/brand-assets',
               },
               {
-                value: '04',
+                value: String(INITIAL_PRODUCTS.length).padStart(2, '0'),
                 labelEn: 'Endorsed Products',
                 labelAr: 'منتجات مستقلة معتمدة',
                 sub: 'A WADDAH AI Product',
@@ -243,14 +244,29 @@ export function BrandManualPage({
                 <p className="mt-1.5 text-sm font-medium text-[#F5F7FA]">
                   {isAr ? item.labelAr : item.labelEn}
                 </p>
-                <p
-                  dir={idx === 1 && isAr ? 'rtl' : 'ltr'}
-                  className={`mt-1 text-xs text-[#A9B7C6] font-mono truncate ${
-                    isAr && !(idx === 1) ? 'text-right' : ''
-                  }`}
-                >
-                  {item.sub}
-                </p>
+                {idx === 0 ? (
+                  <div
+                    dir="ltr"
+                    className={`mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] sm:text-xs leading-relaxed text-[#A9B7C6] font-mono tabular-nums ${
+                      isAr ? 'justify-end' : 'justify-start'
+                    }`}
+                  >
+                    {item.sub.split(' · ').map((hex) => (
+                      <span key={hex} className="whitespace-nowrap">
+                        {hex}
+                      </span>
+                    ))}
+                  </div>
+                ) : (
+                  <p
+                    dir={idx === 1 && isAr ? 'rtl' : 'ltr'}
+                    className={`mt-1 text-xs text-[#A9B7C6] font-mono truncate ${
+                      isAr && !(idx === 1) ? 'text-right' : ''
+                    }`}
+                  >
+                    {item.sub}
+                  </p>
+                )}
               </div>
             ))}
           </div>
@@ -492,8 +508,19 @@ export function BrandManualPage({
                 <h3 className="text-base font-semibold text-[#F5F7FA]">
                   {isAr ? 'النسخة أحادية اللون' : 'Monochrome Single-Ink Logo'}
                 </h3>
-                <span dir="ltr" className="font-mono text-xs text-[#E8B84A]">
-                  {logoSurface === 'dark' ? '#F5F7FA Only' : '#080D16 Only'}
+                <span dir={isAr ? 'rtl' : 'ltr'} className={`text-xs text-[#E8B84A] ${isAr ? '' : 'font-mono'}`}>
+                  {isAr ? (
+                    <>
+                      <span dir="ltr" className="font-mono">
+                        {logoSurface === 'dark' ? '#F5F7FA' : '#080D16'}
+                      </span>{' '}
+                      فقط
+                    </>
+                  ) : logoSurface === 'dark' ? (
+                    '#F5F7FA Only'
+                  ) : (
+                    '#080D16 Only'
+                  )}
                 </span>
               </div>
             </div>

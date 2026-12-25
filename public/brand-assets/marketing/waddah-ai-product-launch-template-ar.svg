@@ -25,5 +25,5 @@
   <text x="816" y="883" text-anchor="middle" fill="#080D16" font-family="'IBM Plex Sans Arabic', Arial, sans-serif" font-size="26" font-weight="700">جرّبه الآن</text>
   <!-- Endorsement footer -->
   <text x="104" y="882" fill="#F5F7FA" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-size="24" font-weight="600" letter-spacing="0.05em">A WADDAH <tspan fill="#E8B84A">AI</tspan> Product</text>
-  <text x="104" y="968" direction="rtl" unicode-bidi="plaintext" fill="#A9B7C6" font-family="'IBM Plex Sans Arabic', Arial, sans-serif" font-size="20">نصنع حلولاً ذكية تصنع الفرق.</text>
+  <text x="104" y="968" text-anchor="end" direction="rtl" unicode-bidi="plaintext" fill="#A9B7C6" font-family="'IBM Plex Sans Arabic', Arial, sans-serif" font-size="20">نصنع حلولاً ذكية تصنع الفرق.</text>
 </svg>

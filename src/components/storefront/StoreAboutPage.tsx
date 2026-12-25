@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { BookOpen, Eye } from 'lucide-react';
 import {
   BRAND_META,
@@ -17,6 +17,10 @@ interface StoreAboutPageProps {
 export function StoreAboutPage({ lang, onNavigate }: StoreAboutPageProps) {
   const isAr = lang === 'ar';
   const [cardLang, setCardLang] = useState<Language>(lang);
+
+  useEffect(() => {
+    setCardLang(lang);
+  }, [lang]);
 
   return (
     <main>
@@ -129,12 +133,11 @@ export function StoreAboutPage({ lang, onNavigate }: StoreAboutPageProps) {
                   : 'Brand Intro & Founder Cards'}
               </h2>
               <p
-                dir="ltr"
-                className={`mt-2 text-sm text-[#A9B7C6] ${
-                  isAr ? 'text-right' : 'text-left'
-                }`}
+                dir={isAr ? 'rtl' : 'ltr'}
+                className="mt-2 text-sm text-[#A9B7C6]"
               >
-                {BRAND_META.founder} · {BRAND_META.founderTitle}
+                <span dir="ltr">{BRAND_META.founder}</span> ·{' '}
+                {isAr ? BRAND_META.founderTitleAr : BRAND_META.founderTitle}
               </p>
             </div>
 

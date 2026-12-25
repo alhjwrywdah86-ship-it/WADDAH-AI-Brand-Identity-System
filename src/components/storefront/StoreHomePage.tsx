@@ -38,26 +38,17 @@ export function StoreHomePage({
             {/* Value Proposition */}
             <div className="lg:col-span-6">
               <p
-                dir="ltr"
-                className={`text-xs font-medium text-[#E8B84A] uppercase tracking-[0.22em] ${
-                  isAr ? 'text-right' : 'text-left'
+                dir={isAr ? 'rtl' : 'ltr'}
+                className={`text-xs font-medium text-[#E8B84A] ${
+                  isAr ? 'text-right' : 'text-left uppercase tracking-[0.22em]'
                 }`}
               >
-                {BRAND_META.descriptor}
+                {isAr ? BRAND_META.descriptorAr : BRAND_META.descriptor}
               </p>
 
               <h1 className="mt-4 text-3xl sm:text-4xl lg:text-5xl font-bold text-[#F5F7FA] leading-[1.2] text-balance">
                 {isAr ? BRAND_META.sloganAr : BRAND_META.positioningEn}
               </h1>
-
-              <p
-                dir={isAr ? 'ltr' : 'rtl'}
-                className={`mt-3 text-base sm:text-lg text-[#E8B84A]/90 ${
-                  isAr ? 'text-right' : 'text-left'
-                }`}
-              >
-                {isAr ? BRAND_META.positioningEn : BRAND_META.sloganAr}
-              </p>
 
               <p className="mt-6 text-sm sm:text-base text-[#A9B7C6] leading-relaxed max-w-xl">
                 {isAr
@@ -182,7 +173,7 @@ export function StoreHomePage({
                 >
                   <div className="p-6 flex-1 flex flex-col">
                     <div className="flex items-start justify-between gap-3">
-                      <ItemIcon product={product} sizeClass="w-12 h-12" textSizeClass="text-sm" />
+                      <ItemIcon product={product} lang={lang} sizeClass="w-12 h-12" textSizeClass="text-sm" />
                       <span dir="ltr" className="font-mono text-xs text-[#E8B84A] tabular-nums shrink-0">
                         {product.index}
                       </span>

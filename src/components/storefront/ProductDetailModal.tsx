@@ -1,6 +1,8 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
+  ArrowDown,
   Check,
+  Clock,
   Download,
   ExternalLink,
   History,
@@ -9,11 +11,14 @@ import {
 } from 'lucide-react';
 import { Language } from '../../data/brandData';
 import {
+  formatAndroidFormat,
+  formatPlatform,
   OFFICIAL_ASSETS,
   PRODUCT_CATEGORIES,
   RELEASE_STATUS_META,
   StoreProduct,
 } from '../../data/products';
+import { sanitizeExternalUrl } from '../../context/ProductsContext';
 import { ItemIcon } from './ItemIcon';
 import {
   getCategoryAccent,
@@ -33,27 +38,79 @@ export function ProductDetailModal({
   onClose,
 }: ProductDetailModalProps) {
   const isAr = lang === 'ar';
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+  const featuresSectionRef = useRef<HTMLDivElement | null>(null);
+  const [previewFailed, setPreviewFailed] = useState(false);
+
+  useEffect(() => {
+    setPreviewFailed(false);
+  }, [product?.id, product?.previewImagePath]);
 
   useEffect(() => {
     if (!product) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
-      }
-    };
+    previousFocusRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+
+    const focusTimer = window.setTimeout(() => {
+      closeButtonRef.current?.focus();
+    }, 0);
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+        return;
+      }
+      if (e.key === 'Tab' && dialogRef.current) {
+        const focusable = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          )
+        );
+        if (focusable.length === 0) {
+          e.preventDefault();
+          return;
+        }
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey) {
+          if (
+            document.activeElement === first ||
+            !dialogRef.current.contains(document.activeElement)
+          ) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else if (
+          document.activeElement === last ||
+          !dialogRef.current.contains(document.activeElement)
+        ) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
     window.addEventListener('keydown', onKeyDown);
     return () => {
+      window.clearTimeout(focusTimer);
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKeyDown);
+      previousFocusRef.current?.focus();
     };
   }, [product, onClose]);
 
   if (!product) return null;
 
   const category = PRODUCT_CATEGORIES.find((c) => c.id === product.category);
-  const features = isAr ? product.featuresAr : product.featuresEn;
+  const features = (isAr ? product.featuresAr : product.featuresEn)
+    .map((feat) => feat.trim())
+    .filter(Boolean);
   const fullDescription = isAr
     ? product.fullDescriptionAr || product.fullDescAr
     : product.fullDescriptionEn || product.fullDescEn;
@@ -62,6 +119,47 @@ export function ProductDetailModal({
   const typeBadgeClass = getItemTypeBadgeClass(product.itemType, product.category);
   const statusBadgeClass = getReleaseStatusBadgeClass(product.releaseStatus);
   const isApp = product.itemType === 'app';
+
+  const validWebUrl = sanitizeExternalUrl(product.webLaunchUrl);
+  const validPlayUrl = sanitizeExternalUrl(product.googlePlayUrl);
+  const validApkUrl = sanitizeExternalUrl(product.apkDownloadUrl);
+
+  const webUnavailableReason = isApp
+    ? product.releaseStatus === 'beta'
+      ? isAr
+        ? 'في مرحلة الاختبار التجريبي ولم يُنشر رابط ويب عام بعد.'
+        : 'Currently in beta testing; no public web URL is live yet.'
+      : isAr
+      ? 'لم يُعتمد رابط ويب رسمي لهذا التطبيق بعد.'
+      : 'No verified official web URL is available for this app yet.'
+    : isAr
+    ? 'المنتج قيد التجهيز للنشر الرقمي ولا يتوفر رابط مباشر بعد.'
+    : 'Being prepared for digital release; no direct link is available yet.';
+
+  const playUnavailableReason =
+    product.releaseStatus === 'play-store-ready' || product.releaseStatus === 'published'
+      ? isAr
+        ? 'يجري التحقق النهائي من رابط Google Play قبل التفعيل.'
+        : 'Final Google Play listing URL verification is pending.'
+      : product.releaseStatus === 'beta'
+      ? isAr
+        ? 'التطبيق في مرحلة التجربة ولم يُدرج على Google Play بعد.'
+        : 'Currently in beta testing and not yet listed on Google Play.'
+      : isAr
+      ? 'التطبيق قيد التطوير ولم يُنشر على متجر Google Play بعد.'
+      : 'In development and not yet published on Google Play.';
+
+  const fileUnavailableReason = isApp
+    ? isAr
+      ? 'لم يُرفع ملف تثبيت موقّع (APK / AAB) للتنزيل المباشر بعد.'
+      : 'No signed APK / AAB package has been uploaded for direct download yet.'
+    : isAr
+    ? 'لم يُرفق ملف تنزيل رسمي لهذا المنتج الرقمي بعد.'
+    : 'No official downloadable file has been published for this item yet.';
+
+  const scrollToFeatures = () => {
+    featuresSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   return (
     <div
@@ -72,6 +170,7 @@ export function ProductDetailModal({
       onClick={onClose}
     >
       <div
+        ref={dialogRef}
         className="w-full max-w-4xl border border-[#F5F7FA]/15 bg-[#0E1522] text-[#F5F7FA] max-h-[92vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
@@ -102,6 +201,7 @@ export function ProductDetailModal({
           </div>
 
           <button
+            ref={closeButtonRef}
             type="button"
             onClick={onClose}
             aria-label={isAr ? 'إغلاق التفاصيل' : 'Close details'}
@@ -117,6 +217,7 @@ export function ProductDetailModal({
           <div className="flex flex-col sm:flex-row sm:items-start gap-5 pb-6 border-b border-[#F5F7FA]/10">
             <ItemIcon
               product={product}
+              lang={lang}
               sizeClass="w-16 h-16 sm:w-20 sm:h-20"
               textSizeClass="text-xl sm:text-2xl"
             />
@@ -151,21 +252,35 @@ export function ProductDetailModal({
                 {fullDescription}
               </p>
 
-              {/* Official Endorsement Strip */}
-              <div
-                dir="ltr"
-                className={`mt-4 inline-flex items-center gap-2.5 text-xs text-[#A9B7C6] ${
-                  isAr ? 'flex-row-reverse sm:flex-row' : ''
-                }`}
-              >
-                <img
-                  src={OFFICIAL_ASSETS.monogramDark}
-                  alt=""
-                  className="w-4 h-4 object-contain shrink-0"
-                />
-                <span className="font-medium text-[#F5F7FA]">
-                  {product.endorsement}
-                </span>
+              {/* Official Endorsement Strip + Quick Jump to Features */}
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                <div
+                  dir="ltr"
+                  className={`inline-flex items-center gap-2.5 text-xs text-[#A9B7C6] ${
+                    isAr ? 'flex-row-reverse sm:flex-row' : ''
+                  }`}
+                >
+                  <img
+                    src={OFFICIAL_ASSETS.monogramDark}
+                    alt=""
+                    className="w-4 h-4 object-contain shrink-0"
+                  />
+                  <span className="font-medium text-[#F5F7FA]">
+                    {product.endorsement}
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={scrollToFeatures}
+                  className="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium border border-[#F5F7FA]/15 bg-[#080D16] text-[#F5F7FA] hover:border-[#E8B84A] hover:text-[#E8B84A] transition-colors cursor-pointer"
+                >
+                  <ArrowDown className="w-3.5 h-3.5 shrink-0 text-[#E8B84A]" aria-hidden="true" />
+                  <span>{isAr ? 'أبرز الخصائص والمزايا' : 'Core Capabilities & Features'}</span>
+                  <span dir="ltr" className="font-mono text-[11px] text-[#E8B84A] tabular-nums">
+                    ({features.length})
+                  </span>
+                </button>
               </div>
             </div>
           </div>
@@ -177,20 +292,32 @@ export function ProductDetailModal({
                 <span>
                   {isAr ? 'قالب العرض الرسمي' : 'Official Showcase Preview'}
                 </span>
-                <span dir="ltr" className="font-mono text-[#E8B84A]">
-                  {product.platforms.join(' · ')}
+                <span dir={isAr ? 'rtl' : 'ltr'} className={`text-[#E8B84A] ${isAr ? '' : 'font-mono'}`}>
+                  {product.platforms.map((p) => formatPlatform(p, lang)).join(' · ')}
                 </span>
               </div>
               <div className="p-3 bg-[#080D16]">
-                <img
-                  src={product.previewImagePath}
-                  alt={
-                    isAr
-                      ? `معاينة ${product.nameAr}`
-                      : `${product.nameEn} showcase preview`
-                  }
-                  className="w-full h-auto block"
-                />
+                {previewFailed ? (
+                  <div className="aspect-video w-full border border-[#F5F7FA]/10 bg-[#0E1522] flex flex-col items-center justify-center gap-3 p-6 text-center">
+                    <ItemIcon product={product} lang={lang} sizeClass="w-12 h-12" textSizeClass="text-base" />
+                    <p className="text-xs text-[#A9B7C6]">
+                      {isAr
+                        ? 'تعذّر تحميل صورة المعاينة حالياً.'
+                        : 'Preview image could not be loaded.'}
+                    </p>
+                  </div>
+                ) : (
+                  <img
+                    src={product.previewImagePath}
+                    alt={
+                      isAr
+                        ? `معاينة ${product.nameAr}`
+                        : `${product.nameEn} showcase preview`
+                    }
+                    onError={() => setPreviewFailed(true)}
+                    className="w-full h-auto block"
+                  />
+                )}
               </div>
               <p className="px-4 py-2.5 text-xs text-[#A9B7C6] border-t border-[#F5F7FA]/10">
                 {isAr
@@ -235,8 +362,8 @@ export function ProductDetailModal({
                     <dt className="text-[#A9B7C6]">
                       {isAr ? 'المنصات' : 'Platforms'}
                     </dt>
-                    <dd dir="ltr" className="font-mono text-[#F5F7FA]">
-                      {product.platforms.join(', ')}
+                    <dd dir={isAr ? 'rtl' : 'ltr'} className={`text-[#F5F7FA] text-end ${isAr ? '' : 'font-mono'}`}>
+                      {product.platforms.map((p) => formatPlatform(p, lang)).join(isAr ? '، ' : ', ')}
                     </dd>
                   </div>
                   <div className="py-2.5 flex items-center justify-between gap-3">
@@ -249,8 +376,8 @@ export function ProductDetailModal({
                         ? 'الصيغة / التسليم'
                         : 'Delivery Format'}
                     </dt>
-                    <dd dir="ltr" className="font-mono text-[#F5F7FA]">
-                      {product.androidFormat}
+                    <dd dir={isAr ? 'rtl' : 'ltr'} className={`text-[#F5F7FA] text-end ${isAr ? '' : 'font-mono'}`}>
+                      {formatAndroidFormat(product.androidFormat, lang)}
                     </dd>
                   </div>
                   <div className="py-2.5 space-y-1">
@@ -264,16 +391,16 @@ export function ProductDetailModal({
                 </dl>
               </div>
 
-              {/* Action Controls (honest coming-soon when URLs are null) */}
-              <div className="space-y-2.5">
-                {product.webLaunchUrl ? (
+              {/* Action Controls (active links only for valid URLs; clear non-clickable status cards otherwise) */}
+              <div className="space-y-2.5" aria-label={isAr ? 'خيارات التشغيل والتنزيل' : 'Launch and download options'}>
+                {validWebUrl ? (
                   <a
-                    href={product.webLaunchUrl}
+                    href={validWebUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold bg-[#E8B84A] text-[#080D16] hover:bg-[#F0C764] transition-colors"
                   >
-                    <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                    <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                     <span>
                       {isApp
                         ? isAr
@@ -285,114 +412,189 @@ export function ProductDetailModal({
                     </span>
                   </a>
                 ) : (
-                  <button
-                    type="button"
-                    disabled
-                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-medium border border-[#F5F7FA]/15 bg-[#080D16] text-[#A9B7C6] cursor-not-allowed"
+                  <div
+                    aria-disabled="true"
+                    title={webUnavailableReason}
+                    className="w-full border border-dashed border-[#F5F7FA]/15 bg-[#080D16]/60 px-4 py-2.5 cursor-default select-none"
                   >
-                    <ExternalLink className="w-3.5 h-3.5 opacity-60" aria-hidden="true" />
-                    <span>
-                      {isApp
-                        ? isAr
-                          ? 'تشغيل عبر الويب — قريباً'
-                          : 'Web Launch — Coming Soon'
-                        : isAr
-                        ? 'الرابط المباشر — قريباً'
-                        : 'Direct Link — Coming Soon'}
-                    </span>
-                  </button>
+                    <div className="flex items-center justify-between gap-2 text-xs font-medium text-[#A9B7C6]">
+                      <span className="inline-flex items-center gap-2 min-w-0">
+                        <Clock className="w-3.5 h-3.5 shrink-0 text-[#E8B84A]/70" aria-hidden="true" />
+                        <span>
+                          {isApp
+                            ? isAr
+                              ? 'تشغيل عبر الويب — قريباً'
+                              : 'Web Launch — Coming Soon'
+                            : isAr
+                            ? 'الرابط المباشر — قريباً'
+                            : 'Direct Link — Coming Soon'}
+                        </span>
+                      </span>
+                      <span className="px-1.5 py-0.5 text-[10px] border border-[#F5F7FA]/10 bg-[#0E1522] text-[#A9B7C6] rounded-sm shrink-0">
+                        {isAr ? 'غير متاح' : 'Unavailable'}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-[11px] text-[#A9B7C6]/80 leading-relaxed">
+                      {webUnavailableReason}
+                    </p>
+                  </div>
                 )}
 
                 {isApp &&
-                  (product.googlePlayUrl ? (
+                  (validPlayUrl ? (
                     <a
-                      href={product.googlePlayUrl}
+                      href={validPlayUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold bg-[#123D63] text-[#F5F7FA] border border-[#E8B84A]/35 hover:border-[#E8B84A] transition-colors"
                     >
-                      <Smartphone className="w-3.5 h-3.5" aria-hidden="true" />
+                      <Smartphone className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                       <span>
                         {isAr ? 'عرض على Google Play' : 'View on Google Play'}
                       </span>
                     </a>
                   ) : (
-                    <button
-                      type="button"
-                      disabled
-                      className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-medium border border-[#123D63] bg-[#123D63]/30 text-[#A9B7C6] cursor-not-allowed"
+                    <div
+                      aria-disabled="true"
+                      title={playUnavailableReason}
+                      className="w-full border border-dashed border-[#123D63] bg-[#123D63]/15 px-4 py-2.5 cursor-default select-none"
                     >
-                      <Smartphone className="w-3.5 h-3.5 opacity-70" aria-hidden="true" />
-                      <span>
-                        {isAr ? 'Google Play — قيد التجهيز' : 'Google Play — Preparing'}
-                      </span>
-                    </button>
+                      <div className="flex items-center justify-between gap-2 text-xs font-medium text-[#A9B7C6]">
+                        <span className="inline-flex items-center gap-2 min-w-0">
+                          <Smartphone className="w-3.5 h-3.5 shrink-0 opacity-75" aria-hidden="true" />
+                          <span>
+                            {isAr ? 'Google Play — قيد التجهيز' : 'Google Play — Preparing'}
+                          </span>
+                        </span>
+                        <span className="px-1.5 py-0.5 text-[10px] border border-[#123D63] bg-[#080D16]/70 text-[#8EC2EA] rounded-sm shrink-0">
+                          {isAr ? 'قيد التجهيز' : 'Preparing'}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-[11px] text-[#A9B7C6]/80 leading-relaxed">
+                        {playUnavailableReason}
+                      </p>
+                    </div>
                   ))}
 
                 {isApp ? (
-                  product.apkDownloadUrl ? (
+                  validApkUrl ? (
                     <a
-                      href={product.apkDownloadUrl}
+                      href={validApkUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-medium border border-[#F5F7FA]/20 text-[#F5F7FA] hover:border-[#E8B84A] transition-colors"
                     >
-                      <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                      <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                       <span>{isAr ? 'تحميل ملف APK' : 'Download APK'}</span>
                     </a>
                   ) : (
-                    <button
-                      type="button"
-                      disabled
-                      className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-medium border border-[#F5F7FA]/10 bg-[#080D16]/60 text-[#A9B7C6]/80 cursor-not-allowed"
+                    <div
+                      aria-disabled="true"
+                      title={fileUnavailableReason}
+                      className="w-full border border-dashed border-[#F5F7FA]/15 bg-[#080D16]/50 px-4 py-2.5 cursor-default select-none"
                     >
-                      <Download className="w-3.5 h-3.5 opacity-60" aria-hidden="true" />
-                      <span>
-                        {isAr
-                          ? 'ملف APK / AAB — غير متاح بعد'
-                          : 'APK / AAB — Not Yet Released'}
-                      </span>
-                    </button>
+                      <div className="flex items-center justify-between gap-2 text-xs font-medium text-[#A9B7C6]">
+                        <span className="inline-flex items-center gap-2 min-w-0">
+                          <Download className="w-3.5 h-3.5 shrink-0 opacity-60" aria-hidden="true" />
+                          <span>
+                            {isAr
+                              ? 'ملف APK / AAB — غير متاح بعد'
+                              : 'APK / AAB — Not Yet Released'}
+                          </span>
+                        </span>
+                        <span className="px-1.5 py-0.5 text-[10px] border border-[#F5F7FA]/10 bg-[#0E1522] text-[#A9B7C6] rounded-sm shrink-0">
+                          {isAr ? 'غير متاح' : 'Unavailable'}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-[11px] text-[#A9B7C6]/80 leading-relaxed">
+                        {fileUnavailableReason}
+                      </p>
+                    </div>
                   )
-                ) : product.apkDownloadUrl ? (
+                ) : validApkUrl ? (
                   <a
-                    href={product.apkDownloadUrl}
+                    href={validApkUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-medium border border-[#F5F7FA]/20 text-[#F5F7FA] hover:border-[#E8B84A] transition-colors"
                   >
-                    <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                    <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                     <span>{isAr ? 'تحميل الملف' : 'Download File'}</span>
                   </a>
                 ) : (
-                  <button
-                    type="button"
-                    disabled
-                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-medium border border-[#F5F7FA]/10 bg-[#080D16]/60 text-[#A9B7C6]/80 cursor-not-allowed"
+                  <div
+                    aria-disabled="true"
+                    title={fileUnavailableReason}
+                    className="w-full border border-dashed border-[#F5F7FA]/15 bg-[#080D16]/50 px-4 py-2.5 cursor-default select-none"
                   >
-                    <Download className="w-3.5 h-3.5 opacity-60" aria-hidden="true" />
-                    <span>
-                      {isAr
-                        ? 'ملف التحميل — غير مرفوع بعد'
-                        : 'Download File — Not Yet Published'}
-                    </span>
-                  </button>
+                    <div className="flex items-center justify-between gap-2 text-xs font-medium text-[#A9B7C6]">
+                      <span className="inline-flex items-center gap-2 min-w-0">
+                        <Download className="w-3.5 h-3.5 shrink-0 opacity-60" aria-hidden="true" />
+                        <span>
+                          {isAr
+                            ? 'ملف التحميل — غير مرفوع بعد'
+                            : 'Download File — Not Yet Published'}
+                        </span>
+                      </span>
+                      <span className="px-1.5 py-0.5 text-[10px] border border-[#F5F7FA]/10 bg-[#0E1522] text-[#A9B7C6] rounded-sm shrink-0">
+                        {isAr ? 'غير متاح' : 'Unavailable'}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-[11px] text-[#A9B7C6]/80 leading-relaxed">
+                      {fileUnavailableReason}
+                    </p>
+                  </div>
                 )}
               </div>
             </div>
           </div>
 
           {/* Features */}
-          {features.length > 0 && (
-            <div className="pt-6 border-t border-[#F5F7FA]/10">
-              <h3 className="text-base font-semibold text-[#F5F7FA] mb-4">
+          <div
+            ref={featuresSectionRef}
+            id="product-modal-features"
+            dir={isAr ? 'rtl' : 'ltr'}
+            className="pt-6 border-t border-[#F5F7FA]/10 scroll-mt-16"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <h3 className="text-base font-semibold text-[#F5F7FA]">
                 {isAr ? 'أبرز الخصائص والمزايا' : 'Core Capabilities & Features'}
               </h3>
+              <span className={`text-xs text-[#E8B84A] tabular-nums ${isAr ? '' : 'font-mono'}`}>
+                {isAr ? (
+                  features.length === 0 ? (
+                    'لا توجد مزايا'
+                  ) : features.length === 1 ? (
+                    'ميزة واحدة'
+                  ) : features.length === 2 ? (
+                    'ميزتان'
+                  ) : features.length <= 10 ? (
+                    <>
+                      <span dir="ltr" className="font-mono">
+                        {features.length}
+                      </span>{' '}
+                      مزايا
+                    </>
+                  ) : (
+                    <>
+                      <span dir="ltr" className="font-mono">
+                        {features.length}
+                      </span>{' '}
+                      ميزة
+                    </>
+                  )
+                ) : (
+                  `${features.length} ${features.length === 1 ? 'item' : 'items'}`
+                )}
+              </span>
+            </div>
+
+            {features.length > 0 ? (
               <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-[#A9B7C6]">
-                {features.map((feat) => (
+                {features.map((feat, idx) => (
                   <li
-                    key={feat}
-                    className="flex items-start gap-2.5 border border-[#F5F7FA]/10 bg-[#080D16] p-3.5"
+                    key={`${idx}-${feat}`}
+                    className="flex items-start gap-2.5 border border-[#F5F7FA]/10 bg-[#080D16] p-3.5 text-start"
                   >
                     <Check
                       className="w-4 h-4 text-[#E8B84A] shrink-0 mt-0.5"
@@ -402,8 +604,14 @@ export function ProductDetailModal({
                   </li>
                 ))}
               </ul>
-            </div>
-          )}
+            ) : (
+              <p className="text-xs text-[#A9B7C6] border border-[#F5F7FA]/10 bg-[#080D16] p-4">
+                {isAr
+                  ? 'لم تُضَف خصائص لهذا العنصر باللغة الحالية بعد.'
+                  : 'No features have been recorded for this item in the selected language yet.'}
+              </p>
+            )}
+          </div>
 
           {/* Structured Changelog Timeline */}
           <div className="pt-6 border-t border-[#F5F7FA]/10">

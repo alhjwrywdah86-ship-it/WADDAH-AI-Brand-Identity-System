@@ -22,7 +22,7 @@
   <text x="468" y="486" fill="#F5F7FA" font-family="'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="92" font-weight="700" letter-spacing="0.1em">WADDAH <tspan fill="#E8B84A">AI</tspan></text>
   <text x="472" y="540" fill="#A9B7C6" font-family="'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="24" font-weight="500" letter-spacing="0.32em">AI &amp; DIGITAL INNOVATION</text>
   <!-- Bilingual slogans inside safe band -->
-  <text x="1480" y="658" text-anchor="end" direction="rtl" unicode-bidi="plaintext" fill="#E8B84A" font-family="'IBM Plex Sans Arabic', 'Segoe UI', Arial, sans-serif" font-size="38" font-weight="600">نصنع حلولاً ذكية تصنع الفرق.</text>
+  <text x="1480" y="658" text-anchor="start" direction="rtl" unicode-bidi="plaintext" fill="#E8B84A" font-family="'IBM Plex Sans Arabic', 'Segoe UI', Arial, sans-serif" font-size="38" font-weight="600">نصنع حلولاً ذكية تصنع الفرق.</text>
   <text x="220" y="722" fill="#F5F7FA" fill-opacity="0.88" font-family="'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="28" font-weight="400">Building Intelligent Solutions That Make a Difference.</text>
   <!-- Subtle right-side geometric accent prism echoes original monogram angle -->
   <g transform="translate(1410, 410) scale(4.2)" opacity="0.16">

@@ -9,6 +9,9 @@ export function ProductEndorsementSection({ lang }: { lang: Language }) {
   const isAr = lang === 'ar';
 
   const getOfficialDisplayName = (product: (typeof INITIAL_PRODUCTS)[number]) => {
+    if (!isAr) {
+      return product.nameEn;
+    }
     if (product.id === 'al-muallim-ai') {
       return 'AL-MUALLIM AI – المدرس الذكي';
     }
@@ -29,8 +32,8 @@ export function ProductEndorsementSection({ lang }: { lang: Language }) {
             </p>
             <h2 className="mt-3 text-2xl sm:text-3xl lg:text-4xl font-semibold text-[#F5F7FA] text-balance leading-snug">
               {isAr
-                ? 'علامة أم واحدة، وأربع هويات تطبيقات مستقلة.'
-                : 'One Parent Brand. Four Independent Identities.'}
+                ? `علامة أم واحدة، و${INITIAL_PRODUCTS.length} هويات تطبيقات مستقلة.`
+                : `One Parent Brand. ${INITIAL_PRODUCTS.length} Independent Identities.`}
             </h2>
             <p className="mt-4 text-sm sm:text-base leading-relaxed text-[#A9B7C6]">
               {isAr
@@ -86,14 +89,27 @@ export function ProductEndorsementSection({ lang }: { lang: Language }) {
           </div>
         </div>
 
-        {/* 4 Independent Product Cards */}
+        {contextMode === 'playstore' && (
+          <p className="mt-5 text-xs text-[#A9B7C6] border border-[#E8B84A]/30 bg-[#0E1522] px-4 py-2.5 leading-relaxed">
+            {isAr
+              ? 'معاينة تصميمية فقط: توضح هذه النماذج شكل عرض البطاقات داخل متجر Google Play ولا تعني نشر التطبيقات فعلياً بعد.'
+              : 'Design preview only: these mockups illustrate planned Google Play listing presentation and do not indicate live store publication.'}
+          </p>
+        )}
+
+        {/* Independent Product Cards */}
         <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-5">
-          {INITIAL_PRODUCTS.map((product) => {
+          {INITIAL_PRODUCTS.map((product, index) => {
             const officialName = getOfficialDisplayName(product);
+            const isOddLast =
+              INITIAL_PRODUCTS.length % 2 === 1 &&
+              index === INITIAL_PRODUCTS.length - 1;
             return (
               <article
                 key={product.id}
-                className="border border-[#F5F7FA]/10 bg-[#0E1522] flex flex-col"
+                className={`border border-[#F5F7FA]/10 bg-[#0E1522] flex flex-col ${
+                  isOddLast ? 'md:col-span-2' : ''
+                }`}
               >
                 <div
                   className="p-6 sm:p-8 border-b border-[#F5F7FA]/10 min-h-[210px] flex flex-col justify-between transition-colors"

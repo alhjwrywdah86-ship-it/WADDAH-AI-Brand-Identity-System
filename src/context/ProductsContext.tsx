@@ -1,29 +1,46 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import {
   ChangelogEntry,
+  PRODUCT_CATEGORIES,
+  ProductCategoryId,
   RELEASE_STATUS_META,
   STORE_PRODUCTS,
   StoreProduct,
 } from '../data/products';
 
+const VALID_CATEGORY_IDS = new Set<Exclude<ProductCategoryId, 'all'>>(
+  PRODUCT_CATEGORIES.filter(
+    (c): c is typeof c & { id: Exclude<ProductCategoryId, 'all'> } => c.id !== 'all'
+  ).map((c) => c.id)
+);
+
 const STORAGE_KEY = 'waddah_ai_products_v1';
+
+export type ProductsMutationError = 'invalid' | 'duplicate' | 'not-found' | 'storage';
+
+export interface OperationResult {
+  ok: boolean;
+  persisted: boolean;
+  error?: ProductsMutationError;
+}
 
 interface ProductsContextValue {
   items: StoreProduct[];
   apps: StoreProduct[];
   services: StoreProduct[];
   hasLocalEdits: boolean;
-  updateItem: (id: string, patch: Partial<StoreProduct>) => void;
-  addItem: (item: StoreProduct) => void;
-  deleteItem: (id: string) => void;
-  addChangelogEntry: (id: string, entry: ChangelogEntry) => void;
-  resetToDefaults: () => void;
+  storageError: string | null;
+  updateItem: (id: string, patch: Partial<StoreProduct>) => OperationResult;
+  addItem: (item: StoreProduct) => OperationResult;
+  deleteItem: (id: string) => OperationResult;
+  addChangelogEntry: (id: string, entry: ChangelogEntry) => OperationResult;
+  resetToDefaults: () => OperationResult;
   exportJson: () => void;
 }
 
 const ProductsContext = createContext<ProductsContextValue | null>(null);
 
-function sanitizeExternalUrl(value: unknown): string | null {
+export function sanitizeExternalUrl(value: unknown): string | null {
   if (typeof value !== 'string') return null;
   const trimmed = value.trim();
   if (!trimmed) return null;
@@ -37,7 +54,7 @@ function sanitizeExternalUrl(value: unknown): string | null {
   }
 }
 
-function sanitizeAssetUrl(value: unknown): string | null {
+export function sanitizeAssetUrl(value: unknown): string | null {
   if (typeof value !== 'string') return null;
   const trimmed = value.trim();
   if (!trimmed) return null;
@@ -47,16 +64,26 @@ function sanitizeAssetUrl(value: unknown): string | null {
   return sanitizeExternalUrl(trimmed);
 }
 
+export function isValidExternalUrlInput(value: string): boolean {
+  const trimmed = value.trim();
+  return trimmed === '' || sanitizeExternalUrl(trimmed) !== null;
+}
+
+export function isValidAssetUrlInput(value: string): boolean {
+  const trimmed = value.trim();
+  return trimmed === '' || sanitizeAssetUrl(trimmed) !== null;
+}
+
 function normalizeProduct(raw: Partial<StoreProduct>, fallbackIndex: number): StoreProduct | null {
   if (!raw || typeof raw.id !== 'string' || !raw.id.trim()) return null;
   const fullAr =
-    typeof raw.fullDescriptionAr === 'string'
+    typeof raw.fullDescriptionAr === 'string' && raw.fullDescriptionAr.trim()
       ? raw.fullDescriptionAr
       : typeof raw.fullDescAr === 'string'
       ? raw.fullDescAr
       : '';
   const fullEn =
-    typeof raw.fullDescriptionEn === 'string'
+    typeof raw.fullDescriptionEn === 'string' && raw.fullDescriptionEn.trim()
       ? raw.fullDescriptionEn
       : typeof raw.fullDescEn === 'string'
       ? raw.fullDescEn
@@ -75,7 +102,12 @@ function normalizeProduct(raw: Partial<StoreProduct>, fallbackIndex: number): St
         ? raw.index.trim()
         : String(fallbackIndex + 1).padStart(2, '0'),
     itemType: raw.itemType === 'service-product' ? 'service-product' : 'app',
-    category: raw.category ?? 'smart-education',
+    category:
+      raw.category && VALID_CATEGORY_IDS.has(raw.category)
+        ? raw.category
+        : raw.itemType === 'service-product'
+        ? 'excel-sheets'
+        : 'smart-education',
     nameAr: typeof raw.nameAr === 'string' ? raw.nameAr : raw.displayTitleAr ?? raw.id,
     nameEn: typeof raw.nameEn === 'string' ? raw.nameEn : raw.displayTitleEn ?? raw.id,
     displayTitleAr:
@@ -131,12 +163,25 @@ function normalizeProduct(raw: Partial<StoreProduct>, fallbackIndex: number): St
         ? raw.lastUpdated
         : new Date().toISOString().slice(0, 10),
     changelog: Array.isArray(raw.changelog)
-      ? raw.changelog.filter(
-          (entry): entry is ChangelogEntry =>
-            Boolean(entry) &&
-            typeof entry.version === 'string' &&
-            typeof entry.date === 'string'
-        )
+      ? raw.changelog
+          .filter(
+            (entry): entry is ChangelogEntry =>
+              Boolean(entry) &&
+              typeof entry.version === 'string' &&
+              typeof entry.date === 'string'
+          )
+          .map((entry) => ({
+            version: entry.version,
+            date: entry.date,
+            titleAr: typeof entry.titleAr === 'string' ? entry.titleAr : '',
+            titleEn: typeof entry.titleEn === 'string' ? entry.titleEn : '',
+            notesAr: Array.isArray(entry.notesAr)
+              ? entry.notesAr.filter((n): n is string => typeof n === 'string')
+              : [],
+            notesEn: Array.isArray(entry.notesEn)
+              ? entry.notesEn.filter((n): n is string => typeof n === 'string')
+              : [],
+          }))
       : [],
     webLaunchUrl: sanitizeExternalUrl(raw.webLaunchUrl),
     googlePlayUrl: sanitizeExternalUrl(raw.googlePlayUrl),
@@ -160,9 +205,15 @@ function loadInitialProducts(): { items: StoreProduct[]; hasLocalEdits: boolean 
     if (!Array.isArray(parsed) || parsed.length === 0) {
       return { items: STORE_PRODUCTS, hasLocalEdits: false };
     }
-    const normalized = parsed
-      .map((entry, idx) => normalizeProduct(entry, idx))
-      .filter((item): item is StoreProduct => item !== null);
+    const seenIds = new Set<string>();
+    const normalized: StoreProduct[] = [];
+    for (let idx = 0; idx < parsed.length; idx++) {
+      const item = normalizeProduct(parsed[idx], idx);
+      if (item && !seenIds.has(item.id)) {
+        seenIds.add(item.id);
+        normalized.push(item);
+      }
+    }
     if (normalized.length === 0) {
       return { items: STORE_PRODUCTS, hasLocalEdits: false };
     }
@@ -174,13 +225,17 @@ function loadInitialProducts(): { items: StoreProduct[]; hasLocalEdits: boolean 
 
 export function ProductsProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState(loadInitialProducts);
+  const [storageError, setStorageError] = useState<string | null>(null);
 
-  const persist = useCallback((nextItems: StoreProduct[]) => {
+  const persist = useCallback((nextItems: StoreProduct[]): OperationResult => {
     setState({ items: nextItems, hasLocalEdits: true });
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(nextItems));
+      setStorageError(null);
+      return { ok: true, persisted: true };
     } catch {
-      // Ignore quota / privacy mode storage restrictions
+      setStorageError('storage_write_failed');
+      return { ok: true, persisted: false, error: 'storage' };
     }
   }, []);
 
@@ -195,11 +250,18 @@ export function ProductsProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const updateItem = useCallback(
-    (id: string, patch: Partial<StoreProduct>) => {
+    (id: string, patch: Partial<StoreProduct>): OperationResult => {
+      const targetIndex = state.items.findIndex((item) => item.id === id);
+      if (targetIndex === -1) {
+        return { ok: false, persisted: false, error: 'not-found' };
+      }
       const today = new Date().toISOString().slice(0, 10);
       const next = state.items.map((item) => {
         if (item.id !== id) return item;
-        const nextReleaseStatus = patch.releaseStatus ?? item.releaseStatus;
+        const nextReleaseStatus =
+          patch.releaseStatus && patch.releaseStatus in RELEASE_STATUS_META
+            ? patch.releaseStatus
+            : item.releaseStatus;
         const fullAr =
           patch.fullDescriptionAr ?? patch.fullDescAr ?? item.fullDescriptionAr;
         const fullEn =
@@ -208,6 +270,7 @@ export function ProductsProvider({ children }: { children: React.ReactNode }) {
         return {
           ...item,
           ...patch,
+          id: item.id,
           fullDescAr: fullAr,
           fullDescEn: fullEn,
           fullDescriptionAr: fullAr,
@@ -243,36 +306,51 @@ export function ProductsProvider({ children }: { children: React.ReactNode }) {
           endorsement: 'A WADDAH AI Product' as const,
         };
       });
-      persist(next);
+      return persist(next);
     },
     [state.items, persist]
   );
 
   const addItem = useCallback(
-    (newItem: StoreProduct) => {
+    (newItem: StoreProduct): OperationResult => {
       const nextIndex = String(state.items.length + 1).padStart(2, '0');
       const normalized = normalizeProduct(
         { ...newItem, index: newItem.index || nextIndex },
         state.items.length
       );
-      if (!normalized) return;
-      persist([...state.items, normalized]);
+      if (!normalized) {
+        return { ok: false, persisted: false, error: 'invalid' };
+      }
+      if (state.items.some((item) => item.id === normalized.id)) {
+        return { ok: false, persisted: false, error: 'duplicate' };
+      }
+      return persist([...state.items, normalized]);
     },
     [state.items, persist]
   );
 
   const deleteItem = useCallback(
-    (id: string) => {
+    (id: string): OperationResult => {
+      const exists = state.items.some((item) => item.id === id);
+      if (!exists) {
+        return { ok: false, persisted: false, error: 'not-found' };
+      }
       const next = state.items
         .filter((item) => item.id !== id)
         .map((item, idx) => ({ ...item, index: String(idx + 1).padStart(2, '0') }));
-      persist(next);
+      return persist(next);
     },
     [state.items, persist]
   );
 
   const addChangelogEntry = useCallback(
-    (id: string, entry: ChangelogEntry) => {
+    (id: string, entry: ChangelogEntry): OperationResult => {
+      if (!state.items.some((item) => item.id === id)) {
+        return { ok: false, persisted: false, error: 'not-found' };
+      }
+      if (!entry.version.trim() || (!entry.titleAr.trim() && !entry.titleEn.trim())) {
+        return { ok: false, persisted: false, error: 'invalid' };
+      }
       const next = state.items.map((item) => {
         if (item.id !== id) return item;
         return {
@@ -282,18 +360,21 @@ export function ProductsProvider({ children }: { children: React.ReactNode }) {
           changelog: [entry, ...item.changelog],
         };
       });
-      persist(next);
+      return persist(next);
     },
     [state.items, persist]
   );
 
-  const resetToDefaults = useCallback(() => {
+  const resetToDefaults = useCallback((): OperationResult => {
+    setState({ items: STORE_PRODUCTS, hasLocalEdits: false });
     try {
       window.localStorage.removeItem(STORAGE_KEY);
+      setStorageError(null);
+      return { ok: true, persisted: true };
     } catch {
-      // Ignore storage access errors
+      setStorageError('storage_clear_failed');
+      return { ok: true, persisted: false, error: 'storage' };
     }
-    setState({ items: STORE_PRODUCTS, hasLocalEdits: false });
   }, []);
 
   const exportJson = useCallback(() => {
@@ -317,6 +398,7 @@ export function ProductsProvider({ children }: { children: React.ReactNode }) {
       apps,
       services,
       hasLocalEdits: state.hasLocalEdits,
+      storageError,
       updateItem,
       addItem,
       deleteItem,
@@ -327,6 +409,7 @@ export function ProductsProvider({ children }: { children: React.ReactNode }) {
   }, [
     state.items,
     state.hasLocalEdits,
+    storageError,
     updateItem,
     addItem,
     deleteItem,

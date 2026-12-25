@@ -5,9 +5,9 @@
 **«نصنع حلولاً ذكية تصنع الفرق.»**
 *Building Intelligent Solutions That Make a Difference.*
 
-\<p align="center">
-&#x20; \<strong>النظام الرسمي للهوية التجارية والأصول البصرية والمنتجات الرقمية\</strong>
-\</p>
+<p align="center">
+  <strong>النظام الرسمي للهوية التجارية والأصول البصرية والمنتجات الرقمية</strong>
+</p>
 
 ---
 
@@ -170,33 +170,41 @@ WADDAH-AI-Brand-Identity-System/
 
 ### المتطلبات
 
-- Node.js
-- npm
-- Git
+- **Bun** (`1.4+` — مدير الحزم ومسار البناء المعتمد مع `bun.lock` وGitHub Actions)
+- **Node.js** (`20.19+` أو `22+` — متوافق مع متطلبات Vite 8)
+- **Git**
 
 ### تثبيت الاعتماديات
 
 ```bash
-npm install
+bun install --frozen-lockfile
 ```
 
 ### تشغيل بيئة التطوير
 
 ```bash
-npm run dev
+bun run dev
 ```
 
 ### فحص TypeScript
 
 ```bash
-npx tsc --noEmit
+bun x tsc --noEmit
 ```
 
 ### إنشاء نسخة الإنتاج
 
 ```bash
-npm run build
+bun run build
 ```
+
+### معاينة نسخة الإنتاج محلياً
+
+```bash
+bun run preview
+```
+
+> **ملاحظة:** يُعتمد **Bun** بوصفه المسار الأساسي في المشروع وتكامل GitHub Actions. إذا لم يكن Bun متاحاً محلياً، يمكن استخدام `npm` كبديل مؤقت مع الانتباه لعدم وجود ملف `package-lock.json`.
 
 تُنفّذ الأوامر من المجلد الرئيسي للمشروع.
 
@@ -248,6 +256,12 @@ npm run build
 
 ---
 
-\<p align="center">   \<strong>WADDAH AI\</strong>\<br/>   AI & DIGITAL INNOVATION\<br/>   «نصنع حلولاً ذكية تصنع الفرق.» \</p>
+<p align="center">
+  <strong>WADDAH AI</strong><br />
+  AI &amp; DIGITAL INNOVATION<br />
+  «نصنع حلولاً ذكية تصنع الفرق.»
+</p>
 
-\<p align="center">   \<strong>A WADDAH AI Initiative\</strong> \</p>
+<p align="center">
+  <strong>A WADDAH AI Initiative</strong>
+</p>

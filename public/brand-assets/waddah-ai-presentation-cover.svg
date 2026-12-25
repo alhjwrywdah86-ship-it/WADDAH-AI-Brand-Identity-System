@@ -15,7 +15,7 @@
   <text x="120" y="616" fill="#F5F7FA" font-family="'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="108" font-weight="700" letter-spacing="0.1em">WADDAH <tspan fill="#E8B84A">AI</tspan></text>
   <text x="126" y="676" fill="#A9B7C6" font-family="'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="24" font-weight="500" letter-spacing="0.36em">AI &amp; DIGITAL INNOVATION</text>
   <text x="126" y="756" fill="#F5F7FA" fill-opacity="0.88" font-family="'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="30" font-weight="400">Building Intelligent Solutions That Make a Difference.</text>
-  <text x="126" y="814" fill="#E8B84A" font-family="'IBM Plex Sans Arabic', 'Segoe UI', Arial, sans-serif" font-size="32" font-weight="500">نصنع حلولاً ذكية تصنع الفرق.</text>
+  <text x="126" y="814" text-anchor="end" direction="rtl" unicode-bidi="plaintext" fill="#E8B84A" font-family="'IBM Plex Sans Arabic', 'Segoe UI', Arial, sans-serif" font-size="32" font-weight="500">نصنع حلولاً ذكية تصنع الفرق.</text>
   <text x="120" y="1008" fill="#A9B7C6" font-family="'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="17" font-weight="500" letter-spacing="0.06em">Founder &amp; CEO: Waddah Al-Zulil</text>
   <text x="1800" y="1008" text-anchor="end" fill="#A9B7C6" font-family="'IBM Plex Mono', monospace" font-size="15" letter-spacing="0.08em">BRAND SYSTEM  ·  2026</text>
 </svg>

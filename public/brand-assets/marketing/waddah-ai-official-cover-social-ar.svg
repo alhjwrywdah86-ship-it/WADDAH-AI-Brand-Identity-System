@@ -15,6 +15,6 @@
   <text x="1376" y="198" text-anchor="end" fill="#F5F7FA" font-family="'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="76" font-weight="700" letter-spacing="0.1em">WADDAH <tspan fill="#E8B84A">AI</tspan></text>
   <text x="1376" y="242" text-anchor="end" fill="#A9B7C6" font-family="'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="18" font-weight="500" letter-spacing="0.3em">AI &amp; DIGITAL INNOVATION</text>
   <line x1="1120" y1="274" x2="1376" y2="274" stroke="#E8B84A" stroke-opacity="0.55" stroke-width="1.5"/>
-  <text x="1376" y="336" text-anchor="end" direction="rtl" unicode-bidi="plaintext" fill="#E8B84A" font-family="'IBM Plex Sans Arabic', 'Segoe UI', Arial, sans-serif" font-size="34" font-weight="600">نصنع حلولاً ذكية تصنع الفرق.</text>
+  <text x="1376" y="336" text-anchor="start" direction="rtl" unicode-bidi="plaintext" fill="#E8B84A" font-family="'IBM Plex Sans Arabic', 'Segoe UI', Arial, sans-serif" font-size="34" font-weight="600">نصنع حلولاً ذكية تصنع الفرق.</text>
   <text x="1376" y="388" text-anchor="end" fill="#F5F7FA" fill-opacity="0.82" font-family="'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="20" font-weight="400">Building Intelligent Solutions That Make a Difference.</text>
 </svg>

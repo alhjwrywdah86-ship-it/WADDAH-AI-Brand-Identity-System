@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ChevronDown, Menu, X } from 'lucide-react';
 import { Language } from '../../data/brandData';
 import { OFFICIAL_ASSETS } from '../../data/products';
 
@@ -35,11 +35,54 @@ export function SiteHeader({
   onLanguageChange,
 }: SiteHeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [identityOpen, setIdentityOpen] = useState(false);
+  const identityMenuRef = useRef<HTMLDivElement | null>(null);
+  const mobileToggleRef = useRef<HTMLButtonElement | null>(null);
   const isAr = lang === 'ar';
+
+  const isIdentityRoute =
+    route === 'brand-guide' || route === 'visual-quality-review';
+
+  useEffect(() => {
+    if (!mobileOpen && !identityOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (mobileOpen) {
+          setMobileOpen(false);
+          mobileToggleRef.current?.focus();
+        }
+        if (identityOpen) {
+          setIdentityOpen(false);
+        }
+      }
+    };
+    const onClickOutside = (e: MouseEvent) => {
+      if (
+        identityOpen &&
+        identityMenuRef.current &&
+        !identityMenuRef.current.contains(e.target as Node)
+      ) {
+        setIdentityOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    document.addEventListener('mousedown', onClickOutside);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('mousedown', onClickOutside);
+    };
+  }, [mobileOpen, identityOpen]);
 
   const handleLinkClick = (target: AppRoute) => {
     setMobileOpen(false);
+    setIdentityOpen(false);
     onNavigate(target);
+  };
+
+  const handleLanguageSwitch = (nextLang: Language) => {
+    setMobileOpen(false);
+    setIdentityOpen(false);
+    onLanguageChange(nextLang);
   };
 
   const isNavActive = (itemRoute: AppRoute) => route === itemRoute;
@@ -55,7 +98,7 @@ export function SiteHeader({
             handleLinkClick('home');
           }}
           dir="ltr"
-          aria-label="WADDAH AI — Home"
+          aria-label={isAr ? 'WADDAH AI — الرئيسية' : 'WADDAH AI — Home'}
           className="inline-flex items-center shrink-0 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#E8B84A]"
         >
           <img
@@ -97,6 +140,79 @@ export function SiteHeader({
               </a>
             );
           })}
+
+          <div ref={identityMenuRef} className="relative flex items-center">
+            <button
+              type="button"
+              onClick={() => setIdentityOpen((prev) => !prev)}
+              aria-expanded={identityOpen}
+              aria-haspopup="menu"
+              className={`relative inline-flex items-center gap-1 py-1 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                isIdentityRoute
+                  ? 'text-[#F5F7FA]'
+                  : 'text-[#A9B7C6] hover:text-[#F5F7FA]'
+              }`}
+            >
+              <span>{isAr ? 'الهوية' : 'Brand'}</span>
+              <ChevronDown
+                className={`w-3.5 h-3.5 transition-transform ${
+                  identityOpen ? 'rotate-180' : ''
+                }`}
+                aria-hidden="true"
+              />
+              {isIdentityRoute && (
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-x-0 -bottom-[21px] h-[2px] bg-[#E8B84A]"
+                />
+              )}
+            </button>
+
+            {identityOpen && (
+              <div
+                role="menu"
+                aria-label={isAr ? 'روابط الهوية والجودة' : 'Brand & QA links'}
+                className={`absolute top-full mt-4 min-w-[220px] border border-[#F5F7FA]/15 bg-[#0E1522] p-1.5 shadow-xl z-50 ${
+                  isAr ? 'left-0' : 'right-0'
+                }`}
+              >
+                <a
+                  role="menuitem"
+                  href="#/brand-guide"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleLinkClick('brand-guide');
+                  }}
+                  aria-current={route === 'brand-guide' ? 'page' : undefined}
+                  className={`block px-3 py-2 text-xs font-medium whitespace-nowrap transition-colors ${
+                    route === 'brand-guide'
+                      ? 'bg-[#123D63]/50 text-[#E8B84A]'
+                      : 'text-[#A9B7C6] hover:text-[#F5F7FA] hover:bg-[#080D16]'
+                  }`}
+                >
+                  {isAr ? 'دليل الهوية البصرية' : 'Brand Identity Guide'}
+                </a>
+                <a
+                  role="menuitem"
+                  href="#/visual-quality-review"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleLinkClick('visual-quality-review');
+                  }}
+                  aria-current={
+                    route === 'visual-quality-review' ? 'page' : undefined
+                  }
+                  className={`block px-3 py-2 text-xs font-medium whitespace-nowrap transition-colors ${
+                    route === 'visual-quality-review'
+                      ? 'bg-[#123D63]/50 text-[#E8B84A]'
+                      : 'text-[#A9B7C6] hover:text-[#F5F7FA] hover:bg-[#080D16]'
+                  }`}
+                >
+                  {isAr ? 'مراجعة الجودة البصرية' : 'Visual Quality Review'}
+                </a>
+              </div>
+            )}
+          </div>
         </nav>
 
         {/* Language Toggle + Mobile Menu Trigger */}
@@ -109,7 +225,7 @@ export function SiteHeader({
           >
             <button
               type="button"
-              onClick={() => onLanguageChange('ar')}
+              onClick={() => handleLanguageSwitch('ar')}
               aria-pressed={isAr}
               className={`px-2 sm:px-2.5 py-1.5 whitespace-nowrap transition-colors cursor-pointer ${
                 isAr
@@ -124,7 +240,7 @@ export function SiteHeader({
             </span>
             <button
               type="button"
-              onClick={() => onLanguageChange('en')}
+              onClick={() => handleLanguageSwitch('en')}
               aria-pressed={!isAr}
               className={`px-2 sm:px-2.5 py-1.5 whitespace-nowrap transition-colors cursor-pointer ${
                 !isAr
@@ -137,6 +253,7 @@ export function SiteHeader({
           </div>
 
           <button
+            ref={mobileToggleRef}
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
@@ -195,7 +312,7 @@ export function SiteHeader({
                   : 'text-[#A9B7C6] hover:text-[#F5F7FA]'
               }`}
             >
-              {isAr ? 'دليل الهوية البصرية (Phase 01–02)' : 'Brand Identity Guide (Phase 01–02)'}
+              {isAr ? 'دليل الهوية البصرية (المرحلة 01–02)' : 'Brand Identity Guide (Phase 01–02)'}
             </a>
             <a
               href="#/visual-quality-review"

@@ -24,6 +24,16 @@ interface StoreCatalogPageProps {
 
 type TypeFilter = 'all' | ItemType;
 
+function normalizeSearchText(input: string): string {
+  return input
+    .toLowerCase()
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+    .replace(/[أإآٱ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ة/g, 'ه')
+    .trim();
+}
+
 export function StoreCatalogPage({ lang, onSelectProduct }: StoreCatalogPageProps) {
   const isAr = lang === 'ar';
   const ForwardIcon = isAr ? ArrowLeft : ArrowRight;
@@ -33,12 +43,24 @@ export function StoreCatalogPage({ lang, onSelectProduct }: StoreCatalogPageProp
   const [selectedCategory, setSelectedCategory] = useState<ProductCategoryId>('all');
   const [searchQuery, setSearchQuery] = useState('');
 
+  const scopedItems = useMemo(() => {
+    if (typeFilter === 'all') return items;
+    return items.filter((item) => item.itemType === typeFilter);
+  }, [items, typeFilter]);
+
   const availableCategories = useMemo(() => {
-    if (typeFilter === 'all') return PRODUCT_CATEGORIES;
-    return PRODUCT_CATEGORIES.filter(
-      (cat) => cat.scope === 'all' || cat.scope === typeFilter
-    );
-  }, [typeFilter]);
+    const activeCounts = new Map<string, number>();
+    for (const item of scopedItems) {
+      activeCounts.set(item.category, (activeCounts.get(item.category) ?? 0) + 1);
+    }
+    return PRODUCT_CATEGORIES.filter((cat) => {
+      if (cat.id === 'all' || cat.id === selectedCategory) return true;
+      if (typeFilter !== 'all' && cat.scope !== 'all' && cat.scope !== typeFilter) {
+        return false;
+      }
+      return (activeCounts.get(cat.id) ?? 0) > 0;
+    });
+  }, [scopedItems, typeFilter, selectedCategory]);
 
   const handleTypeChange = (nextType: TypeFilter) => {
     setTypeFilter(nextType);
@@ -53,27 +75,27 @@ export function StoreCatalogPage({ lang, onSelectProduct }: StoreCatalogPageProp
   };
 
   const filteredProducts = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return items.filter((product) => {
-      if (typeFilter !== 'all' && product.itemType !== typeFilter) return false;
+    const q = normalizeSearchText(searchQuery);
+    return scopedItems.filter((product) => {
       if (selectedCategory !== 'all' && product.category !== selectedCategory) {
         return false;
       }
       if (!q) return true;
-      return (
-        product.nameAr.toLowerCase().includes(q) ||
-        product.nameEn.toLowerCase().includes(q) ||
-        product.displayTitleAr.toLowerCase().includes(q) ||
-        product.displayTitleEn.toLowerCase().includes(q) ||
-        product.shortDescAr.toLowerCase().includes(q) ||
-        product.shortDescEn.toLowerCase().includes(q) ||
-        product.fullDescriptionAr.toLowerCase().includes(q) ||
-        product.fullDescriptionEn.toLowerCase().includes(q) ||
-        product.audienceAr.toLowerCase().includes(q) ||
-        product.audienceEn.toLowerCase().includes(q)
-      );
+      const haystack = [
+        product.nameAr,
+        product.nameEn,
+        product.displayTitleAr,
+        product.displayTitleEn,
+        product.shortDescAr,
+        product.shortDescEn,
+        product.fullDescriptionAr,
+        product.fullDescriptionEn,
+        product.audienceAr,
+        product.audienceEn,
+      ];
+      return haystack.some((field) => normalizeSearchText(field).includes(q));
     });
-  }, [items, typeFilter, selectedCategory, searchQuery]);
+  }, [scopedItems, selectedCategory, searchQuery]);
 
   const activeCategoryMeta = PRODUCT_CATEGORIES.find(
     (c) => c.id === selectedCategory
@@ -186,10 +208,21 @@ export function StoreCatalogPage({ lang, onSelectProduct }: StoreCatalogPageProp
               })}
             </div>
 
-            <p className="text-xs text-[#A9B7C6] font-mono tabular-nums">
-              {isAr
-                ? `النتائج: ${filteredProducts.length} من ${items.length}`
-                : `Showing ${filteredProducts.length} of ${items.length}`}
+            <p className={`text-xs text-[#A9B7C6] tabular-nums ${isAr ? '' : 'font-mono'}`}>
+              {isAr ? (
+                <>
+                  النتائج:{' '}
+                  <span dir="ltr" className="font-mono">
+                    {filteredProducts.length}
+                  </span>{' '}
+                  من{' '}
+                  <span dir="ltr" className="font-mono">
+                    {items.length}
+                  </span>
+                </>
+              ) : (
+                `Showing ${filteredProducts.length} of ${items.length}`
+              )}
             </p>
           </div>
 
@@ -281,7 +314,7 @@ export function StoreCatalogPage({ lang, onSelectProduct }: StoreCatalogPageProp
                     {/* Header */}
                     <div className="p-6 border-b border-[#F5F7FA]/10 flex items-start justify-between gap-4">
                       <div className="flex items-center gap-4 min-w-0">
-                        <ItemIcon product={product} sizeClass="w-14 h-14" textSizeClass="text-lg" />
+                        <ItemIcon product={product} lang={lang} sizeClass="w-14 h-14" textSizeClass="text-lg" />
                         <div className="min-w-0">
                           <h2 className="text-lg sm:text-xl font-semibold text-[#F5F7FA] leading-snug">
                             {isAr ? product.displayTitleAr : product.displayTitleEn}

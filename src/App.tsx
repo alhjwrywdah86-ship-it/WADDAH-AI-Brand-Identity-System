@@ -1,18 +1,45 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { Language } from './data/brandData';
 import { StoreProduct } from './data/products';
 import { ProductsProvider, useProducts } from './context/ProductsContext';
-import { BrandManualPage } from './components/BrandManualPage';
-import { VisualQualityReviewPage } from './components/VisualQualityReviewPage';
 import { AppRoute, SiteHeader } from './components/storefront/SiteHeader';
 import { SiteFooter } from './components/storefront/SiteFooter';
 import { ProductDetailModal } from './components/storefront/ProductDetailModal';
 import { StoreHomePage } from './components/storefront/StoreHomePage';
-import { StoreAboutPage } from './components/storefront/StoreAboutPage';
-import { StoreCatalogPage } from './components/storefront/StoreCatalogPage';
-import { StoreDownloadsPage } from './components/storefront/StoreDownloadsPage';
-import { StoreSupportPage } from './components/storefront/StoreSupportPage';
-import { AppManagerPage } from './components/storefront/AppManagerPage';
+
+const BrandManualPage = lazy(() =>
+  import('./components/BrandManualPage').then((m) => ({ default: m.BrandManualPage }))
+);
+const VisualQualityReviewPage = lazy(() =>
+  import('./components/VisualQualityReviewPage').then((m) => ({
+    default: m.VisualQualityReviewPage,
+  }))
+);
+const StoreAboutPage = lazy(() =>
+  import('./components/storefront/StoreAboutPage').then((m) => ({
+    default: m.StoreAboutPage,
+  }))
+);
+const StoreCatalogPage = lazy(() =>
+  import('./components/storefront/StoreCatalogPage').then((m) => ({
+    default: m.StoreCatalogPage,
+  }))
+);
+const StoreDownloadsPage = lazy(() =>
+  import('./components/storefront/StoreDownloadsPage').then((m) => ({
+    default: m.StoreDownloadsPage,
+  }))
+);
+const StoreSupportPage = lazy(() =>
+  import('./components/storefront/StoreSupportPage').then((m) => ({
+    default: m.StoreSupportPage,
+  }))
+);
+const AppManagerPage = lazy(() =>
+  import('./components/storefront/AppManagerPage').then((m) => ({
+    default: m.AppManagerPage,
+  }))
+);
 
 const LANG_STORAGE_KEY = 'waddah_ai_lang';
 
@@ -62,7 +89,9 @@ function getPageTitle(route: AppRoute, lang: Language): string {
   const isAr = lang === 'ar';
   switch (route) {
     case 'visual-quality-review':
-      return 'WADDAH AI – VISUAL QUALITY REVIEW';
+      return isAr
+        ? 'WADDAH AI — مراجعة الجودة البصرية'
+        : 'WADDAH AI — Visual Quality Review';
     case 'brand-guide':
       return isAr
         ? 'WADDAH AI — دليل الهوية البصرية الرسمية'
@@ -156,55 +185,67 @@ function AppShell() {
       />
 
       <div className="flex-1">
-        {route === 'home' && (
-          <StoreHomePage
-            lang={lang}
-            onNavigate={navigate}
-            onSelectProduct={handleSelectProduct}
-          />
-        )}
+        <Suspense
+          fallback={
+            <div
+              role="status"
+              aria-live="polite"
+              className="min-h-[50vh] flex items-center justify-center px-4 text-sm text-[#A9B7C6]"
+            >
+              <span>{isAr ? 'جارٍ تحميل الصفحة…' : 'Loading page…'}</span>
+            </div>
+          }
+        >
+          {route === 'home' && (
+            <StoreHomePage
+              lang={lang}
+              onNavigate={navigate}
+              onSelectProduct={handleSelectProduct}
+            />
+          )}
 
-        {route === 'about' && (
-          <StoreAboutPage lang={lang} onNavigate={navigate} />
-        )}
+          {route === 'about' && (
+            <StoreAboutPage lang={lang} onNavigate={navigate} />
+          )}
 
-        {route === 'store' && (
-          <StoreCatalogPage
-            lang={lang}
-            onSelectProduct={handleSelectProduct}
-          />
-        )}
+          {route === 'store' && (
+            <StoreCatalogPage
+              lang={lang}
+              onSelectProduct={handleSelectProduct}
+            />
+          )}
 
-        {route === 'downloads' && (
-          <StoreDownloadsPage
-            lang={lang}
-            onSelectProduct={handleSelectProduct}
-          />
-        )}
+          {route === 'downloads' && (
+            <StoreDownloadsPage
+              lang={lang}
+              onSelectProduct={handleSelectProduct}
+            />
+          )}
 
-        {route === 'support' && <StoreSupportPage lang={lang} />}
+          {route === 'support' && <StoreSupportPage lang={lang} />}
 
-        {route === 'manage' && (
-          <AppManagerPage
-            lang={lang}
-            onOpenCatalog={() => navigate('store')}
-          />
-        )}
+          {route === 'manage' && (
+            <AppManagerPage
+              lang={lang}
+              onOpenCatalog={() => navigate('store')}
+            />
+          )}
 
-        {route === 'brand-guide' && (
-          <BrandManualPage
-            lang={lang}
-            onOpenReview={() => navigate('visual-quality-review')}
-            onBackToSite={() => navigate('home')}
-          />
-        )}
+          {route === 'brand-guide' && (
+            <BrandManualPage
+              lang={lang}
+              onOpenReview={() => navigate('visual-quality-review')}
+              onBackToSite={() => navigate('home')}
+            />
+          )}
 
-        {route === 'visual-quality-review' && (
-          <VisualQualityReviewPage
-            lang={lang}
-            onBack={() => navigate('brand-guide')}
-          />
-        )}
+          {route === 'visual-quality-review' && (
+            <VisualQualityReviewPage
+              lang={lang}
+              onBack={() => navigate('brand-guide')}
+            />
+          )}
+        </Suspense>
       </div>
 
       <SiteFooter lang={lang} onNavigate={navigate} />

@@ -38,20 +38,11 @@ export function SiteFooter({ lang, onNavigate }: SiteFooterProps) {
               {isAr ? BRAND_META.sloganAr : BRAND_META.positioningEn}
             </p>
             <p
-              dir={isAr ? 'ltr' : 'rtl'}
-              className={`mt-1.5 text-xs text-[#E8B84A]/90 max-w-sm ${
-                isAr ? 'text-right' : 'text-left'
-              }`}
+              dir={isAr ? 'rtl' : 'ltr'}
+              className="mt-5 text-xs text-[#A9B7C6]"
             >
-              {isAr ? BRAND_META.positioningEn : BRAND_META.sloganAr}
-            </p>
-            <p
-              dir="ltr"
-              className={`mt-5 text-xs text-[#A9B7C6] font-mono ${
-                isAr ? 'text-right' : 'text-left'
-              }`}
-            >
-              {BRAND_META.founder} · {BRAND_META.founderTitle}
+              <span dir="ltr" className="font-mono">{BRAND_META.founder}</span> ·{' '}
+              {isAr ? BRAND_META.founderTitleAr : BRAND_META.founderTitle}
             </p>
           </div>
 
@@ -109,15 +100,6 @@ export function SiteFooter({ lang, onNavigate }: SiteFooterProps) {
                     : 'Visual Quality Review'}
                 </a>
               </li>
-              <li>
-                <a
-                  href="#/manage"
-                  onClick={handleNav('manage')}
-                  className="text-xs text-[#A9B7C6]/80 hover:text-[#E8B84A] transition-colors"
-                >
-                  {isAr ? 'إدارة التطبيقات | App Manager' : 'App Manager | إدارة التطبيقات'}
-                </a>
-              </li>
             </ul>
             <p className="mt-5 text-xs text-[#A9B7C6] leading-relaxed">
               {isAr
@@ -128,8 +110,9 @@ export function SiteFooter({ lang, onNavigate }: SiteFooterProps) {
         </div>
 
         <div className="pt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-[#A9B7C6]">
-          <p dir="ltr" className={isAr ? 'text-right sm:text-right' : 'text-left'}>
-            © {BRAND_META.year} WADDAH AI · {BRAND_META.descriptor}
+          <p dir={isAr ? 'rtl' : 'ltr'} className={isAr ? 'text-right' : 'text-left'}>
+            <span dir="ltr">© {BRAND_META.year} WADDAH AI</span> ·{' '}
+            {isAr ? BRAND_META.descriptorAr : BRAND_META.descriptor}
           </p>
           <p>
             {isAr

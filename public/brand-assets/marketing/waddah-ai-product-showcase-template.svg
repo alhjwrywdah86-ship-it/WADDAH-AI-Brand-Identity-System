@@ -3,14 +3,14 @@
   <rect x="48" y="48" width="984" height="1254" stroke="#F5F7FA" stroke-opacity="0.14" stroke-width="1.5"/>
   <!-- Header product slot -->
   <rect x="108" y="128" width="128" height="128" rx="22" fill="#0E1522" stroke="#E8B84A" stroke-opacity="0.55" stroke-width="2" stroke-dasharray="8 6"/>
-  <text x="172" y="198" text-anchor="middle" fill="#E8B84A" font-family="'IBM Plex Sans Arabic', Arial, sans-serif" font-size="18" font-weight="500">شعار المنتج</text>
+  <text x="172" y="198" text-anchor="middle" direction="rtl" unicode-bidi="plaintext" fill="#E8B84A" font-family="'IBM Plex Sans Arabic', Arial, sans-serif" font-size="18" font-weight="500">شعار المنتج</text>
   <text x="972" y="176" text-anchor="end" fill="#E8B84A" font-family="'IBM Plex Mono', monospace" font-size="18">PRODUCT TEMPLATE · 4:5</text>
-  <text x="972" y="218" text-anchor="end" fill="#F5F7FA" font-family="'IBM Plex Sans Arabic', 'Segoe UI', Arial, sans-serif" font-size="44" font-weight="700">[ اسم المنتج / Product Name ]</text>
-  <text x="972" y="268" text-anchor="end" fill="#A9B7C6" font-family="'IBM Plex Sans Arabic', 'Segoe UI', Arial, sans-serif" font-size="24" font-weight="400">[ وصف مختصر يبرز القيمة الأساسية للتطبيق ومجاله ]</text>
+  <text x="972" y="218" text-anchor="start" direction="rtl" unicode-bidi="plaintext" fill="#F5F7FA" font-family="'IBM Plex Sans Arabic', 'Segoe UI', Arial, sans-serif" font-size="44" font-weight="700">[ اسم المنتج / Product Name ]</text>
+  <text x="972" y="268" text-anchor="start" direction="rtl" unicode-bidi="plaintext" fill="#A9B7C6" font-family="'IBM Plex Sans Arabic', 'Segoe UI', Arial, sans-serif" font-size="24" font-weight="400">[ وصف مختصر يبرز القيمة الأساسية للتطبيق ومجاله ]</text>
   <!-- Dedicated App Preview Mockup Area -->
   <rect x="108" y="340" width="864" height="740" fill="#0D1626" stroke="#123D63" stroke-width="2"/>
   <rect x="148" y="380" width="784" height="660" fill="#080D16" stroke="#F5F7FA" stroke-opacity="0.12" stroke-dasharray="10 8" stroke-width="1.5"/>
-  <text x="540" y="692" text-anchor="middle" fill="#F5F7FA" font-family="'IBM Plex Sans Arabic', Arial, sans-serif" font-size="34" font-weight="600">مساحة معاينة واجهة التطبيق</text>
+  <text x="540" y="692" text-anchor="middle" direction="rtl" unicode-bidi="plaintext" fill="#F5F7FA" font-family="'IBM Plex Sans Arabic', Arial, sans-serif" font-size="34" font-weight="600">مساحة معاينة واجهة التطبيق</text>
   <text x="540" y="742" text-anchor="middle" fill="#A9B7C6" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-size="20">App Screenshot / Device Mockup Slot (784 × 660 px)</text>
   <!-- Unified Parent Brand Endorsement Footer -->
   <line x1="108" y1="1152" x2="972" y2="1152" stroke="#E8B84A" stroke-opacity="0.45" stroke-width="1.5"/>
@@ -21,5 +21,5 @@
     <polygon points="61.2,14 52.8,14 40.3,50 48.7,50" fill="#E8B84A"/>
   </g>
   <text x="184" y="1224" fill="#F5F7FA" font-family="'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif" font-size="28" font-weight="600" letter-spacing="0.06em">A WADDAH <tspan fill="#E8B84A">AI</tspan> Product</text>
-  <text x="972" y="1224" text-anchor="end" fill="#A9B7C6" font-family="'IBM Plex Sans Arabic', Arial, sans-serif" font-size="20">أحد منتجات WADDAH AI</text>
+  <text x="972" y="1224" text-anchor="start" direction="rtl" unicode-bidi="plaintext" fill="#A9B7C6" font-family="'IBM Plex Sans Arabic', Arial, sans-serif" font-size="20">أحد منتجات WADDAH AI</text>
 </svg>
