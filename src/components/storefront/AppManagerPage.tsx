@@ -1,12 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AlertTriangle,
+  Archive,
   Check,
   Download,
+  FileJson,
+  HardDriveDownload,
   History,
+  Layers,
   Plus,
   RotateCcw,
   Save,
+  Search,
   Trash2,
+  Upload,
+  X,
 } from 'lucide-react';
 import { Language } from '../../data/brandData';
 import {
@@ -14,16 +22,34 @@ import {
   ItemType,
   PRODUCT_CATEGORIES,
   ProductCategoryId,
+  ProductRelease,
   RELEASE_STATUS_META,
+  ReleaseChannel,
+  ReleaseFileFormat,
   ReleaseStatus,
   STORE_PRODUCTS,
   StoreProduct,
 } from '../../data/products';
 import {
+  ImportValidationResult,
   isValidAssetUrlInput,
+  isValidDownloadUrlInput,
   isValidExternalUrlInput,
   useProducts,
+  validateProductsImport,
 } from '../../context/ProductsContext';
+import {
+  formatFileSize,
+  formatReleaseChannel,
+  isHttpsUrl,
+  isPlayStoreUrl,
+  isSafeRelativeAssetPath,
+  isValidIsoDate,
+  isValidSemVer,
+  isValidSha256,
+  RELEASE_CHANNEL_META,
+  resolveNextReleaseMeta,
+} from '../../utils/releaseHelpers';
 import { ItemIcon } from './ItemIcon';
 
 interface AppManagerPageProps {
@@ -58,6 +84,37 @@ interface EditorForm {
   webLaunchUrl: string;
   googlePlayUrl: string;
   apkDownloadUrl: string;
+  channel: '' | ReleaseChannel;
+  versionCode: string;
+  fileSizeMb: string;
+  minAndroid: string;
+  sha256: string;
+  digitalDownloadUrl: string;
+  sourceNote: string;
+}
+
+interface NewProductForm {
+  id: string;
+  itemType: ItemType;
+  category: Exclude<ProductCategoryId, 'all'>;
+  nameAr: string;
+  nameEn: string;
+  version: string;
+  releaseStatus: ReleaseStatus;
+}
+
+interface ReleaseForm {
+  version: string;
+  channel: '' | ReleaseChannel;
+  date: string;
+  fileFormat: '' | ReleaseFileFormat;
+  downloadUrl: string;
+  fileSizeMb: string;
+  sha256: string;
+  minAndroid: string;
+  versionCode: string;
+  notesArText: string;
+  notesEnText: string;
 }
 
 interface ChangelogForm {
@@ -68,6 +125,29 @@ interface ChangelogForm {
   notesArText: string;
   notesEnText: string;
 }
+
+interface ImportPreviewState {
+  fileName: string;
+  result: ImportValidationResult;
+  confirmingReplace: boolean;
+}
+
+const LEGACY_MINOR_VERSION_RE = /^v?(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
+const PRODUCT_ID_RE = /^[a-z0-9][a-z0-9-_]{1,63}$/;
+const CHANNEL_OPTIONS: ReleaseChannel[] = ['stable', 'beta', 'alpha', 'dev'];
+const FILE_FORMAT_OPTIONS: ReleaseFileFormat[] = [
+  'APK',
+  'AAB',
+  'XLSX',
+  'PDF',
+  'ZIP',
+  'WEB',
+  'OTHER',
+];
+
+const EDITABLE_CATEGORIES = PRODUCT_CATEGORIES.filter(
+  (c): c is typeof c & { id: Exclude<ProductCategoryId, 'all'> } => c.id !== 'all'
+);
 
 function toEditorForm(item: StoreProduct): EditorForm {
   return {
@@ -97,6 +177,41 @@ function toEditorForm(item: StoreProduct): EditorForm {
     webLaunchUrl: item.webLaunchUrl ?? '',
     googlePlayUrl: item.googlePlayUrl ?? '',
     apkDownloadUrl: item.apkDownloadUrl ?? '',
+    channel: item.channel ?? '',
+    versionCode: item.versionCode !== undefined ? String(item.versionCode) : '',
+    fileSizeMb: item.fileSizeMb !== undefined ? String(item.fileSizeMb) : '',
+    minAndroid: item.minAndroid ?? '',
+    sha256: item.sha256 ?? '',
+    digitalDownloadUrl: item.digitalDownloadUrl ?? '',
+    sourceNote: item.sourceNote ?? '',
+  };
+}
+
+function createBlankNewProduct(defaultType: ItemType): NewProductForm {
+  return {
+    id: '',
+    itemType: defaultType,
+    category: defaultType === 'app' ? 'smart-education' : 'excel-sheets',
+    nameAr: '',
+    nameEn: '',
+    version: '1.0.0',
+    releaseStatus: 'in-development',
+  };
+}
+
+function createBlankRelease(defaultVersion: string): ReleaseForm {
+  return {
+    version: defaultVersion,
+    channel: '',
+    date: new Date().toISOString().slice(0, 10),
+    fileFormat: '',
+    downloadUrl: '',
+    fileSizeMb: '',
+    sha256: '',
+    minAndroid: '',
+    versionCode: '',
+    notesArText: '',
+    notesEnText: '',
   };
 }
 
@@ -118,9 +233,28 @@ function linesToArray(text: string): string[] {
     .filter(Boolean);
 }
 
-const EDITABLE_CATEGORIES = PRODUCT_CATEGORIES.filter(
-  (c): c is typeof c & { id: Exclude<ProductCategoryId, 'all'> } => c.id !== 'all'
-);
+function parseOptionalPositiveInt(raw: string): { ok: boolean; value: number | undefined } {
+  const trimmed = raw.trim();
+  if (!trimmed) return { ok: true, value: undefined };
+  if (!/^\d+$/.test(trimmed)) return { ok: false, value: undefined };
+  const num = Number(trimmed);
+  if (!Number.isInteger(num) || num <= 0) return { ok: false, value: undefined };
+  return { ok: true, value: num };
+}
+
+function parseOptionalPositiveNumber(raw: string): { ok: boolean; value: number | undefined } {
+  const trimmed = raw.trim();
+  if (!trimmed) return { ok: true, value: undefined };
+  const num = Number(trimmed);
+  if (!Number.isFinite(num) || num <= 0) return { ok: false, value: undefined };
+  return { ok: true, value: num };
+}
+
+function isInsecureHttpUrl(value: string): boolean {
+  const trimmed = value.trim();
+  if (!trimmed || isSafeRelativeAssetPath(trimmed)) return false;
+  return /^http:\/\//i.test(trimmed) && !isHttpsUrl(trimmed);
+}
 
 export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
   const isAr = lang === 'ar';
@@ -134,149 +268,93 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
     addItem,
     deleteItem,
     addChangelogEntry,
+    deleteChangelogEntry,
+    addReleaseEntry,
+    deleteReleaseEntry,
+    applyImport,
     resetToDefaults,
     exportJson,
+    exportBackupJson,
   } = useProducts();
 
   const [listFilter, setListFilter] = useState<'all' | ItemType>('all');
+  const [searchQuery, setSearchQuery] = useState('');
   const [selectedId, setSelectedId] = useState<string>(() => items[0]?.id ?? STORE_PRODUCTS[0].id);
   const [form, setForm] = useState<EditorForm>(() =>
     toEditorForm(items[0] ?? STORE_PRODUCTS[0])
   );
+  const [releaseForm, setReleaseForm] = useState<ReleaseForm>(() =>
+    createBlankRelease(items[0]?.version ?? '1.0.0')
+  );
   const [changelogForm, setChangelogForm] = useState<ChangelogForm>(() =>
     createBlankChangelog(items[0]?.version ?? '1.0.0')
   );
-  type SaveNoticeKey =
-    | 'saved'
-    | 'added-persisted'
-    | 'added-memory'
-    | 'reset-restored'
-    | 'deleted';
-  type SaveErrorKey =
-    | 'missing-name'
-    | 'invalid-icon'
-    | 'invalid-url'
-    | 'save-failed'
-    | 'save-memory-only'
-    | 'add-duplicate'
-    | 'add-failed'
-    | 'reset-memory-only'
-    | 'delete-memory-only';
-  type ChangelogNoticeKey =
-    | 'missing-fields'
-    | 'append-failed'
-    | 'added-persisted'
-    | 'added-memory';
 
-  const [saveNoticeKey, setSaveNoticeKey] = useState<SaveNoticeKey | null>(null);
-  const [saveErrorKey, setSaveErrorKey] = useState<SaveErrorKey | null>(null);
-  const [changelogNoticeKey, setChangelogNoticeKey] = useState<ChangelogNoticeKey | null>(null);
+  // New item creation drawer state
+  const [showNewForm, setShowNewForm] = useState(false);
+  const [newForm, setNewForm] = useState<NewProductForm>(() => createBlankNewProduct('app'));
+  const [newFormError, setNewFormError] = useState<string | null>(null);
+
+  // Notices & errors
+  const [saveNotice, setSaveNotice] = useState<string | null>(null);
+  const [saveErrors, setSaveErrors] = useState<string[]>([]);
+  const [saveWarnings, setSaveWarnings] = useState<string[]>([]);
+
+  const [releaseNotice, setReleaseNotice] = useState<string | null>(null);
+  const [releaseErrors, setReleaseErrors] = useState<string[]>([]);
+  const [confirmDeleteReleaseIdx, setConfirmDeleteReleaseIdx] = useState<number | null>(null);
+
+  const [changelogNotice, setChangelogNotice] = useState<string | null>(null);
+  const [changelogErrors, setChangelogErrors] = useState<string[]>([]);
+  const [confirmDeleteChangelogIdx, setConfirmDeleteChangelogIdx] = useState<number | null>(null);
+
   const [confirmReset, setConfirmReset] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
-  const saveNoticeMessages: Record<SaveNoticeKey, { ar: string; en: string }> = {
-    saved: {
-      ar: 'تم حفظ التعديلات محلياً وتحديث المتجر فوراً.',
-      en: 'Changes saved locally and reflected across the site.',
-    },
-    'added-persisted': {
-      ar: 'تمت إضافة عنصر جديد — يمكنك تعديله الآن.',
-      en: 'New item added — edit details below.',
-    },
-    'added-memory': {
-      ar: 'أُضيف العنصر مؤقتاً، لكن تعذّر الحفظ في localStorage.',
-      en: 'Item added in memory, but localStorage write failed.',
-    },
-    'reset-restored': {
-      ar: 'تمت استعادة البيانات الافتراضية الرسمية.',
-      en: 'Restored default official catalog data.',
-    },
-    deleted: {
-      ar: 'تم حذف العنصر من السجل المحلي.',
-      en: 'Item removed from local registry.',
-    },
-  };
-
-  const saveErrorMessages: Record<SaveErrorKey, { ar: string; en: string }> = {
-    'missing-name': {
-      ar: 'يرجى إدخال اسم العنصر بالعربية أو بالإنجليزية قبل الحفظ.',
-      en: 'Please enter an Arabic or English name before saving.',
-    },
-    'invalid-icon': {
-      ar: 'رابط الأيقونة غير صالح. استخدم مساراً نسبياً آمناً يبدأ بـ ./ أو رابط http/https صحيح.',
-      en: 'Invalid iconUrl. Use a safe relative path starting with ./ or a valid http/https URL.',
-    },
-    'invalid-url': {
-      ar: 'أحد الروابط الخارجية غير صالح. اترك الحقل فارغاً أو أدخل رابطاً يبدأ بـ https:// أو http://.',
-      en: 'One or more external URLs are invalid. Leave empty or enter a valid https:// or http:// URL.',
-    },
-    'save-failed': {
-      ar: 'تعذّر حفظ التعديلات. تحقق من صحة البيانات.',
-      en: 'Could not save changes. Please verify your inputs.',
-    },
-    'save-memory-only': {
-      ar: 'تم تحديث العرض مؤقتاً لكن تعذّر الحفظ في المتصفح (localStorage). قد تُفقد التعديلات عند إعادة التحميل.',
-      en: 'Updated in memory, but browser localStorage write failed. Changes may not survive reload.',
-    },
-    'add-duplicate': {
-      ar: 'تعذرت الإضافة: معرّف العنصر مكرر.',
-      en: 'Could not add item: duplicate ID.',
-    },
-    'add-failed': {
-      ar: 'تعذرت إضافة العنصر الجديد.',
-      en: 'Could not add new item.',
-    },
-    'reset-memory-only': {
-      ar: 'استُعيدت البيانات مؤقتاً، لكن تعذّر مسح localStorage في المتصفح.',
-      en: 'Defaults restored in memory, but browser localStorage could not be cleared.',
-    },
-    'delete-memory-only': {
-      ar: 'حُذف العنصر مؤقتاً، لكن تعذّر حفظ التغيير في localStorage.',
-      en: 'Item removed in memory, but localStorage write failed.',
-    },
-  };
-
-  const changelogNoticeMessages: Record<ChangelogNoticeKey, { ar: string; en: string }> = {
-    'missing-fields': {
-      ar: 'يرجى إدخال رقم الإصدار وعنوان التحديث.',
-      en: 'Please enter a version number and update title.',
-    },
-    'append-failed': {
-      ar: 'تعذّرت إضافة التحديث.',
-      en: 'Failed to append release entry.',
-    },
-    'added-persisted': {
-      ar: 'تمت إضافة التحديث وظهوره فوراً في التفاصيل ومركز التحميل.',
-      en: 'Changelog entry added and synced to Details & Downloads.',
-    },
-    'added-memory': {
-      ar: 'أُضيف التحديث مؤقتاً لكن تعذّر الحفظ في localStorage.',
-      en: 'Entry added in memory, but localStorage write failed.',
-    },
-  };
-
-  const saveNotice = saveNoticeKey ? (isAr ? saveNoticeMessages[saveNoticeKey].ar : saveNoticeMessages[saveNoticeKey].en) : null;
-  const saveError = saveErrorKey ? (isAr ? saveErrorMessages[saveErrorKey].ar : saveErrorMessages[saveErrorKey].en) : null;
-  const changelogNotice = changelogNoticeKey
-    ? isAr
-      ? changelogNoticeMessages[changelogNoticeKey].ar
-      : changelogNoticeMessages[changelogNoticeKey].en
-    : null;
+  // JSON Import preview state
+  const [importPreview, setImportPreview] = useState<ImportPreviewState | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const saveTimerRef = useRef<number | null>(null);
+  const releaseTimerRef = useRef<number | null>(null);
   const changelogTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     return () => {
       if (saveTimerRef.current !== null) window.clearTimeout(saveTimerRef.current);
+      if (releaseTimerRef.current !== null) window.clearTimeout(releaseTimerRef.current);
       if (changelogTimerRef.current !== null) window.clearTimeout(changelogTimerRef.current);
     };
   }, []);
 
+  const flashMessage = (
+    setter: (v: string | null) => void,
+    timerRef: React.MutableRefObject<number | null>,
+    msg: string
+  ) => {
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    setter(msg);
+    timerRef.current = window.setTimeout(() => {
+      setter(null);
+      timerRef.current = null;
+    }, 4500);
+  };
+
   const visibleItems = useMemo(() => {
-    if (listFilter === 'all') return items;
-    return items.filter((item) => item.itemType === listFilter);
-  }, [items, listFilter]);
+    const q = searchQuery.trim().toLowerCase();
+    return items.filter((item) => {
+      if (listFilter !== 'all' && item.itemType !== listFilter) return false;
+      if (!q) return true;
+      return (
+        item.id.toLowerCase().includes(q) ||
+        item.nameAr.toLowerCase().includes(q) ||
+        item.nameEn.toLowerCase().includes(q) ||
+        item.displayTitleAr.toLowerCase().includes(q) ||
+        item.displayTitleEn.toLowerCase().includes(q) ||
+        item.version.toLowerCase().includes(q)
+      );
+    });
+  }, [items, listFilter, searchQuery]);
 
   const selectedItem = useMemo(
     () => items.find((item) => item.id === selectedId) ?? items[0] ?? null,
@@ -289,57 +367,238 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
       setSelectedId(selectedItem.id);
     }
     setForm(toEditorForm(selectedItem));
+    setReleaseForm(createBlankRelease(selectedItem.version));
     setChangelogForm(createBlankChangelog(selectedItem.version));
+    setSaveErrors([]);
+    setSaveWarnings([]);
+    setReleaseErrors([]);
+    setChangelogErrors([]);
     setConfirmDelete(false);
+    setConfirmDeleteReleaseIdx(null);
+    setConfirmDeleteChangelogIdx(null);
   }, [selectedItem?.id]);
 
-  const showTransient = <T extends string>(
-    setter: (v: T | null) => void,
-    timerRef: React.MutableRefObject<number | null>,
-    key: T
-  ) => {
-    if (timerRef.current !== null) {
-      window.clearTimeout(timerRef.current);
+  // Trigger file picker for JSON import / restore
+  const handleTriggerImport = () => {
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+      fileInputRef.current.click();
     }
-    setter(key);
-    timerRef.current = window.setTimeout(() => {
-      setter(null);
-      timerRef.current = null;
-    }, 3600);
   };
 
-  const clearSaveNotice = () => {
-    if (saveTimerRef.current !== null) {
-      window.clearTimeout(saveTimerRef.current);
-      saveTimerRef.current = null;
+  const handleImportFileSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setSaveNotice(null);
+    setSaveErrors([]);
+    try {
+      const text = await file.text();
+      const result = validateProductsImport(text, items);
+      setImportPreview({
+        fileName: file.name,
+        result,
+        confirmingReplace: false,
+      });
+    } catch {
+      setImportPreview({
+        fileName: file.name,
+        result: {
+          canApply: false,
+          schemaVersion: null,
+          exportedAt: null,
+          totalInFile: 0,
+          validProducts: [],
+          newCount: 0,
+          updatedCount: 0,
+          rejectedCount: 0,
+          errors: [
+            {
+              messageAr: 'تعذرت قراءة محتوى الملف. تأكد من أنه ملف JSON نصي بترميز UTF-8.',
+              messageEn: 'Could not read file contents. Ensure it is a UTF-8 JSON text file.',
+            },
+          ],
+          warnings: [],
+        },
+        confirmingReplace: false,
+      });
     }
-    setSaveNoticeKey(null);
+  };
+
+  const handleApplyImport = (mode: 'merge' | 'replace') => {
+    if (!importPreview || !importPreview.result.canApply) return;
+    if (mode === 'replace' && !importPreview.confirmingReplace) {
+      setImportPreview((prev) => (prev ? { ...prev, confirmingReplace: true } : null));
+      return;
+    }
+
+    const res = applyImport(importPreview.result.validProducts, mode);
+    if (!res.ok) {
+      setSaveErrors([
+        isAr
+          ? 'تعذّر تطبيق الاستيراد. لم يتم تعديل البيانات الحالية.'
+          : 'Import could not be applied. Existing data remains unchanged.',
+      ]);
+      return;
+    }
+
+    const firstId = importPreview.result.validProducts[0]?.id;
+    setImportPreview(null);
+    if (mode === 'replace' && firstId) {
+      setSelectedId(firstId);
+    }
+
+    if (!res.persisted) {
+      setSaveErrors([
+        isAr
+          ? 'تم تطبيق الاستيراد مؤقتاً لكن تعذّر الحفظ في localStorage.'
+          : 'Import applied in memory, but browser localStorage write failed.',
+      ]);
+      return;
+    }
+
+    const msg =
+      mode === 'replace'
+        ? isAr
+          ? `تم استبدال الكتالوج بالكامل بنجاح (${res.total} عنصر).`
+          : `Catalog replaced successfully (${res.total} items).`
+        : isAr
+        ? `تم دمج البيانات بنجاح: ${res.added} جديد، ${res.updated} محدّث (الإجمالي ${res.total}).`
+        : `Data merged successfully: ${res.added} added, ${res.updated} updated (${res.total} total).`;
+    flashMessage(setSaveNotice, saveTimerRef, msg);
   };
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedItem) return;
-    setSaveErrorKey(null);
+
+    const errors: string[] = [];
+    const warnings: string[] = [];
 
     if (!form.nameAr.trim() && !form.nameEn.trim()) {
-      clearSaveNotice();
-      setSaveErrorKey('missing-name');
-      return;
+      errors.push(
+        isAr
+          ? 'يرجى إدخال اسم العنصر بالعربية أو بالإنجليزية.'
+          : 'Please enter an Arabic or English name.'
+      );
+    }
+
+    const versionTrimmed = form.version.trim();
+    if (!versionTrimmed) {
+      errors.push(isAr ? 'رقم الإصدار مطلوب.' : 'Version is required.');
+    } else if (!isValidSemVer(versionTrimmed)) {
+      if (LEGACY_MINOR_VERSION_RE.test(versionTrimmed)) {
+        warnings.push(
+          isAr
+            ? `الإصدار (${versionTrimmed}) يستخدم صيغة قديمة؛ يُفضّل SemVer مثل 1.0.0.`
+            : `Version (${versionTrimmed}) uses legacy format; SemVer like 1.0.0 is preferred.`
+        );
+      } else {
+        errors.push(
+          isAr
+            ? `صيغة الإصدار غير صالحة (${versionTrimmed}). استخدم SemVer مثل 1.0.0 أو 1.2.0-beta.1.`
+            : `Invalid version format (${versionTrimmed}). Use SemVer like 1.0.0 or 1.2.0-beta.1.`
+        );
+      }
+    }
+
+    if (!isValidIsoDate(form.lastUpdated)) {
+      errors.push(
+        isAr
+          ? 'تاريخ آخر تحديث غير صالح (استخدم YYYY-MM-DD).'
+          : 'Invalid lastUpdated date (use YYYY-MM-DD).'
+      );
     }
 
     if (!isValidAssetUrlInput(form.iconUrl)) {
-      clearSaveNotice();
-      setSaveErrorKey('invalid-icon');
-      return;
+      errors.push(
+        isAr
+          ? 'رابط الأيقونة غير صالح. استخدم مساراً نسبياً آمناً يبدأ بـ ./ أو رابط http/https.'
+          : 'Invalid iconUrl. Use a safe ./ relative path or valid http/https URL.'
+      );
     }
 
-    if (
-      !isValidExternalUrlInput(form.webLaunchUrl) ||
-      !isValidExternalUrlInput(form.googlePlayUrl) ||
-      !isValidExternalUrlInput(form.apkDownloadUrl)
-    ) {
-      clearSaveNotice();
-      setSaveErrorKey('invalid-url');
+    if (!isValidExternalUrlInput(form.webLaunchUrl)) {
+      errors.push(
+        isAr
+          ? 'رابط الويب غير آمن أو غير صالح.'
+          : 'Web URL is invalid or unsafe.'
+      );
+    } else if (isInsecureHttpUrl(form.webLaunchUrl)) {
+      warnings.push(
+        isAr
+          ? 'رابط الويب يستخدم HTTP غير مشفر؛ يُنصح باستخدام HTTPS.'
+          : 'Web URL uses unencrypted HTTP; HTTPS is recommended.'
+      );
+    }
+
+    const playTrimmed = form.googlePlayUrl.trim();
+    if (playTrimmed && !isPlayStoreUrl(playTrimmed)) {
+      errors.push(
+        isAr
+          ? 'رابط Google Play يجب أن يكون عبر النطاق الرسمي https://play.google.com/store/apps/.'
+          : 'Google Play URL must use https://play.google.com/store/apps/.'
+      );
+    }
+
+    if (!isValidDownloadUrlInput(form.apkDownloadUrl)) {
+      errors.push(
+        isAr
+          ? 'رابط APK غير آمن أو غير صالح. استخدم ./ أو رابط https://.'
+          : 'APK download URL is invalid or unsafe. Use ./ or https://.'
+      );
+    } else if (isInsecureHttpUrl(form.apkDownloadUrl)) {
+      warnings.push(
+        isAr
+          ? 'رابط APK يستخدم HTTP غير مشفر؛ يُنصح باستخدام HTTPS.'
+          : 'APK download URL uses unencrypted HTTP; HTTPS is recommended.'
+      );
+    }
+
+    if (!isValidDownloadUrlInput(form.digitalDownloadUrl)) {
+      errors.push(
+        isAr
+          ? 'رابط تحميل المنتج الرقمي غير آمن أو غير صالح.'
+          : 'Digital download URL is invalid or unsafe.'
+      );
+    } else if (isInsecureHttpUrl(form.digitalDownloadUrl)) {
+      warnings.push(
+        isAr
+          ? 'رابط المنتج الرقمي يستخدم HTTP غير مشفر؛ يُنصح باستخدام HTTPS.'
+          : 'Digital download URL uses unencrypted HTTP; HTTPS is recommended.'
+      );
+    }
+
+    const versionCodeParsed = parseOptionalPositiveInt(form.versionCode);
+    if (!versionCodeParsed.ok) {
+      errors.push(
+        isAr
+          ? 'رقم البناء (versionCode) يجب أن يكون عدداً صحيحاً موجباً.'
+          : 'versionCode must be a positive integer.'
+      );
+    }
+
+    const fileSizeParsed = parseOptionalPositiveNumber(form.fileSizeMb);
+    if (!fileSizeParsed.ok) {
+      errors.push(
+        isAr
+          ? 'حجم الملف (MB) يجب أن يكون رقماً موجباً.'
+          : 'fileSizeMb must be a positive number.'
+      );
+    }
+
+    const shaTrimmed = form.sha256.trim();
+    if (shaTrimmed && !isValidSha256(shaTrimmed)) {
+      errors.push(
+        isAr
+          ? 'بصمة SHA-256 غير صالحة (يجب أن تتكون من 64 محرفاً سداسي عشري).'
+          : 'Invalid SHA-256 checksum (must be 64 hex characters).'
+      );
+    }
+
+    setSaveErrors(errors);
+    setSaveWarnings(warnings);
+    if (errors.length > 0) {
+      setSaveNotice(null);
       return;
     }
 
@@ -349,8 +608,10 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
       category: form.category,
       nameAr: form.nameAr.trim() || selectedItem.nameAr,
       nameEn: form.nameEn.trim() || selectedItem.nameEn,
-      displayTitleAr: form.displayTitleAr.trim() || form.nameAr.trim() || selectedItem.displayTitleAr,
-      displayTitleEn: form.displayTitleEn.trim() || form.nameEn.trim() || selectedItem.displayTitleEn,
+      displayTitleAr:
+        form.displayTitleAr.trim() || form.nameAr.trim() || selectedItem.displayTitleAr,
+      displayTitleEn:
+        form.displayTitleEn.trim() || form.nameEn.trim() || selectedItem.displayTitleEn,
       shortDescAr: form.shortDescAr.trim(),
       shortDescEn: form.shortDescEn.trim(),
       fullDescriptionAr: form.fullDescriptionAr.trim(),
@@ -363,133 +624,381 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
       iconText: form.iconText.trim() || 'WA',
       accentHex: form.accentHex.trim() || '#E8B84A',
       surfaceHex: form.surfaceHex.trim() || '#101826',
-      version: form.version.trim() || '1.0.0',
+      version: versionTrimmed,
       releaseStatus: form.releaseStatus,
       statusLabelAr: statusMeta.labelAr,
       statusLabelEn: statusMeta.labelEn,
-      lastUpdated: form.lastUpdated.trim() || new Date().toISOString().slice(0, 10),
+      lastUpdated: form.lastUpdated.trim(),
       androidFormat: form.androidFormat.trim() || 'Planned',
       webLaunchUrl: form.webLaunchUrl.trim() || null,
-      googlePlayUrl: form.googlePlayUrl.trim() || null,
+      googlePlayUrl: playTrimmed || null,
       apkDownloadUrl: form.apkDownloadUrl.trim() || null,
+      digitalDownloadUrl: form.digitalDownloadUrl.trim() || null,
+      channel: form.channel || undefined,
+      versionCode: versionCodeParsed.value,
+      fileSizeMb: fileSizeParsed.value,
+      minAndroid: form.minAndroid.trim() || undefined,
+      sha256: shaTrimmed ? shaTrimmed.toLowerCase() : undefined,
+      sourceNote: form.sourceNote.trim() || undefined,
     });
 
     if (!result.ok) {
-      clearSaveNotice();
-      setSaveErrorKey('save-failed');
+      setSaveNotice(null);
+      setSaveErrors([
+        isAr
+          ? 'تعذّر حفظ التعديلات. تحقق من صحة البيانات.'
+          : 'Could not save changes. Please verify your inputs.',
+      ]);
       return;
     }
 
     if (!result.persisted) {
-      clearSaveNotice();
-      setSaveErrorKey('save-memory-only');
+      setSaveNotice(null);
+      setSaveErrors([
+        isAr
+          ? 'تم التحديث مؤقتاً لكن تعذّر الحفظ في المتصفح (localStorage).'
+          : 'Updated in memory, but browser localStorage write failed.',
+      ]);
       return;
     }
 
-    showTransient(setSaveNoticeKey, saveTimerRef, 'saved');
+    flashMessage(
+      setSaveNotice,
+      saveTimerRef,
+      isAr
+        ? 'تم حفظ التعديلات محلياً وتحديث المتجر فوراً.'
+        : 'Changes saved locally and reflected across the site.'
+    );
   };
 
-  const handleAddNew = () => {
-    const uid = `item-${Date.now().toString(36)}`;
-    const today = new Date().toISOString().slice(0, 10);
+  const handleOpenNewForm = () => {
     const defaultType: ItemType = listFilter === 'service-product' ? 'service-product' : 'app';
-    const newItem: StoreProduct = {
-      id: uid,
-      slug: uid,
+    setNewForm(createBlankNewProduct(defaultType));
+    setNewFormError(null);
+    setShowNewForm(true);
+  };
+
+  const handleCreateProduct = (e: React.FormEvent) => {
+    e.preventDefault();
+    const idTrimmed = newForm.id.trim().toLowerCase();
+    const nameAr = newForm.nameAr.trim();
+    const nameEn = newForm.nameEn.trim();
+    const version = newForm.version.trim();
+
+    if (!idTrimmed || !PRODUCT_ID_RE.test(idTrimmed)) {
+      setNewFormError(
+        isAr
+          ? 'المعرّف (id) مطلوب ويجب أن يحتوي أحرفاً إنجليزية صغيرة وأرقاماً وشرطات فقط (مثال: my-new-app).'
+          : 'ID is required and must use lowercase letters, digits, hyphens, or underscores only (e.g. my-new-app).'
+      );
+      return;
+    }
+    if (items.some((item) => item.id === idTrimmed)) {
+      setNewFormError(
+        isAr
+          ? `المعرّف (${idTrimmed}) مستخدم بالفعل لعنصر آخر.`
+          : `ID (${idTrimmed}) is already used by another item.`
+      );
+      return;
+    }
+    if (!nameAr && !nameEn) {
+      setNewFormError(
+        isAr
+          ? 'يجب إدخال الاسم بالعربية أو بالإنجليزية.'
+          : 'Arabic or English name is required.'
+      );
+      return;
+    }
+    if (!isValidSemVer(version)) {
+      setNewFormError(
+        isAr
+          ? 'رقم الإصدار يجب أن يكون بصيغة SemVer صحيحة (مثل 1.0.0 أو 0.1.0-alpha).'
+          : 'Version must be valid SemVer (e.g. 1.0.0 or 0.1.0-alpha).'
+      );
+      return;
+    }
+
+    const today = new Date().toISOString().slice(0, 10);
+    const statusMeta = RELEASE_STATUS_META[newForm.releaseStatus];
+    const resolvedAr = nameAr || nameEn;
+    const resolvedEn = nameEn || nameAr;
+    const created: StoreProduct = {
+      id: idTrimmed,
+      slug: idTrimmed,
       index: String(items.length + 1).padStart(2, '0'),
-      itemType: defaultType,
-      category: defaultType === 'app' ? 'smart-education' : 'excel-sheets',
-      nameAr: defaultType === 'app' ? 'تطبيق جديد' : 'منتج رقمي جديد',
-      nameEn: defaultType === 'app' ? 'New Application' : 'New Digital Product',
-      displayTitleAr: defaultType === 'app' ? 'تطبيق جديد' : 'منتج رقمي جديد',
-      displayTitleEn: defaultType === 'app' ? 'New Application' : 'New Digital Product',
-      shortDescAr: 'وصف موجز للمنتج أو التطبيق الجديد.',
-      shortDescEn: 'Short description for the new app or digital product.',
-      fullDescAr: 'أضف الوصف التفصيلي هنا.',
-      fullDescEn: 'Add the full detailed description here.',
-      fullDescriptionAr: 'أضف الوصف التفصيلي هنا.',
-      fullDescriptionEn: 'Add the full detailed description here.',
-      featuresAr: ['ميزة رئيسية أولى.'],
-      featuresEn: ['First key capability.'],
+      itemType: newForm.itemType,
+      category: newForm.category,
+      nameAr: resolvedAr,
+      nameEn: resolvedEn,
+      displayTitleAr: resolvedAr,
+      displayTitleEn: resolvedEn,
+      shortDescAr: '',
+      shortDescEn: '',
+      fullDescAr: '',
+      fullDescEn: '',
+      fullDescriptionAr: '',
+      fullDescriptionEn: '',
+      featuresAr: [],
+      featuresEn: [],
       iconUrl: null,
       accentHex: '#E8B84A',
       surfaceHex: '#101826',
       textHex: '#F5F7FA',
-      iconText: defaultType === 'app' ? 'WA' : 'DP',
-      version: '1.0.0-dev',
-      platforms: defaultType === 'app' ? ['Android', 'Web'] : ['Excel / Sheets'],
-      androidFormat: defaultType === 'app' ? 'APK / AAB Planned' : 'Excel / Google Sheets',
-      releaseStatus: 'in-development',
-      googlePlayStatus: 'in-development',
-      statusLabelAr: RELEASE_STATUS_META['in-development'].labelAr,
-      statusLabelEn: RELEASE_STATUS_META['in-development'].labelEn,
+      iconText: newForm.itemType === 'app' ? 'WA' : 'DP',
+      version,
+      platforms: newForm.itemType === 'app' ? ['Android', 'Web'] : ['Excel / Sheets'],
+      androidFormat: newForm.itemType === 'app' ? 'APK / AAB Planned' : 'Digital Product',
+      releaseStatus: newForm.releaseStatus,
+      googlePlayStatus: newForm.releaseStatus,
+      statusLabelAr: statusMeta.labelAr,
+      statusLabelEn: statusMeta.labelEn,
       lastUpdated: today,
-      changelog: [
-        {
-          version: '1.0.0-dev',
-          date: today,
-          titleAr: 'إنشاء السجل الأولي',
-          titleEn: 'Initial item created',
-          notesAr: ['تمت إضافة العنصر من لوحة إدارة التطبيقات.'],
-          notesEn: ['Created from the local App Manager console.'],
-        },
-      ],
+      changelog: [],
       webLaunchUrl: null,
       googlePlayUrl: null,
       apkDownloadUrl: null,
       endorsement: 'A WADDAH AI Product',
-      audienceAr: 'الجمهور المستهدف',
-      audienceEn: 'Target audience',
+      audienceAr: '',
+      audienceEn: '',
       previewImagePath: './brand-assets/marketing/waddah-ai-product-showcase-template.svg',
     };
-    const result = addItem(newItem);
+
+    const result = addItem(created);
     if (!result.ok) {
-      clearSaveNotice();
-      setSaveErrorKey(result.error === 'duplicate' ? 'add-duplicate' : 'add-failed');
+      setNewFormError(
+        result.error === 'duplicate'
+          ? isAr
+            ? 'تعذرت الإضافة: معرّف العنصر مكرر.'
+            : 'Could not add: duplicate ID.'
+          : isAr
+          ? 'تعذرت إضافة العنصر الجديد.'
+          : 'Could not add new item.'
+      );
       return;
     }
-    setSaveErrorKey(null);
-    setSelectedId(uid);
-    setForm(toEditorForm(newItem));
-    setChangelogForm(createBlankChangelog(newItem.version));
-    showTransient(
-      setSaveNoticeKey,
+
+    setShowNewForm(false);
+    setNewFormError(null);
+    setListFilter('all');
+    setSearchQuery('');
+    setSelectedId(idTrimmed);
+    setForm(toEditorForm(created));
+    setReleaseForm(createBlankRelease(version));
+    setChangelogForm(createBlankChangelog(version));
+    flashMessage(
+      setSaveNotice,
       saveTimerRef,
-      result.persisted ? 'added-persisted' : 'added-memory'
+      result.persisted
+        ? isAr
+          ? `تمت إضافة «${resolvedAr}» بنجاح — يمكنك استكمال تفاصيله أدناه.`
+          : `Added "${resolvedEn}" — complete its details below.`
+        : isAr
+        ? 'أُضيف العنصر مؤقتاً، لكن تعذّر الحفظ في localStorage.'
+        : 'Item added in memory, but localStorage write failed.'
     );
+  };
+
+  const handleAddRelease = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedItem) return;
+
+    const errors: string[] = [];
+    const versionTrimmed = releaseForm.version.trim();
+    if (!isValidSemVer(versionTrimmed)) {
+      errors.push(
+        isAr
+          ? 'رقم إصدار الأرشيف يجب أن يكون بصيغة SemVer (مثل 1.0.0 أو 1.2.0-beta.1).'
+          : 'Release version must be valid SemVer (e.g. 1.0.0 or 1.2.0-beta.1).'
+      );
+    }
+    if (!isValidIsoDate(releaseForm.date)) {
+      errors.push(
+        isAr
+          ? 'تاريخ الإصدار غير صالح (استخدم YYYY-MM-DD).'
+          : 'Invalid release date (use YYYY-MM-DD).'
+      );
+    }
+    if (!isValidDownloadUrlInput(releaseForm.downloadUrl)) {
+      errors.push(
+        isAr
+          ? 'رابط التنزيل غير آمن أو غير صالح. استخدم ./ أو https://.'
+          : 'Download URL is invalid or unsafe. Use ./ or https://.'
+      );
+    }
+    const sizeParsed = parseOptionalPositiveNumber(releaseForm.fileSizeMb);
+    if (!sizeParsed.ok) {
+      errors.push(
+        isAr
+          ? 'حجم الملف (MB) يجب أن يكون رقماً موجباً.'
+          : 'File size (MB) must be a positive number.'
+      );
+    }
+    const codeParsed = parseOptionalPositiveInt(releaseForm.versionCode);
+    if (!codeParsed.ok) {
+      errors.push(
+        isAr
+          ? 'رقم البناء (versionCode) يجب أن يكون عدداً صحيحاً موجباً.'
+          : 'versionCode must be a positive integer.'
+      );
+    }
+    const shaTrimmed = releaseForm.sha256.trim();
+    if (shaTrimmed && !isValidSha256(shaTrimmed)) {
+      errors.push(
+        isAr
+          ? 'بصمة SHA-256 غير صالحة (يجب أن تكون 64 محرفاً سداسي عشري).'
+          : 'Invalid SHA-256 checksum (must be 64 hex chars).'
+      );
+    }
+
+    setReleaseErrors(errors);
+    if (errors.length > 0) {
+      setReleaseNotice(null);
+      return;
+    }
+
+    const notesAr = linesToArray(releaseForm.notesArText);
+    const notesEn = linesToArray(releaseForm.notesEnText);
+    const release: ProductRelease = {
+      version: versionTrimmed,
+      date: releaseForm.date.trim(),
+      ...(releaseForm.channel ? { channel: releaseForm.channel } : {}),
+      ...(releaseForm.fileFormat ? { fileFormat: releaseForm.fileFormat } : {}),
+      ...(releaseForm.downloadUrl.trim() ? { downloadUrl: releaseForm.downloadUrl.trim() } : {}),
+      ...(sizeParsed.value !== undefined ? { fileSizeMb: sizeParsed.value } : {}),
+      ...(shaTrimmed ? { sha256: shaTrimmed.toLowerCase() } : {}),
+      ...(releaseForm.minAndroid.trim() ? { minAndroid: releaseForm.minAndroid.trim() } : {}),
+      ...(codeParsed.value !== undefined ? { versionCode: codeParsed.value } : {}),
+      ...(notesAr.length > 0 ? { notesAr } : {}),
+      ...(notesEn.length > 0 ? { notesEn } : {}),
+    };
+
+    const result = addReleaseEntry(selectedItem.id, release);
+    if (!result.ok) {
+      setReleaseErrors([
+        isAr ? 'تعذّرت إضافة الإصدار إلى الأرشيف.' : 'Failed to append release entry.',
+      ]);
+      return;
+    }
+
+    setReleaseForm(createBlankRelease(selectedItem.version));
+    flashMessage(
+      setReleaseNotice,
+      releaseTimerRef,
+      result.persisted
+        ? isAr
+          ? 'تمت إضافة الإصدار إلى أرشيف releases[].'
+          : 'Release added to releases[] archive.'
+        : isAr
+        ? 'أُضيف الإصدار مؤقتاً لكن تعذّر الحفظ في localStorage.'
+        : 'Release added in memory, but localStorage write failed.'
+    );
+  };
+
+  const handleConfirmDeleteRelease = (idx: number) => {
+    if (!selectedItem) return;
+    const result = deleteReleaseEntry(selectedItem.id, idx);
+    setConfirmDeleteReleaseIdx(null);
+    if (result.ok) {
+      flashMessage(
+        setReleaseNotice,
+        releaseTimerRef,
+        isAr ? 'تم حذف الإصدار من الأرشيف.' : 'Release removed from archive.'
+      );
+    }
   };
 
   const handleAddChangelog = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedItem) return;
-    if (!changelogForm.version.trim() || (!changelogForm.titleAr.trim() && !changelogForm.titleEn.trim())) {
-      showTransient(setChangelogNoticeKey, changelogTimerRef, 'missing-fields');
+
+    const errors: string[] = [];
+    const versionTrimmed = changelogForm.version.trim();
+    if (!isValidSemVer(versionTrimmed)) {
+      errors.push(
+        isAr
+          ? 'رقم إصدار التحديث يجب أن يكون بصيغة SemVer (مثل 1.1.0).'
+          : 'Changelog version must be valid SemVer (e.g. 1.1.0).'
+      );
+    }
+    if (!isValidIsoDate(changelogForm.date)) {
+      errors.push(
+        isAr
+          ? 'تاريخ التحديث غير صالح (استخدم YYYY-MM-DD).'
+          : 'Invalid changelog date (use YYYY-MM-DD).'
+      );
+    }
+    if (!changelogForm.titleAr.trim() && !changelogForm.titleEn.trim()) {
+      errors.push(
+        isAr
+          ? 'يرجى إدخال عنوان التحديث بالعربية أو الإنجليزية.'
+          : 'Please enter an update title in Arabic or English.'
+      );
+    }
+
+    setChangelogErrors(errors);
+    if (errors.length > 0) {
+      setChangelogNotice(null);
       return;
     }
+
     const entry: ChangelogEntry = {
-      version: changelogForm.version.trim(),
-      date: changelogForm.date.trim() || new Date().toISOString().slice(0, 10),
+      version: versionTrimmed,
+      date: changelogForm.date.trim(),
       titleAr: changelogForm.titleAr.trim() || changelogForm.titleEn.trim(),
       titleEn: changelogForm.titleEn.trim() || changelogForm.titleAr.trim(),
       notesAr: linesToArray(changelogForm.notesArText),
       notesEn: linesToArray(changelogForm.notesEnText),
     };
+
+    const resolved = resolveNextReleaseMeta(
+      selectedItem.version,
+      selectedItem.lastUpdated,
+      entry.version,
+      entry.date
+    );
+
     const result = addChangelogEntry(selectedItem.id, entry);
     if (!result.ok) {
-      showTransient(setChangelogNoticeKey, changelogTimerRef, 'append-failed');
+      setChangelogErrors([
+        isAr ? 'تعذّرت إضافة التحديث.' : 'Failed to append changelog entry.',
+      ]);
       return;
     }
+
     setForm((prev) => ({
       ...prev,
-      version: entry.version,
-      lastUpdated: entry.date,
+      version: resolved.version,
+      lastUpdated: resolved.lastUpdated,
     }));
-    setChangelogForm(createBlankChangelog(entry.version));
-    showTransient(
-      setChangelogNoticeKey,
+    setChangelogForm(createBlankChangelog(resolved.version));
+    flashMessage(
+      setChangelogNotice,
       changelogTimerRef,
-      result.persisted ? 'added-persisted' : 'added-memory'
+      result.persisted
+        ? resolved.advancedVersion || resolved.advancedDate
+          ? isAr
+            ? 'تمت إضافة التحديث وترقية بيانات الإصدار الحالي.'
+            : 'Changelog added and current release metadata updated.'
+          : isAr
+          ? 'تمت إضافة التحديث التاريخي مع الحفاظ على الإصدار الأحدث.'
+          : 'Historical changelog added; newer current version preserved.'
+        : isAr
+        ? 'أُضيف التحديث مؤقتاً لكن تعذّر الحفظ في localStorage.'
+        : 'Entry added in memory, but localStorage write failed.'
     );
+  };
+
+  const handleConfirmDeleteChangelog = (idx: number) => {
+    if (!selectedItem) return;
+    const result = deleteChangelogEntry(selectedItem.id, idx);
+    setConfirmDeleteChangelogIdx(null);
+    if (result.ok) {
+      flashMessage(
+        setChangelogNotice,
+        changelogTimerRef,
+        isAr ? 'تم حذف سجل التحديث.' : 'Changelog entry removed.'
+      );
+    }
   };
 
   const handleConfirmReset = () => {
@@ -498,13 +1007,23 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
     const firstDefault = STORE_PRODUCTS[0];
     setSelectedId(firstDefault.id);
     setForm(toEditorForm(firstDefault));
+    setReleaseForm(createBlankRelease(firstDefault.version));
     setChangelogForm(createBlankChangelog(firstDefault.version));
+    setSaveErrors([]);
+    setSaveWarnings([]);
     if (result.persisted) {
-      setSaveErrorKey(null);
-      showTransient(setSaveNoticeKey, saveTimerRef, 'reset-restored');
+      flashMessage(
+        setSaveNotice,
+        saveTimerRef,
+        isAr ? 'تمت استعادة البيانات الافتراضية الرسمية.' : 'Restored default official catalog data.'
+      );
     } else {
-      clearSaveNotice();
-      setSaveErrorKey('reset-memory-only');
+      setSaveNotice(null);
+      setSaveErrors([
+        isAr
+          ? 'استُعيدت البيانات مؤقتاً، لكن تعذّر مسح localStorage.'
+          : 'Defaults restored in memory, but localStorage could not be cleared.',
+      ]);
     }
   };
 
@@ -518,20 +1037,44 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
       setSelectedId(remaining.id);
     }
     if (result.persisted) {
-      setSaveErrorKey(null);
-      showTransient(setSaveNoticeKey, saveTimerRef, 'deleted');
+      setSaveErrors([]);
+      flashMessage(
+        setSaveNotice,
+        saveTimerRef,
+        isAr ? 'تم حذف العنصر من السجل المحلي.' : 'Item removed from local registry.'
+      );
     } else {
-      clearSaveNotice();
-      setSaveErrorKey('delete-memory-only');
+      setSaveNotice(null);
+      setSaveErrors([
+        isAr
+          ? 'حُذف العنصر مؤقتاً، لكن تعذّر الحفظ في localStorage.'
+          : 'Item removed in memory, but localStorage write failed.',
+      ]);
     }
   };
 
+  const inputCls =
+    'w-full bg-[#080D16] border border-[#F5F7FA]/15 px-3 py-2 text-xs sm:text-sm text-[#F5F7FA] placeholder:text-[#A9B7C6]/45 focus:outline-none focus:border-[#E8B84A]';
+  const monoInputCls =
+    'w-full bg-[#080D16] border border-[#F5F7FA]/15 px-3 py-2 text-xs font-mono text-[#F5F7FA] placeholder:text-[#A9B7C6]/40 focus:outline-none focus:border-[#E8B84A]';
+
   return (
     <main>
+      {/* Hidden JSON File Input */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".json,application/json"
+        onChange={handleImportFileSelected}
+        className="sr-only"
+        aria-hidden="true"
+        tabIndex={-1}
+      />
+
       {/* Header */}
       <section className="py-10 sm:py-14 border-b border-[#F5F7FA]/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 space-y-6">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-6">
             <div className="max-w-2xl">
               <p
                 className={`text-xs font-medium text-[#E8B84A] ${
@@ -541,29 +1084,29 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
                 {isAr ? 'لوحة إدارة التطبيقات والكتالوج' : 'App & Catalog Management Console'}
               </p>
               <h1 className="mt-2.5 text-2xl sm:text-3xl lg:text-4xl font-bold text-[#F5F7FA] leading-tight">
-                {isAr ? 'إدارة التطبيقات والمنتجات والتحديثات' : 'Manage Apps, Products & Updates'}
+                {isAr ? 'إدارة المنتجات والإصدارات والنسخ الاحتياطي' : 'Manage Products, Releases & JSON Backups'}
               </h1>
               <p className="mt-3 text-xs sm:text-sm text-[#A9B7C6] leading-relaxed">
                 {isAr
-                  ? 'تنبيه مهم: تُحفظ جميع التعديلات محلياً داخل هذا المتصفح فقط (localStorage: waddah_ai_products_v1). هذه اللوحة لا تعدّل مستودع GitHub مباشرة؛ لنشر التغييرات للجميع صدّر ملف JSON وحدّث src/data/products.ts يدوياً.'
-                  : 'Notice: All edits are saved locally in this browser only (localStorage: waddah_ai_products_v1). This console cannot modify the GitHub repository directly; export JSON and update src/data/products.ts manually to publish changes.'}
+                  ? 'تنبيه مهم: تُحفظ التعديلات محلياً داخل هذا المتصفح فقط (localStorage). لا توجد قاعدة بيانات أو خادم خلفي؛ للاحتفاظ بنسخة خارجية أو نقل البيانات بين الأجهزة استخدم تصدير/نسخ احتياطي JSON، وللنشر العام حدّث src/data/products.ts يدوياً.'
+                  : 'Notice: All edits are stored locally inside this browser/device only (localStorage). There is no backend database; use Export / Backup JSON to keep an external copy or transfer data between devices, and update src/data/products.ts manually to publish globally.'}
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
               <button
                 type="button"
-                onClick={handleAddNew}
-                className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold bg-[#E8B84A] text-[#080D16] hover:bg-[#F0C764] transition-colors cursor-pointer"
+                onClick={handleOpenNewForm}
+                className="inline-flex items-center gap-2 px-3.5 py-2.5 text-xs font-semibold bg-[#E8B84A] text-[#080D16] hover:bg-[#F0C764] transition-colors cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span>{isAr ? 'إضافة عنصر جديد' : 'Add New Item'}</span>
+                <span>{isAr ? 'إضافة منتج جديد' : 'Add Product'}</span>
               </button>
 
               <button
                 type="button"
                 onClick={exportJson}
-                className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold bg-[#123D63] text-[#F5F7FA] border border-[#E8B84A]/40 hover:border-[#E8B84A] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-3.5 py-2.5 text-xs font-semibold bg-[#123D63] text-[#F5F7FA] border border-[#E8B84A]/40 hover:border-[#E8B84A] transition-colors cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5 shrink-0 text-[#E8B84A]" aria-hidden="true" />
                 <span>{isAr ? 'تصدير JSON' : 'Export JSON'}</span>
@@ -571,16 +1114,34 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
 
               <button
                 type="button"
+                onClick={exportBackupJson}
+                className="inline-flex items-center gap-2 px-3.5 py-2.5 text-xs font-semibold bg-[#0E1522] text-[#F5F7FA] border border-[#E8B84A]/35 hover:border-[#E8B84A] transition-colors cursor-pointer"
+              >
+                <HardDriveDownload className="w-3.5 h-3.5 shrink-0 text-[#E8B84A]" aria-hidden="true" />
+                <span>{isAr ? 'نسخة احتياطية' : 'Backup JSON'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleTriggerImport}
+                className="inline-flex items-center gap-2 px-3.5 py-2.5 text-xs font-semibold bg-[#0E1522] text-[#F5F7FA] border border-[#F5F7FA]/25 hover:border-[#E8B84A] transition-colors cursor-pointer"
+              >
+                <Upload className="w-3.5 h-3.5 shrink-0 text-[#E8B84A]" aria-hidden="true" />
+                <span>{isAr ? 'استيراد / استعادة JSON' : 'Import / Restore'}</span>
+              </button>
+
+              <button
+                type="button"
                 onClick={() => setConfirmReset((prev) => !prev)}
-                className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-medium border border-[#F5F7FA]/20 text-[#A9B7C6] hover:text-[#F5F7FA] hover:border-[#E8B84A] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-3.5 py-2.5 text-xs font-medium border border-[#F5F7FA]/20 text-[#A9B7C6] hover:text-[#F5F7FA] hover:border-[#E8B84A] transition-colors cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span>{isAr ? 'إعادة الضبط للافتراضي' : 'Reset to Default'}</span>
+                <span>{isAr ? 'إعادة الضبط' : 'Reset'}</span>
               </button>
             </div>
           </div>
 
-          {/* Local status + Reset confirmation */}
+          {/* Local status bar */}
           <div className="flex flex-wrap items-center justify-between gap-4 text-xs border-t border-[#F5F7FA]/10 pt-4">
             <p className={`text-[#A9B7C6] ${isAr ? '' : 'font-mono'}`}>
               {isAr ? (
@@ -596,11 +1157,11 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
               <span className={hasLocalEdits ? 'text-[#E8B84A]' : 'text-[#A9B7C6]'}>
                 {hasLocalEdits
                   ? isAr
-                    ? 'توجد تعديلات محلية نشطة'
-                    : 'Local edits active'
+                    ? 'توجد تعديلات محلية نشطة (متصفحك الحالي فقط)'
+                    : 'Local edits active (this browser only)'
                   : isAr
-                  ? 'يعرض البيانات الافتراضية'
-                  : 'Using default data'}
+                  ? 'يعرض البيانات الافتراضية الرسمية'
+                  : 'Using official default data'}
               </span>
             </p>
 
@@ -613,6 +1174,335 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
             </button>
           </div>
 
+          {/* Collapsible Add New Product Panel */}
+          {showNewForm && (
+            <form
+              onSubmit={handleCreateProduct}
+              noValidate
+              className="border border-[#E8B84A]/50 bg-[#0E1522] p-5 space-y-4"
+            >
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="text-sm sm:text-base font-semibold text-[#F5F7FA]">
+                  {isAr ? 'إضافة منتج أو تطبيق جديد' : 'Create New Product or App'}
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setShowNewForm(false)}
+                  aria-label={isAr ? 'إغلاق' : 'Close'}
+                  className="text-[#A9B7C6] hover:text-[#F5F7FA] cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              {newFormError && (
+                <p role="alert" className="text-xs text-red-200 bg-[#1B1216] border border-red-400/40 px-3 py-2">
+                  {newFormError}
+                </p>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                <div>
+                  <label className="block text-xs text-[#A9B7C6] mb-1">
+                    {isAr ? 'المعرّف الفريد (id)*' : 'Unique ID*'}
+                  </label>
+                  <input
+                    type="text"
+                    dir="ltr"
+                    value={newForm.id}
+                    onChange={(e) => setNewForm((prev) => ({ ...prev, id: e.target.value }))}
+                    placeholder="my-app-ai"
+                    className={monoInputCls}
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs text-[#A9B7C6] mb-1">
+                    {isAr ? 'الاسم بالعربية*' : 'Arabic Name*'}
+                  </label>
+                  <input
+                    type="text"
+                    dir="rtl"
+                    value={newForm.nameAr}
+                    onChange={(e) => setNewForm((prev) => ({ ...prev, nameAr: e.target.value }))}
+                    className={inputCls}
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs text-[#A9B7C6] mb-1">
+                    {isAr ? 'الاسم بالإنجليزية*' : 'English Name*'}
+                  </label>
+                  <input
+                    type="text"
+                    dir="ltr"
+                    value={newForm.nameEn}
+                    onChange={(e) => setNewForm((prev) => ({ ...prev, nameEn: e.target.value }))}
+                    className={inputCls}
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs text-[#A9B7C6] mb-1">
+                    {isAr ? 'النوع' : 'Item Type'}
+                  </label>
+                  <select
+                    value={newForm.itemType}
+                    onChange={(e) => {
+                      const t = e.target.value as ItemType;
+                      setNewForm((prev) => ({
+                        ...prev,
+                        itemType: t,
+                        category: t === 'app' ? 'smart-education' : 'excel-sheets',
+                      }));
+                    }}
+                    className={inputCls}
+                  >
+                    <option value="app">{isAr ? 'تطبيق رسمي (app)' : 'Application (app)'}</option>
+                    <option value="service-product">
+                      {isAr ? 'منتج رقمي / خدمة (service-product)' : 'Digital Product / Service'}
+                    </option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs text-[#A9B7C6] mb-1">
+                    {isAr ? 'التصنيف' : 'Category'}
+                  </label>
+                  <select
+                    value={newForm.category}
+                    onChange={(e) =>
+                      setNewForm((prev) => ({
+                        ...prev,
+                        category: e.target.value as Exclude<ProductCategoryId, 'all'>,
+                      }))
+                    }
+                    className={inputCls}
+                  >
+                    {EDITABLE_CATEGORIES.map((cat) => (
+                      <option key={cat.id} value={cat.id}>
+                        {isAr ? cat.labelAr : cat.labelEn}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="block text-xs text-[#A9B7C6] mb-1">
+                      {isAr ? 'الإصدار*' : 'Version*'}
+                    </label>
+                    <input
+                      type="text"
+                      dir="ltr"
+                      value={newForm.version}
+                      onChange={(e) => setNewForm((prev) => ({ ...prev, version: e.target.value }))}
+                      placeholder="1.0.0"
+                      className={monoInputCls}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs text-[#A9B7C6] mb-1">
+                      {isAr ? 'الحالة' : 'Status'}
+                    </label>
+                    <select
+                      value={newForm.releaseStatus}
+                      onChange={(e) =>
+                        setNewForm((prev) => ({
+                          ...prev,
+                          releaseStatus: e.target.value as ReleaseStatus,
+                        }))
+                      }
+                      className={inputCls}
+                    >
+                      {(Object.keys(RELEASE_STATUS_META) as ReleaseStatus[]).map((status) => (
+                        <option key={status} value={status}>
+                          {isAr
+                            ? RELEASE_STATUS_META[status].labelAr
+                            : RELEASE_STATUS_META[status].labelEn}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                <button
+                  type="submit"
+                  className="px-4 py-2 text-xs font-semibold bg-[#E8B84A] text-[#080D16] hover:bg-[#F0C764] cursor-pointer"
+                >
+                  {isAr ? 'إنشاء وإضافة للكتالوج' : 'Create & Add'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowNewForm(false)}
+                  className="px-4 py-2 text-xs border border-[#F5F7FA]/20 text-[#A9B7C6] hover:text-[#F5F7FA] cursor-pointer"
+                >
+                  {isAr ? 'إلغاء' : 'Cancel'}
+                </button>
+              </div>
+            </form>
+          )}
+
+          {/* JSON Import Preview & Confirmation Panel */}
+          {importPreview && (
+            <div className="border border-[#E8B84A]/55 bg-[#0E1522] p-5 sm:p-6 space-y-5">
+              <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#F5F7FA]/10 pb-4">
+                <div className="flex items-start gap-3 min-w-0">
+                  <FileJson className="w-5 h-5 text-[#E8B84A] shrink-0 mt-0.5" aria-hidden="true" />
+                  <div className="min-w-0">
+                    <h2 className="text-sm sm:text-base font-semibold text-[#F5F7FA]">
+                      {isAr ? 'معاينة استيراد / استعادة JSON' : 'JSON Import / Restore Preview'}
+                    </h2>
+                    <p dir="ltr" className="text-xs font-mono text-[#A9B7C6] break-all mt-0.5">
+                      {importPreview.fileName}
+                      {importPreview.result.schemaVersion !== null
+                        ? ` · schemaVersion: ${importPreview.result.schemaVersion}`
+                        : ''}
+                      {importPreview.result.exportedAt
+                        ? ` · ${importPreview.result.exportedAt}`
+                        : ''}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setImportPreview(null)}
+                  className="inline-flex items-center gap-1.5 text-xs text-[#A9B7C6] hover:text-[#F5F7FA] cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                  <span>{isAr ? 'إلغاء' : 'Cancel'}</span>
+                </button>
+              </div>
+
+              {/* Summary Counts */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                <div className="border border-[#F5F7FA]/10 bg-[#080D16] p-3">
+                  <p className="text-[#A9B7C6]">{isAr ? 'إجمالي بالملف' : 'Total in File'}</p>
+                  <p dir="ltr" className="mt-1 font-mono text-lg font-bold text-[#F5F7FA] tabular-nums">
+                    {importPreview.result.totalInFile}
+                  </p>
+                </div>
+                <div className="border border-[#E8B84A]/30 bg-[#080D16] p-3">
+                  <p className="text-[#A9B7C6]">{isAr ? 'عناصر جديدة' : 'New'}</p>
+                  <p dir="ltr" className="mt-1 font-mono text-lg font-bold text-[#E8B84A] tabular-nums">
+                    {importPreview.result.newCount}
+                  </p>
+                </div>
+                <div className="border border-[#123D63] bg-[#080D16] p-3">
+                  <p className="text-[#A9B7C6]">{isAr ? 'سيتم تحديثها' : 'Updated'}</p>
+                  <p dir="ltr" className="mt-1 font-mono text-lg font-bold text-[#F5F7FA] tabular-nums">
+                    {importPreview.result.updatedCount}
+                  </p>
+                </div>
+                <div className="border border-red-400/35 bg-[#080D16] p-3">
+                  <p className="text-[#A9B7C6]">{isAr ? 'مرفوضة' : 'Rejected'}</p>
+                  <p
+                    dir="ltr"
+                    className={`mt-1 font-mono text-lg font-bold tabular-nums ${
+                      importPreview.result.rejectedCount > 0 ? 'text-red-300' : 'text-[#A9B7C6]'
+                    }`}
+                  >
+                    {importPreview.result.rejectedCount}
+                  </p>
+                </div>
+              </div>
+
+              {/* Blocking Errors */}
+              {importPreview.result.errors.length > 0 && (
+                <div role="alert" className="border border-red-400/50 bg-[#1B1216] p-4 space-y-2">
+                  <p className="text-xs font-semibold text-red-200">
+                    {isAr
+                      ? `تم حظر الاستيراد بسبب ${importPreview.result.errors.length} خطأ (لم تتغير بياناتك الحالية):`
+                      : `Import blocked by ${importPreview.result.errors.length} error(s) (your current data is untouched):`}
+                  </p>
+                  <ul className="list-disc list-inside text-xs text-red-200/90 space-y-1 max-h-48 overflow-y-auto">
+                    {importPreview.result.errors.map((err, i) => (
+                      <li key={i}>{isAr ? err.messageAr : err.messageEn}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {/* Non-blocking Warnings */}
+              {importPreview.result.warnings.length > 0 && (
+                <div className="border border-[#E8B84A]/40 bg-[#080D16] p-4 space-y-2">
+                  <p className="text-xs font-semibold text-[#E8B84A] flex items-center gap-1.5">
+                    <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>
+                      {isAr
+                        ? `تنبيهات غير معطّلة (${importPreview.result.warnings.length}):`
+                        : `Non-blocking warnings (${importPreview.result.warnings.length}):`}
+                    </span>
+                  </p>
+                  <ul className="list-disc list-inside text-xs text-[#A9B7C6] space-y-1 max-h-36 overflow-y-auto">
+                    {importPreview.result.warnings.map((w, i) => (
+                      <li key={i}>{isAr ? w.messageAr : w.messageEn}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {/* Apply Actions */}
+              {importPreview.result.canApply && (
+                <div className="space-y-4 pt-2 border-t border-[#F5F7FA]/10">
+                  {importPreview.confirmingReplace ? (
+                    <div className="border border-red-400/50 bg-[#1B1216] p-4 space-y-3">
+                      <p className="text-xs sm:text-sm font-semibold text-red-200">
+                        {isAr
+                          ? 'تحذير نهائي قبل الاستبدال الكامل: سيؤدي ذلك إلى مسح جميع التعديلات والمنتجات المحلية غير الموجودة في هذا الملف واستبدالها بمحتوى الملف فقط. هل تريد المتابعة؟'
+                          : 'Final warning before full replace: This will overwrite ALL local products and edits with the contents of this file only. Continue?'}
+                      </p>
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <button
+                          type="button"
+                          onClick={() => handleApplyImport('replace')}
+                          className="px-4 py-2 text-xs font-semibold bg-red-500 text-white hover:bg-red-600 cursor-pointer"
+                        >
+                          {isAr ? 'نعم، استبدل الكل الآن' : 'Yes, Replace Everything'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setImportPreview((prev) =>
+                              prev ? { ...prev, confirmingReplace: false } : null
+                            )
+                          }
+                          className="px-4 py-2 text-xs border border-[#F5F7FA]/25 text-[#F5F7FA] cursor-pointer"
+                        >
+                          {isAr ? 'تراجع' : 'Go Back'}
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex flex-wrap items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() => handleApplyImport('merge')}
+                        className="px-4 py-2.5 text-xs font-semibold bg-[#E8B84A] text-[#080D16] hover:bg-[#F0C764] cursor-pointer"
+                      >
+                        {isAr
+                          ? `دمج البيانات (${importPreview.result.newCount} جديد + ${importPreview.result.updatedCount} محدّث)`
+                          : `Merge (${importPreview.result.newCount} New + ${importPreview.result.updatedCount} Updated)`}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleApplyImport('replace')}
+                        className="px-4 py-2.5 text-xs font-semibold border border-red-400/50 text-red-200 hover:bg-red-500/15 cursor-pointer"
+                      >
+                        {isAr ? 'استبدال كل البيانات المحلية' : 'Replace All Local Data'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setImportPreview(null)}
+                        className="px-4 py-2.5 text-xs border border-[#F5F7FA]/20 text-[#A9B7C6] hover:text-[#F5F7FA] cursor-pointer"
+                      >
+                        {isAr ? 'إلغاء' : 'Cancel'}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Reset Confirmation */}
           {confirmReset && (
             <div className="border border-[#E8B84A]/50 bg-[#0E1522] p-4 flex flex-wrap items-center justify-between gap-4">
               <p className="text-xs sm:text-sm text-[#F5F7FA]">
@@ -639,15 +1529,36 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
             </div>
           )}
 
-          {(saveError || storageError) && (
+          {/* Alerts / Warnings / Success */}
+          {(saveErrors.length > 0 || storageError) && (
             <div
               role="alert"
-              className="border border-red-400/50 bg-[#1B1216] px-4 py-3 text-xs sm:text-sm text-red-200 leading-relaxed"
+              className="border border-red-400/50 bg-[#1B1216] px-4 py-3 text-xs sm:text-sm text-red-200 space-y-1"
             >
-              {saveError ||
-                (isAr
-                  ? 'تنبيه تخزين: تعذّر الوصول الكامل إلى localStorage في هذا المتصفح.'
-                  : 'Storage warning: browser localStorage access is currently unavailable.')}
+              {saveErrors.length > 0 ? (
+                <ul className="list-disc list-inside space-y-1">
+                  {saveErrors.map((err, i) => (
+                    <li key={i}>{err}</li>
+                  ))}
+                </ul>
+              ) : (
+                <p>
+                  {isAr
+                    ? 'تنبيه تخزين: تعذّر الوصول الكامل إلى localStorage في هذا المتصفح.'
+                    : 'Storage warning: browser localStorage access is currently unavailable.'}
+                </p>
+              )}
+            </div>
+          )}
+
+          {saveWarnings.length > 0 && (
+            <div className="border border-[#E8B84A]/40 bg-[#0E1522] px-4 py-3 text-xs text-[#E8B84A] space-y-1">
+              {saveWarnings.map((w, i) => (
+                <p key={i} className="flex items-center gap-2">
+                  <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>{w}</span>
+                </p>
+              ))}
             </div>
           )}
 
@@ -667,7 +1578,36 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
       <section className="py-10 sm:py-14 bg-[#0A101B]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Sidebar List */}
-          <aside className="lg:col-span-4 space-y-4">
+          <aside className="lg:col-span-4 space-y-3">
+            {/* Search Box */}
+            <div className="relative">
+              <Search
+                className="w-4 h-4 text-[#A9B7C6] absolute top-1/2 -translate-y-1/2 start-3 pointer-events-none"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder={
+                  isAr ? 'ابحث بالاسم أو المعرّف (ID) أو الإصدار...' : 'Search by name, ID, or version...'
+                }
+                aria-label={isAr ? 'بحث في المنتجات' : 'Search products'}
+                className="w-full bg-[#0E1522] border border-[#F5F7FA]/15 ps-9 pe-8 py-2.5 text-xs text-[#F5F7FA] placeholder:text-[#A9B7C6]/60 focus:outline-none focus:border-[#E8B84A]"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  aria-label={isAr ? 'مسح البحث' : 'Clear search'}
+                  className="absolute top-1/2 -translate-y-1/2 end-2.5 text-[#A9B7C6] hover:text-[#F5F7FA] cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+
+            {/* Filter Tabs */}
             <div className="grid grid-cols-3 border border-[#F5F7FA]/15 bg-[#0E1522] p-0.5 text-[11px] sm:text-xs font-medium">
               {(
                 [
@@ -695,11 +1635,23 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
               ))}
             </div>
 
-            <div className="border border-[#F5F7FA]/10 bg-[#0E1522] divide-y divide-[#F5F7FA]/10 max-h-[60vh] lg:max-h-[75vh] overflow-y-auto">
+            {/* List */}
+            <div className="border border-[#F5F7FA]/10 bg-[#0E1522] divide-y divide-[#F5F7FA]/10 max-h-[55vh] lg:max-h-[75vh] overflow-y-auto">
               {visibleItems.length === 0 ? (
-                <p className="p-4 text-xs text-[#A9B7C6] text-center">
-                  {isAr ? 'لا توجد عناصر ضمن هذا التصنيف.' : 'No items in this filter.'}
-                </p>
+                <div className="p-5 text-center space-y-2">
+                  <p className="text-xs text-[#A9B7C6]">
+                    {isAr ? 'لا توجد نتائج مطابقة.' : 'No matching items.'}
+                  </p>
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery('')}
+                      className="text-xs text-[#E8B84A] hover:underline cursor-pointer"
+                    >
+                      {isAr ? 'مسح البحث' : 'Clear search'}
+                    </button>
+                  )}
+                </div>
               ) : (
                 visibleItems.map((item) => {
                   const active = selectedItem?.id === item.id;
@@ -709,7 +1661,8 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
                       type="button"
                       onClick={() => {
                         setSelectedId(item.id);
-                        setSaveErrorKey(null);
+                        setSaveErrors([]);
+                        setSaveWarnings([]);
                       }}
                       className={`w-full text-start p-3.5 flex items-center gap-3 transition-colors cursor-pointer ${
                         active
@@ -722,15 +1675,9 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
                         <p className="text-sm font-medium text-[#F5F7FA] truncate">
                           {isAr ? item.displayTitleAr : item.displayTitleEn}
                         </p>
-                        <p className={`text-[11px] text-[#A9B7C6] truncate ${isAr ? '' : 'font-mono'}`}>
-                          {item.itemType === 'app'
-                            ? isAr
-                              ? 'تطبيق'
-                              : 'app'
-                            : isAr
-                            ? 'منتج رقمي / خدمة'
-                            : 'service-product'}{' '}
-                          · <span dir="ltr" className="font-mono">v{item.version}</span>
+                        <p className="text-[11px] text-[#A9B7C6] truncate">
+                          <span dir="ltr" className="font-mono">{item.id}</span> ·{' '}
+                          <span dir="ltr" className="font-mono">v{item.version}</span>
                         </p>
                       </div>
                     </button>
@@ -740,9 +1687,10 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
             </div>
           </aside>
 
-          {/* Active Item Form */}
+          {/* Active Item Forms */}
           {selectedItem && (
             <div className="lg:col-span-8 space-y-8 min-w-0">
+              {/* 1. Product Editor Form */}
               <form
                 onSubmit={handleSave}
                 noValidate
@@ -849,7 +1797,7 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
                           };
                         });
                       }}
-                      className="w-full bg-[#080D16] border border-[#F5F7FA]/15 px-3 py-2 text-sm text-[#F5F7FA] focus:outline-none focus:border-[#E8B84A]"
+                      className={inputCls}
                     >
                       <option value="app">{isAr ? 'تطبيق رسمي (app)' : 'Application (app)'}</option>
                       <option value="service-product">
@@ -872,7 +1820,7 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
                           category: e.target.value as Exclude<ProductCategoryId, 'all'>,
                         }))
                       }
-                      className="w-full bg-[#080D16] border border-[#F5F7FA]/15 px-3 py-2 text-sm text-[#F5F7FA] focus:outline-none focus:border-[#E8B84A]"
+                      className={inputCls}
                     >
                       {EDITABLE_CATEGORIES.map((cat) => (
                         <option key={cat.id} value={cat.id}>
@@ -894,7 +1842,7 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
                           releaseStatus: e.target.value as ReleaseStatus,
                         }))
                       }
-                      className="w-full bg-[#080D16] border border-[#F5F7FA]/15 px-3 py-2 text-sm text-[#F5F7FA] focus:outline-none focus:border-[#E8B84A]"
+                      className={inputCls}
                     >
                       {(Object.keys(RELEASE_STATUS_META) as ReleaseStatus[]).map((status) => (
                         <option key={status} value={status}>
@@ -915,10 +1863,8 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
                         type="text"
                         dir="ltr"
                         value={form.version}
-                        onChange={(e) =>
-                          setForm((prev) => ({ ...prev, version: e.target.value }))
-                        }
-                        className="w-full bg-[#080D16] border border-[#F5F7FA]/15 px-3 py-2 text-sm font-mono text-[#F5F7FA] focus:outline-none focus:border-[#E8B84A]"
+                        onChange={(e) => setForm((prev) => ({ ...prev, version: e.target.value }))}
+                        className={monoInputCls}
                       />
                     </div>
                     <div>
@@ -932,7 +1878,7 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
                         onChange={(e) =>
                           setForm((prev) => ({ ...prev, lastUpdated: e.target.value }))
                         }
-                        className="w-full bg-[#080D16] border border-[#F5F7FA]/15 px-2.5 py-2 text-xs font-mono text-[#F5F7FA] focus:outline-none focus:border-[#E8B84A]"
+                        className={monoInputCls}
                       />
                     </div>
                   </div>
@@ -949,7 +1895,7 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
                       dir="rtl"
                       value={form.nameAr}
                       onChange={(e) => setForm((prev) => ({ ...prev, nameAr: e.target.value }))}
-                      className="w-full bg-[#080D16] border border-[#F5F7FA]/15 px-3 py-2 text-sm text-[#F5F7FA] focus:outline-none focus:border-[#E8B84A]"
+                      className={inputCls}
                     />
                   </div>
                   <div>
@@ -961,7 +1907,7 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
                       dir="ltr"
                       value={form.nameEn}
                       onChange={(e) => setForm((prev) => ({ ...prev, nameEn: e.target.value }))}
-                      className="w-full bg-[#080D16] border border-[#F5F7FA]/15 px-3 py-2 text-sm text-[#F5F7FA] focus:outline-none focus:border-[#E8B84A]"
+                      className={inputCls}
                     />
                   </div>
                   <div>
@@ -975,7 +1921,7 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
                       onChange={(e) =>
                         setForm((prev) => ({ ...prev, displayTitleAr: e.target.value }))
                       }
-                      className="w-full bg-[#080D16] border border-[#F5F7FA]/15 px-3 py-2 text-sm text-[#F5F7FA] focus:outline-none focus:border-[#E8B84A]"
+                      className={inputCls}
                     />
                   </div>
                   <div>
@@ -989,7 +1935,7 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
                       onChange={(e) =>
                         setForm((prev) => ({ ...prev, displayTitleEn: e.target.value }))
                       }
-                      className="w-full bg-[#080D16] border border-[#F5F7FA]/15 px-3 py-2 text-sm text-[#F5F7FA] focus:outline-none focus:border-[#E8B84A]"
+                      className={inputCls}
                     />
                   </div>
                 </div>
@@ -1008,7 +1954,7 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
                         onChange={(e) =>
                           setForm((prev) => ({ ...prev, shortDescAr: e.target.value }))
                         }
-                        className="w-full bg-[#080D16] border border-[#F5F7FA]/15 px-3 py-2 text-sm text-[#F5F7FA] focus:outline-none focus:border-[#E8B84A]"
+                        className={inputCls}
                       />
                     </div>
                     <div>
@@ -1022,24 +1968,23 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
                         onChange={(e) =>
                           setForm((prev) => ({ ...prev, shortDescEn: e.target.value }))
                         }
-                        className="w-full bg-[#080D16] border border-[#F5F7FA]/15 px-3 py-2 text-sm text-[#F5F7FA] focus:outline-none focus:border-[#E8B84A]"
+                        className={inputCls}
                       />
                     </div>
                   </div>
-
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-xs font-medium text-[#A9B7C6] mb-1.5">
                         {isAr ? 'وصف تفصيلي (عربي)' : 'Full Description (AR)'}
                       </label>
                       <textarea
-                        rows={4}
+                        rows={3}
                         dir="rtl"
                         value={form.fullDescriptionAr}
                         onChange={(e) =>
                           setForm((prev) => ({ ...prev, fullDescriptionAr: e.target.value }))
                         }
-                        className="w-full bg-[#080D16] border border-[#F5F7FA]/15 px-3 py-2 text-sm text-[#F5F7FA] focus:outline-none focus:border-[#E8B84A]"
+                        className={inputCls}
                       />
                     </div>
                     <div>
@@ -1047,13 +1992,13 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
                         {isAr ? 'وصف تفصيلي (إنجليزي)' : 'Full Description (EN)'}
                       </label>
                       <textarea
-                        rows={4}
+                        rows={3}
                         dir="ltr"
                         value={form.fullDescriptionEn}
                         onChange={(e) =>
                           setForm((prev) => ({ ...prev, fullDescriptionEn: e.target.value }))
                         }
-                        className="w-full bg-[#080D16] border border-[#F5F7FA]/15 px-3 py-2 text-sm text-[#F5F7FA] focus:outline-none focus:border-[#E8B84A]"
+                        className={inputCls}
                       />
                     </div>
                   </div>
@@ -1066,13 +2011,13 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
                       {isAr ? 'المزايا بالعربية (ميزة لكل سطر)' : 'Features AR (one per line)'}
                     </label>
                     <textarea
-                      rows={4}
+                      rows={3}
                       dir="rtl"
                       value={form.featuresArText}
                       onChange={(e) =>
                         setForm((prev) => ({ ...prev, featuresArText: e.target.value }))
                       }
-                      className="w-full bg-[#080D16] border border-[#F5F7FA]/15 px-3 py-2 text-xs sm:text-sm text-[#F5F7FA] focus:outline-none focus:border-[#E8B84A]"
+                      className={inputCls}
                     />
                   </div>
                   <div>
@@ -1080,31 +2025,31 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
                       {isAr ? 'المزايا بالإنجليزية (ميزة لكل سطر)' : 'Features EN (one per line)'}
                     </label>
                     <textarea
-                      rows={4}
+                      rows={3}
                       dir="ltr"
                       value={form.featuresEnText}
                       onChange={(e) =>
                         setForm((prev) => ({ ...prev, featuresEnText: e.target.value }))
                       }
-                      className="w-full bg-[#080D16] border border-[#F5F7FA]/15 px-3 py-2 text-xs sm:text-sm text-[#F5F7FA] focus:outline-none focus:border-[#E8B84A]"
+                      className={inputCls}
                     />
                   </div>
                 </div>
 
-                {/* Icon & URLs */}
+                {/* Icon & Official URLs */}
                 <div className="space-y-4 pt-4 border-t border-[#F5F7FA]/10">
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div className="sm:col-span-2">
                       <label className="block text-xs font-medium text-[#A9B7C6] mb-1.5">
-                        {isAr ? 'رابط الأيقونة الرسمية (iconUrl)' : 'Official Icon URL (iconUrl)'}
+                        {isAr ? 'رابط الأيقونة (iconUrl)' : 'Official Icon URL (iconUrl)'}
                       </label>
                       <input
                         type="text"
                         dir="ltr"
                         value={form.iconUrl}
                         onChange={(e) => setForm((prev) => ({ ...prev, iconUrl: e.target.value }))}
-                        placeholder="./brand-assets/png/waddah-ai-icon-192.png"
-                        className="w-full bg-[#080D16] border border-[#F5F7FA]/15 px-3 py-2 text-xs font-mono text-[#F5F7FA] placeholder:text-[#A9B7C6]/50 focus:outline-none focus:border-[#E8B84A]"
+                        placeholder="./app-icons/..."
+                        className={monoInputCls}
                       />
                     </div>
                     <div>
@@ -1115,15 +2060,15 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
                         type="text"
                         value={form.iconText}
                         onChange={(e) => setForm((prev) => ({ ...prev, iconText: e.target.value }))}
-                        className="w-full bg-[#080D16] border border-[#F5F7FA]/15 px-3 py-2 text-sm text-[#F5F7FA] focus:outline-none focus:border-[#E8B84A]"
+                        className={inputCls}
                       />
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-xs font-medium text-[#A9B7C6] mb-1.5">
-                        {isAr ? 'رابط الويب (فارغ = null)' : 'Web URL (empty = null)'}
+                        {isAr ? 'رابط الويب (فارغ = غير متاح)' : 'Web URL (empty = unavailable)'}
                       </label>
                       <input
                         type="url"
@@ -1133,12 +2078,12 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
                           setForm((prev) => ({ ...prev, webLaunchUrl: e.target.value }))
                         }
                         placeholder="https://..."
-                        className="w-full bg-[#080D16] border border-[#F5F7FA]/15 px-3 py-2 text-xs font-mono text-[#F5F7FA] placeholder:text-[#A9B7C6]/40 focus:outline-none focus:border-[#E8B84A]"
+                        className={monoInputCls}
                       />
                     </div>
                     <div>
                       <label className="block text-xs font-medium text-[#A9B7C6] mb-1.5">
-                        {isAr ? 'رابط Google Play (فارغ = null)' : 'Google Play URL (empty = null)'}
+                        {isAr ? 'رابط Google Play الرسمي' : 'Official Google Play URL'}
                       </label>
                       <input
                         type="url"
@@ -1147,30 +2092,473 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
                         onChange={(e) =>
                           setForm((prev) => ({ ...prev, googlePlayUrl: e.target.value }))
                         }
-                        placeholder="https://play.google.com/..."
-                        className="w-full bg-[#080D16] border border-[#F5F7FA]/15 px-3 py-2 text-xs font-mono text-[#F5F7FA] placeholder:text-[#A9B7C6]/40 focus:outline-none focus:border-[#E8B84A]"
+                        placeholder="https://play.google.com/store/apps/..."
+                        className={monoInputCls}
                       />
                     </div>
                     <div>
                       <label className="block text-xs font-medium text-[#A9B7C6] mb-1.5">
-                        {isAr ? 'رابط APK / التحميل (فارغ = null)' : 'APK / Download URL (empty = null)'}
+                        {isAr ? 'رابط APK المباشر (./ أو https://)' : 'Direct APK URL (./ or https://)'}
                       </label>
                       <input
-                        type="url"
+                        type="text"
                         dir="ltr"
                         value={form.apkDownloadUrl}
                         onChange={(e) =>
                           setForm((prev) => ({ ...prev, apkDownloadUrl: e.target.value }))
                         }
                         placeholder="https://..."
-                        className="w-full bg-[#080D16] border border-[#F5F7FA]/15 px-3 py-2 text-xs font-mono text-[#F5F7FA] placeholder:text-[#A9B7C6]/40 focus:outline-none focus:border-[#E8B84A]"
+                        className={monoInputCls}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-[#A9B7C6] mb-1.5">
+                        {isAr
+                          ? 'رابط تحميل المنتج الرقمي (digitalDownloadUrl)'
+                          : 'Digital Download URL'}
+                      </label>
+                      <input
+                        type="text"
+                        dir="ltr"
+                        value={form.digitalDownloadUrl}
+                        onChange={(e) =>
+                          setForm((prev) => ({ ...prev, digitalDownloadUrl: e.target.value }))
+                        }
+                        placeholder="https://..."
+                        className={monoInputCls}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Optional Phase 8.2 Release Metadata */}
+                <div className="space-y-4 pt-4 border-t border-[#F5F7FA]/10">
+                  <div className="flex items-center gap-2">
+                    <Layers className="w-4 h-4 text-[#E8B84A] shrink-0" aria-hidden="true" />
+                    <h3 className="text-xs sm:text-sm font-semibold text-[#F5F7FA]">
+                      {isAr
+                        ? 'بيانات الإصدار الاختيارية (تُترك فارغة إن لم تتوفر فعلياً)'
+                        : 'Optional Release Metadata (leave empty if not actually verified)'}
+                    </h3>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div>
+                      <label className="block text-xs text-[#A9B7C6] mb-1.5">
+                        {isAr ? 'القناة (channel)' : 'Channel'}
+                      </label>
+                      <select
+                        value={form.channel}
+                        onChange={(e) =>
+                          setForm((prev) => ({
+                            ...prev,
+                            channel: e.target.value as '' | ReleaseChannel,
+                          }))
+                        }
+                        className={inputCls}
+                      >
+                        <option value="">{isAr ? 'غير محدد' : 'Unspecified'}</option>
+                        {CHANNEL_OPTIONS.map((ch) => (
+                          <option key={ch} value={ch}>
+                            {isAr
+                              ? RELEASE_CHANNEL_META[ch].labelAr
+                              : RELEASE_CHANNEL_META[ch].labelEn}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs text-[#A9B7C6] mb-1.5">
+                        {isAr ? 'رقم البناء (versionCode)' : 'versionCode'}
+                      </label>
+                      <input
+                        type="number"
+                        min={1}
+                        step={1}
+                        dir="ltr"
+                        value={form.versionCode}
+                        onChange={(e) =>
+                          setForm((prev) => ({ ...prev, versionCode: e.target.value }))
+                        }
+                        placeholder={isAr ? 'فارغ' : 'Empty'}
+                        className={monoInputCls}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs text-[#A9B7C6] mb-1.5">
+                        {isAr ? 'الحجم بالميجابايت (fileSizeMb)' : 'fileSizeMb'}
+                      </label>
+                      <input
+                        type="number"
+                        min={0.01}
+                        step="any"
+                        dir="ltr"
+                        value={form.fileSizeMb}
+                        onChange={(e) =>
+                          setForm((prev) => ({ ...prev, fileSizeMb: e.target.value }))
+                        }
+                        placeholder={isAr ? 'فارغ' : 'Empty'}
+                        className={monoInputCls}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs text-[#A9B7C6] mb-1.5">
+                        {isAr ? 'الحد الأدنى لأندرويد' : 'minAndroid'}
+                      </label>
+                      <input
+                        type="text"
+                        dir="ltr"
+                        value={form.minAndroid}
+                        onChange={(e) =>
+                          setForm((prev) => ({ ...prev, minAndroid: e.target.value }))
+                        }
+                        placeholder="Android 8.0+"
+                        className={monoInputCls}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs text-[#A9B7C6] mb-1.5">
+                        {isAr ? 'بصمة التحقق (SHA-256 — 64 محرف hex)' : 'SHA-256 (64 hex chars)'}
+                      </label>
+                      <input
+                        type="text"
+                        dir="ltr"
+                        value={form.sha256}
+                        onChange={(e) => setForm((prev) => ({ ...prev, sha256: e.target.value }))}
+                        placeholder={isAr ? 'اتركه فارغاً إن لم يتوفر' : 'Leave blank if unavailable'}
+                        className={monoInputCls}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs text-[#A9B7C6] mb-1.5">
+                        {isAr ? 'ملاحظة المصدر (sourceNote)' : 'Source Note'}
+                      </label>
+                      <input
+                        type="text"
+                        value={form.sourceNote}
+                        onChange={(e) =>
+                          setForm((prev) => ({ ...prev, sourceNote: e.target.value }))
+                        }
+                        className={inputCls}
                       />
                     </div>
                   </div>
                 </div>
               </form>
 
-              {/* Add Changelog Entry Form + Existing Entries */}
+              {/* 2. Release Archive Management (releases[]) */}
+              <div className="border border-[#F5F7FA]/10 bg-[#0E1522] p-5 sm:p-7 space-y-6">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <Archive className="w-4 h-4 text-[#E8B84A] shrink-0" aria-hidden="true" />
+                    <h3 className="text-base font-semibold text-[#F5F7FA]">
+                      {isAr ? 'إدارة أرشيف الإصدارات (releases[])' : 'Release Archive Management (releases[])'}
+                    </h3>
+                  </div>
+                  <p className="text-xs text-[#A9B7C6]">
+                    {isAr
+                      ? 'صيغة AAB مخصصة للرفع إلى Google Play Console فقط وليست للتثبيت المباشر على الهاتف؛ صيغة APK مخصصة للتثبيت المباشر.'
+                      : 'AAB files are for Google Play Console upload only (not direct install); APK files are for direct installation.'}
+                  </p>
+                </div>
+
+                {releaseErrors.length > 0 && (
+                  <div role="alert" className="border border-red-400/50 bg-[#1B1216] px-3.5 py-2.5 text-xs text-red-200 space-y-1">
+                    {releaseErrors.map((err, i) => (
+                      <p key={i}>{err}</p>
+                    ))}
+                  </div>
+                )}
+
+                {releaseNotice && (
+                  <p role="status" className="text-xs text-[#E8B84A] flex items-center gap-1.5">
+                    <Check className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>{releaseNotice}</span>
+                  </p>
+                )}
+
+                <form onSubmit={handleAddRelease} noValidate className="space-y-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                    <div>
+                      <label className="block text-xs text-[#A9B7C6] mb-1">
+                        {isAr ? 'الإصدار (SemVer)*' : 'Version (SemVer)*'}
+                      </label>
+                      <input
+                        type="text"
+                        dir="ltr"
+                        value={releaseForm.version}
+                        onChange={(e) =>
+                          setReleaseForm((prev) => ({ ...prev, version: e.target.value }))
+                        }
+                        placeholder="1.1.0"
+                        className={monoInputCls}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs text-[#A9B7C6] mb-1">
+                        {isAr ? 'التاريخ*' : 'Date*'}
+                      </label>
+                      <input
+                        type="date"
+                        dir="ltr"
+                        value={releaseForm.date}
+                        onChange={(e) =>
+                          setReleaseForm((prev) => ({ ...prev, date: e.target.value }))
+                        }
+                        className={monoInputCls}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs text-[#A9B7C6] mb-1">
+                        {isAr ? 'القناة' : 'Channel'}
+                      </label>
+                      <select
+                        value={releaseForm.channel}
+                        onChange={(e) =>
+                          setReleaseForm((prev) => ({
+                            ...prev,
+                            channel: e.target.value as '' | ReleaseChannel,
+                          }))
+                        }
+                        className={inputCls}
+                      >
+                        <option value="">{isAr ? 'غير محدد' : 'Unspecified'}</option>
+                        {CHANNEL_OPTIONS.map((ch) => (
+                          <option key={ch} value={ch}>
+                            {isAr
+                              ? RELEASE_CHANNEL_META[ch].labelAr
+                              : RELEASE_CHANNEL_META[ch].labelEn}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs text-[#A9B7C6] mb-1">
+                        {isAr ? 'الصيغة (fileFormat)' : 'Format'}
+                      </label>
+                      <select
+                        value={releaseForm.fileFormat}
+                        onChange={(e) =>
+                          setReleaseForm((prev) => ({
+                            ...prev,
+                            fileFormat: e.target.value as '' | ReleaseFileFormat,
+                          }))
+                        }
+                        className={inputCls}
+                      >
+                        <option value="">{isAr ? 'غير محدد' : 'Unspecified'}</option>
+                        {FILE_FORMAT_OPTIONS.map((fmt) => (
+                          <option key={fmt} value={fmt}>
+                            {fmt}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                      <label className="block text-xs text-[#A9B7C6] mb-1">
+                        {isAr ? 'رابط التنزيل (اختياري)' : 'Download URL (optional)'}
+                      </label>
+                      <input
+                        type="text"
+                        dir="ltr"
+                        value={releaseForm.downloadUrl}
+                        onChange={(e) =>
+                          setReleaseForm((prev) => ({ ...prev, downloadUrl: e.target.value }))
+                        }
+                        placeholder="https://..."
+                        className={monoInputCls}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs text-[#A9B7C6] mb-1">
+                        {isAr ? 'بصمة SHA-256 (اختياري)' : 'SHA-256 (optional)'}
+                      </label>
+                      <input
+                        type="text"
+                        dir="ltr"
+                        value={releaseForm.sha256}
+                        onChange={(e) =>
+                          setReleaseForm((prev) => ({ ...prev, sha256: e.target.value }))
+                        }
+                        placeholder={isAr ? '64 محرف hex' : '64 hex chars'}
+                        className={monoInputCls}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                    <div>
+                      <label className="block text-xs text-[#A9B7C6] mb-1">
+                        {isAr ? 'الحجم (MB)' : 'Size (MB)'}
+                      </label>
+                      <input
+                        type="number"
+                        min={0.01}
+                        step="any"
+                        dir="ltr"
+                        value={releaseForm.fileSizeMb}
+                        onChange={(e) =>
+                          setReleaseForm((prev) => ({ ...prev, fileSizeMb: e.target.value }))
+                        }
+                        className={monoInputCls}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs text-[#A9B7C6] mb-1">
+                        {isAr ? 'الحد الأدنى لأندرويد' : 'minAndroid'}
+                      </label>
+                      <input
+                        type="text"
+                        dir="ltr"
+                        value={releaseForm.minAndroid}
+                        onChange={(e) =>
+                          setReleaseForm((prev) => ({ ...prev, minAndroid: e.target.value }))
+                        }
+                        placeholder="Android 8.0+"
+                        className={monoInputCls}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs text-[#A9B7C6] mb-1">
+                        {isAr ? 'رقم البناء (versionCode)' : 'versionCode'}
+                      </label>
+                      <input
+                        type="number"
+                        min={1}
+                        step={1}
+                        dir="ltr"
+                        value={releaseForm.versionCode}
+                        onChange={(e) =>
+                          setReleaseForm((prev) => ({ ...prev, versionCode: e.target.value }))
+                        }
+                        className={monoInputCls}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                      <label className="block text-xs text-[#A9B7C6] mb-1">
+                        {isAr ? 'ملاحظات عربية (سطر لكل بند)' : 'Arabic Notes (one per line)'}
+                      </label>
+                      <textarea
+                        rows={2}
+                        dir="rtl"
+                        value={releaseForm.notesArText}
+                        onChange={(e) =>
+                          setReleaseForm((prev) => ({ ...prev, notesArText: e.target.value }))
+                        }
+                        className={inputCls}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs text-[#A9B7C6] mb-1">
+                        {isAr ? 'ملاحظات إنجليزية (سطر لكل بند)' : 'English Notes (one per line)'}
+                      </label>
+                      <textarea
+                        rows={2}
+                        dir="ltr"
+                        value={releaseForm.notesEnText}
+                        onChange={(e) =>
+                          setReleaseForm((prev) => ({ ...prev, notesEnText: e.target.value }))
+                        }
+                        className={inputCls}
+                      />
+                    </div>
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold bg-[#123D63] text-[#F5F7FA] border border-[#E8B84A]/40 hover:border-[#E8B84A] transition-colors cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5 shrink-0 text-[#E8B84A]" aria-hidden="true" />
+                    <span>{isAr ? 'إضافة إصدار للأرشيف' : 'Add Release to Archive'}</span>
+                  </button>
+                </form>
+
+                {/* Existing Releases List */}
+                {(selectedItem.releases?.length ?? 0) > 0 && (
+                  <ul className="divide-y divide-[#F5F7FA]/10 border-t border-[#F5F7FA]/10 pt-4 space-y-3 text-xs">
+                    {selectedItem.releases!.map((rel, idx) => {
+                      const chLabel = formatReleaseChannel(rel.channel, lang);
+                      const sizeLabel = formatFileSize(rel.fileSizeMb, lang);
+                      return (
+                        <li key={`${rel.version}-${rel.date}-${idx}`} className="pt-3 first:pt-0 space-y-1.5">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span dir="ltr" className="font-mono font-semibold text-[#E8B84A]">
+                                v{rel.version}
+                              </span>
+                              {rel.fileFormat && (
+                                <span dir="ltr" className="font-mono px-1.5 py-0.5 bg-[#080D16] border border-[#F5F7FA]/15 text-[#F5F7FA] text-[10px]">
+                                  {rel.fileFormat}
+                                </span>
+                              )}
+                              {chLabel && <span className="text-[#A9B7C6]">{chLabel}</span>}
+                              {sizeLabel && (
+                                <span dir="ltr" className="font-mono text-[#A9B7C6]">
+                                  {sizeLabel}
+                                </span>
+                              )}
+                              {rel.versionCode !== undefined && (
+                                <span dir="ltr" className="font-mono text-[#A9B7C6]">
+                                  #{rel.versionCode}
+                                </span>
+                              )}
+                            </div>
+
+                            <div className="flex items-center gap-2">
+                              <span dir="ltr" className="font-mono tabular-nums text-[#A9B7C6]">
+                                {rel.date}
+                              </span>
+                              {confirmDeleteReleaseIdx === idx ? (
+                                <>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleConfirmDeleteRelease(idx)}
+                                    className="px-2 py-0.5 bg-[#E8B84A] text-[#080D16] font-semibold cursor-pointer"
+                                  >
+                                    {isAr ? 'حذف' : 'Delete'}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setConfirmDeleteReleaseIdx(null)}
+                                    className="px-2 py-0.5 border border-[#F5F7FA]/20 text-[#A9B7C6] cursor-pointer"
+                                  >
+                                    {isAr ? 'إلغاء' : 'Cancel'}
+                                  </button>
+                                </>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmDeleteReleaseIdx(idx)}
+                                  aria-label={isAr ? 'حذف الإصدار' : 'Delete release'}
+                                  className="text-[#A9B7C6] hover:text-red-300 cursor-pointer"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                          {rel.sha256 && (
+                            <p dir="ltr" className="font-mono text-[10px] text-[#A9B7C6] break-all">
+                              SHA-256: {rel.sha256}
+                            </p>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
+
+              {/* 3. Add Changelog Entry Form + Existing Entries */}
               <div className="border border-[#F5F7FA]/10 bg-[#0E1522] p-5 sm:p-7 space-y-6">
                 <div className="flex items-center gap-2">
                   <History className="w-4 h-4 text-[#E8B84A] shrink-0" aria-hidden="true" />
@@ -1179,30 +2567,26 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
                   </h3>
                 </div>
 
+                {changelogErrors.length > 0 && (
+                  <div role="alert" className="border border-red-400/50 bg-[#1B1216] px-3.5 py-2.5 text-xs text-red-200 space-y-1">
+                    {changelogErrors.map((err, i) => (
+                      <p key={i}>{err}</p>
+                    ))}
+                  </div>
+                )}
+
                 {changelogNotice && (
-                  <p
-                    role={
-                      changelogNoticeKey === 'missing-fields' ||
-                      changelogNoticeKey === 'append-failed'
-                        ? 'alert'
-                        : 'status'
-                    }
-                    className={`text-xs ${
-                      changelogNoticeKey === 'missing-fields' ||
-                      changelogNoticeKey === 'append-failed'
-                        ? 'text-red-300'
-                        : 'text-[#E8B84A]'
-                    }`}
-                  >
-                    {changelogNotice}
+                  <p role="status" className="text-xs text-[#E8B84A] flex items-center gap-1.5">
+                    <Check className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>{changelogNotice}</span>
                   </p>
                 )}
 
-                <form onSubmit={handleAddChangelog} className="space-y-4">
+                <form onSubmit={handleAddChangelog} noValidate className="space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-xs font-medium text-[#A9B7C6] mb-1.5">
-                        {isAr ? 'إصدار التحديث' : 'Release Version'}
+                        {isAr ? 'إصدار التحديث (SemVer)' : 'Release Version (SemVer)'}
                       </label>
                       <input
                         type="text"
@@ -1212,7 +2596,7 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
                           setChangelogForm((prev) => ({ ...prev, version: e.target.value }))
                         }
                         placeholder="1.1.0"
-                        className="w-full bg-[#080D16] border border-[#F5F7FA]/15 px-3 py-2 text-sm font-mono text-[#F5F7FA] focus:outline-none focus:border-[#E8B84A]"
+                        className={monoInputCls}
                       />
                     </div>
                     <div>
@@ -1226,7 +2610,7 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
                         onChange={(e) =>
                           setChangelogForm((prev) => ({ ...prev, date: e.target.value }))
                         }
-                        className="w-full bg-[#080D16] border border-[#F5F7FA]/15 px-3 py-2 text-xs font-mono text-[#F5F7FA] focus:outline-none focus:border-[#E8B84A]"
+                        className={monoInputCls}
                       />
                     </div>
                     <div>
@@ -1241,7 +2625,7 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
                           setChangelogForm((prev) => ({ ...prev, titleAr: e.target.value }))
                         }
                         placeholder={isAr ? 'تحسينات الأداء وتحديث الواجهة' : 'Arabic title'}
-                        className="w-full bg-[#080D16] border border-[#F5F7FA]/15 px-3 py-2 text-sm text-[#F5F7FA] focus:outline-none focus:border-[#E8B84A]"
+                        className={inputCls}
                       />
                     </div>
                     <div>
@@ -1256,7 +2640,7 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
                           setChangelogForm((prev) => ({ ...prev, titleEn: e.target.value }))
                         }
                         placeholder={isAr ? 'عنوان التحديث بالإنجليزية' : 'Performance & UI enhancements'}
-                        className="w-full bg-[#080D16] border border-[#F5F7FA]/15 px-3 py-2 text-sm text-[#F5F7FA] focus:outline-none focus:border-[#E8B84A]"
+                        className={inputCls}
                       />
                     </div>
                   </div>
@@ -1273,7 +2657,7 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
                         onChange={(e) =>
                           setChangelogForm((prev) => ({ ...prev, notesArText: e.target.value }))
                         }
-                        className="w-full bg-[#080D16] border border-[#F5F7FA]/15 px-3 py-2 text-xs text-[#F5F7FA] focus:outline-none focus:border-[#E8B84A]"
+                        className={inputCls}
                       />
                     </div>
                     <div>
@@ -1287,7 +2671,7 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
                         onChange={(e) =>
                           setChangelogForm((prev) => ({ ...prev, notesEnText: e.target.value }))
                         }
-                        className="w-full bg-[#080D16] border border-[#F5F7FA]/15 px-3 py-2 text-xs text-[#F5F7FA] focus:outline-none focus:border-[#E8B84A]"
+                        className={inputCls}
                       />
                     </div>
                   </div>
@@ -1313,9 +2697,38 @@ export function AppManagerPage({ lang, onOpenCatalog }: AppManagerPageProps) {
                             </span>
                             {isAr ? entry.titleAr : entry.titleEn}
                           </span>
-                          <span dir="ltr" className="font-mono tabular-nums text-[#A9B7C6]">
-                            {entry.date}
-                          </span>
+                          <div className="flex items-center gap-2">
+                            <span dir="ltr" className="font-mono tabular-nums text-[#A9B7C6]">
+                              {entry.date}
+                            </span>
+                            {confirmDeleteChangelogIdx === idx ? (
+                              <>
+                                <button
+                                  type="button"
+                                  onClick={() => handleConfirmDeleteChangelog(idx)}
+                                  className="px-2 py-0.5 bg-[#E8B84A] text-[#080D16] font-semibold cursor-pointer"
+                                >
+                                  {isAr ? 'حذف' : 'Delete'}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmDeleteChangelogIdx(null)}
+                                  className="px-2 py-0.5 border border-[#F5F7FA]/20 text-[#A9B7C6] cursor-pointer"
+                                >
+                                  {isAr ? 'إلغاء' : 'Cancel'}
+                                </button>
+                              </>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteChangelogIdx(idx)}
+                                aria-label={isAr ? 'حذف التحديث' : 'Delete changelog entry'}
+                                className="text-[#A9B7C6] hover:text-red-300 cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </div>
                         </div>
                       </li>
                     ))}

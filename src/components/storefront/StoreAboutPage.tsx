@@ -8,6 +8,7 @@ import {
 } from '../../data/brandData';
 import { OFFICIAL_ASSETS } from '../../data/products';
 import { AppRoute } from './SiteHeader';
+import { FounderSection } from './FounderSection';
 
 interface StoreAboutPageProps {
   lang: Language;
@@ -46,6 +47,9 @@ export function StoreAboutPage({ lang, onNavigate }: StoreAboutPageProps) {
           </p>
         </div>
       </section>
+
+      {/* Official Founder Portrait Section */}
+      <FounderSection lang={lang} variant="about" />
 
       {/* Brand Story & Mission + Official Cover */}
       <section className="py-14 sm:py-20 bg-[#0A101B]">

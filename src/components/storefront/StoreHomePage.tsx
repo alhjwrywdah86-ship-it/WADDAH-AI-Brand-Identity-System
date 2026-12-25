@@ -13,6 +13,7 @@ import {
   getCategoryAccent,
   getReleaseStatusBadgeClass,
 } from './categoryAccents';
+import { FounderSection } from './FounderSection';
 
 interface StoreHomePageProps {
   lang: Language;
@@ -305,6 +306,13 @@ export function StoreHomePage({
           </div>
         </div>
       </section>
+
+      {/* Founder Spotlight */}
+      <FounderSection
+        lang={lang}
+        variant="home"
+        onOpenAbout={() => onNavigate('about')}
+      />
 
       {/* Quiet Portal to Preserved Phase 01–02 Identity & QA */}
       <section className="py-14 sm:py-16 border-t border-[#F5F7FA]/10 bg-[#0A101B]">

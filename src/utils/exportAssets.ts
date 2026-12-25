@@ -1,4 +1,4 @@
-import JSZip from 'jszip';
+export { copyToClipboard } from './clipboard';
 
 const OBJECT_URL_REVOKE_DELAY_MS = 60_000;
 const LINK_REMOVE_DELAY_MS = 500;
@@ -356,6 +356,7 @@ export async function downloadBrandKitZip(
   onProgress?: (loaded: number, total: number) => void,
   keepAliveUrl = false
 ): Promise<ZipDownloadOutcome> {
+  const { default: JSZip } = await import('jszip');
   const zip = new JSZip();
   let loaded = 0;
 
@@ -415,11 +416,4 @@ export async function downloadBrandKitZip(
   };
 }
 
-export async function copyToClipboard(text: string): Promise<boolean> {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    return false;
-  }
-}
+

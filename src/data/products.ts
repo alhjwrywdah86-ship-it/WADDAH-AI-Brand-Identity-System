@@ -17,6 +17,32 @@ export type ReleaseStatus =
   | 'play-store-ready'
   | 'published';
 
+export type ReleaseChannel = 'stable' | 'beta' | 'alpha' | 'dev';
+
+export type ReleaseFileFormat =
+  | 'APK'
+  | 'AAB'
+  | 'XLSX'
+  | 'PDF'
+  | 'ZIP'
+  | 'WEB'
+  | 'OTHER';
+
+export interface ProductRelease {
+  version: string;
+  date: string;
+  channel?: ReleaseChannel;
+  versionCode?: number;
+  minAndroid?: string;
+  fileFormat?: ReleaseFileFormat;
+  fileSizeMb?: number;
+  sha256?: string;
+  downloadUrl?: string | null;
+  googlePlayUrl?: string | null;
+  notesAr?: string[];
+  notesEn?: string[];
+}
+
 export interface ChangelogEntry {
   version: string;
   date: string;
@@ -77,6 +103,22 @@ export interface StoreProduct {
   webLaunchUrl: string | null;
   googlePlayUrl: string | null;
   apkDownloadUrl: string | null;
+  /** Optional versioned release archive (undefined until real downloadable builds exist) */
+  releases?: ProductRelease[];
+  /** Optional Android integer build number (versionCode) */
+  versionCode?: number;
+  /** Optional downloadable artifact size in MB */
+  fileSizeMb?: number;
+  /** Optional 64-character hex SHA-256 checksum for primary downloadable file */
+  sha256?: string;
+  /** Optional minimum supported Android version */
+  minAndroid?: string;
+  /** Optional release channel classification */
+  channel?: ReleaseChannel;
+  /** Optional download URL or safe relative path for digital products (Excel/PDF/ZIP) */
+  digitalDownloadUrl?: string | null;
+  /** Optional hosting/provenance note (e.g., GitHub Releases, Google Drive) */
+  sourceNote?: string;
   endorsement: 'A WADDAH AI Product';
   audienceAr: string;
   audienceEn: string;

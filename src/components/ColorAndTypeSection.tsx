@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Check, Copy } from 'lucide-react';
 import { COLOR_PALETTE, TYPOGRAPHY_SPECS, Language, BRAND_META } from '../data/brandData';
-import { copyToClipboard } from '../utils/exportAssets';
+import { copyToClipboard } from '../utils/clipboard';
 
 export function ColorAndTypeSection({ lang }: { lang: Language }) {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);

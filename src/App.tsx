@@ -4,8 +4,13 @@ import { StoreProduct } from './data/products';
 import { ProductsProvider, useProducts } from './context/ProductsContext';
 import { AppRoute, SiteHeader } from './components/storefront/SiteHeader';
 import { SiteFooter } from './components/storefront/SiteFooter';
-import { ProductDetailModal } from './components/storefront/ProductDetailModal';
 import { StoreHomePage } from './components/storefront/StoreHomePage';
+
+const ProductDetailModal = lazy(() =>
+  import('./components/storefront/ProductDetailModal').then((m) => ({
+    default: m.ProductDetailModal,
+  }))
+);
 
 const BrandManualPage = lazy(() =>
   import('./components/BrandManualPage').then((m) => ({ default: m.BrandManualPage }))
@@ -190,7 +195,7 @@ function AppShell() {
             <div
               role="status"
               aria-live="polite"
-              className="min-h-[50vh] flex items-center justify-center px-4 text-sm text-[#A9B7C6]"
+              className="min-h-[calc(100vh-4rem)] min-h-[calc(100dvh-4rem)] flex items-center justify-center px-4 text-sm text-[#A9B7C6]"
             >
               <span>{isAr ? 'جارٍ تحميل الصفحة…' : 'Loading page…'}</span>
             </div>
@@ -250,11 +255,15 @@ function AppShell() {
 
       <SiteFooter lang={lang} onNavigate={navigate} />
 
-      <ProductDetailModal
-        product={selectedProduct}
-        lang={lang}
-        onClose={() => setSelectedProductId(null)}
-      />
+      {selectedProduct && (
+        <Suspense fallback={null}>
+          <ProductDetailModal
+            product={selectedProduct}
+            lang={lang}
+            onClose={() => setSelectedProductId(null)}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }
