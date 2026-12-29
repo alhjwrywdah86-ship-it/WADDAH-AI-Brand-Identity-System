@@ -1263,3 +1263,14 @@ STORE_PRODUCTS.forEach((product) => {
   const file = APK_FILES[product.id];
   if (file) product.apkDownloadUrl = APK_BASE + file;
 });
+// تحديث حالة التطبيقات المتاحة للتنزيل
+ANDROID_FORMAT_LABELS_AR['APK + AAB Ready'] = 'APK متاح · AAB جاهزة للمتجر';
+
+STORE_PRODUCTS.forEach((product) => {
+  if (!APK_FILES[product.id]) return;
+  product.releaseStatus = 'beta';
+  product.googlePlayStatus = 'beta';
+  product.androidFormat = 'APK + AAB Ready';
+  product.statusLabelAr = 'نسخة تجريبية — متاحة للتنزيل';
+  product.statusLabelEn = 'Beta · Available for Download';
+});
