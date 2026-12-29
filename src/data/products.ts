@@ -1248,3 +1248,18 @@ export const OFFICIAL_ASSETS = {
   icon192Png: './brand-assets/png/waddah-ai-icon-192.png',
   icon512Png: './brand-assets/png/waddah-ai-icon-512.png',
 };
+// روابط تحميل APK من إصدار v1.0
+const APK_BASE =
+  'https://github.com/alhjwrywdah86-ship-it/WADDAH-AI-Brand-Identity-System/releases/download/v1.0/';
+
+const APK_FILES: Record<string, string> = {
+  'arabic-teacher-pro': 'almoallem-alarabi.apk',
+  'al-muallim-ai': 'almuallim.apk',
+  'nour-kids-ai': 'nourkids.apk',
+  'athar-ai': 'athar.apk',
+};
+
+STORE_PRODUCTS.forEach((product) => {
+  const file = APK_FILES[product.id];
+  if (file) product.apkDownloadUrl = APK_BASE + file;
+});
