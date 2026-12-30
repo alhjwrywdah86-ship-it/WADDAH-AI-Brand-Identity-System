@@ -339,9 +339,9 @@ export const STORE_PRODUCTS: StoreProduct[] = [
         ],
       },
     ],
-    webLaunchUrl: null,
+    webLaunchUrl: 'https://alhjwrywdah86-ship-it.github.io/-digital-freedom-bundle/app',
     googlePlayUrl: null,
-    apkDownloadUrl: null,
+    apkDownloadUrl: 'https://drive.google.com/file/d/1EfxFb7A6C-xLMbDfcGPoQ28OChyak_cx/view?usp=drivesdk',
     endorsement: 'A WADDAH AI Product',
     audienceAr: 'المعلمون، المشرفون التربويون، وصنّاع المحتوى التعليمي',
     audienceEn: 'Teachers, educators, and curriculum planners',
@@ -1267,7 +1267,8 @@ const APK_FILES: Record<string, string> = {
   'arabic-teacher-pro': 'almoallem-alarabi.apk',
   'al-muallim-ai': 'almuallim.apk',
   'nour-kids-ai': 'nourkids.apk',
-  'regain-control': 'default.apk',
+  // Regain Control uses its original Google Drive bundle link above.
+
   'athar-ai': 'athar.apk',
 };
 
