@@ -1115,7 +1115,7 @@ export const STORE_PRODUCTS: StoreProduct[] = [
     shortDescAr:
       'خدمة رقمية احترافية لإنشاء وتطوير السير الذاتية والملفات المهنية باللغتين العربية والإنجليزية، مع توفير نماذج تفاعلية للمعاينة وإمكانية تصميم سيرة ذاتية مخصصة وفق مؤهلات العميل وخبراته.',
     shortDescEn:
-      'A professional digital service for creating and enhancing resumes and professional profiles in Arabic and English, featuring two interactive preview templates and personalized CV design tailored to each client's qualifications and experience.',
+      "A professional digital service for creating and enhancing resumes and professional profiles in Arabic and English, featuring two interactive preview templates and personalized CV design tailored to each client\'s qualifications and experience.",
     fullDescAr:
       'تقدم WADDAH AI خدمة السيرة الذاتية الذكية SMART CV، لتحويل المؤهلات والخبرات والإنجازات إلى هوية مهنية رقمية احترافية.\n\nتتيح الخدمة معاينة نموذجين رقميين بتصميمين مختلفين، مع إمكانية طلب إعداد سيرة ذاتية مخصصة باللغتين العربية والإنجليزية، وإعادة صياغة الخبرات والمؤهلات وتنسيقها بصورة احترافية متوافقة مع أنظمة الفرز الآلي ATS.\n\nهدفنا مساعدتك على تقديم نفسك بصورة مهنية مميزة أمام جهات التوظيف والعملاء.',
     fullDescEn:
