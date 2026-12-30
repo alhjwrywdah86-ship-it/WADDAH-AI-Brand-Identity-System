@@ -352,9 +352,33 @@ export function ProductDetailModal({
               </div>
               <p className="px-4 py-2.5 text-xs text-[#A9B7C6] border-t border-[#F5F7FA]/10">
                 {isAr
-                  ? 'مساحة مخصصة للقطات الشاشة النهائية فور اعتماد الإصدار العام.'
-                  : 'Reserved showcase slot for final screenshots upon public release.'}
+                  ? 'معاينة البطاقة التعريفية الرسمية للخدمة.'
+                  : 'Official service promotional card preview.'}
               </p>
+              {(product.previewUrl1 || product.previewUrl2) && (
+                <div className="px-4 pb-4 flex flex-wrap gap-2">
+                  {product.previewUrl1 && (
+                    <a
+                      href={product.previewUrl1}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center px-4 py-2 text-xs font-semibold bg-[#E8B84A] text-[#080D16] hover:bg-[#F0C764] transition-colors"
+                    >
+                      {isAr ? 'معاينة النموذج الأول' : 'Preview Model 1'}
+                    </a>
+                  )}
+                  {product.previewUrl2 && (
+                    <a
+                      href={product.previewUrl2}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center px-4 py-2 text-xs font-semibold border border-[#E8B84A]/50 text-[#E8B84A] hover:bg-[#E8B84A]/10 transition-colors"
+                    >
+                      {isAr ? 'معاينة النموذج الثاني' : 'Preview Model 2'}
+                    </a>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Specs & Status */}
