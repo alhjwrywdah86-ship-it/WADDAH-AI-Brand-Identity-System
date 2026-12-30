@@ -1167,7 +1167,7 @@ export const STORE_PRODUCTS: StoreProduct[] = [
     endorsement: 'A WADDAH AI Product',
     audienceAr: 'الباحثون عن عمل، الخريجون، والمهنيون',
     audienceEn: 'Job seekers, graduates, and professionals',
-    previewImagePath: './brand-assets/marketing/waddah-ai-product-showcase-template.svg',
+    previewImagePath: './brand-assets/marketing/smart-cv-product-card.webp',
   },
   {
     id: 'smart-hotspot-pro',
