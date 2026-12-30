@@ -1267,6 +1267,7 @@ const APK_FILES: Record<string, string> = {
   'arabic-teacher-pro': 'almoallem-alarabi.apk',
   'al-muallim-ai': 'almuallim.apk',
   'nour-kids-ai': 'nourkids.apk',
+  'regain-control': 'default.apk',
   'athar-ai': 'athar.apk',
 };
 
