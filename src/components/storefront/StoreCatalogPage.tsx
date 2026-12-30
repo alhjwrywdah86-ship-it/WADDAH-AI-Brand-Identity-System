@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, ExternalLink, Search } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Download, ExternalLink, Search } from 'lucide-react';
 import { Language } from '../../data/brandData';
 import {
   ItemType,
@@ -430,6 +430,36 @@ export function StoreCatalogPage({ lang, onSelectProduct }: StoreCatalogPageProp
                           </dd>
                         </div>
                       </dl>
+
+                      {product.itemType === 'app' && (
+                        <div
+                          className="flex flex-wrap items-center gap-2 border-t border-[#F5F7FA]/10 pt-4"
+                          aria-label={isAr ? 'روابط تشغيل التطبيق وتنزيله' : 'App launch and download links'}
+                        >
+                          {product.webLaunchUrl && (
+                            <a
+                              href={product.webLaunchUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold bg-[#E8B84A] text-[#080D16] hover:bg-[#F0C764] transition-colors"
+                            >
+                              <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                              <span>{isAr ? 'تشغيل نسخة الويب' : 'Launch Web App'}</span>
+                            </a>
+                          )}
+                          {product.apkDownloadUrl && (
+                            <a
+                              href={product.apkDownloadUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold border border-[#F5F7FA]/25 text-[#F5F7FA] hover:border-[#E8B84A] hover:text-[#E8B84A] transition-colors"
+                            >
+                              <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                              <span>{isAr ? 'تنزيل الحزمة (APK)' : 'Download APK'}</span>
+                            </a>
+                          )}
+                        </div>
+                      )}
 
                       {/* Endorsement + CTA */}
                       <div className="mt-auto pt-4 border-t border-[#F5F7FA]/10 flex flex-wrap items-center justify-between gap-4">
