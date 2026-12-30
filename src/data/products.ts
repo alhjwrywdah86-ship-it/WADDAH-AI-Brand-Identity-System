@@ -101,6 +101,9 @@ export interface StoreProduct {
    * Keep null until officially verified — never insert placeholder/fake URLs.
    */
   webLaunchUrl: string | null;
+  /** Optional live preview model links for service products */
+  previewUrl1?: string | null;
+  previewUrl2?: string | null;
   googlePlayUrl: string | null;
   apkDownloadUrl: string | null;
   /** Optional versioned release archive (undefined until real downloadable builds exist) */
@@ -1157,12 +1160,14 @@ export const STORE_PRODUCTS: StoreProduct[] = [
       },
     ],
     webLaunchUrl: null,
+    previewUrl1: 'https://waddah-alzulail.netlify.app/',
+    previewUrl2: 'https://alhjwrywdah86-ship-it.github.io/Wadhah-Site-/',
     googlePlayUrl: null,
     apkDownloadUrl: null,
     endorsement: 'A WADDAH AI Product',
     audienceAr: 'الباحثون عن عمل، الخريجون، والمهنيون',
     audienceEn: 'Job seekers, graduates, and professionals',
-    previewImagePath: './brand-assets/marketing/waddah-ai-product-showcase-template.svg',
+    previewImagePath: './brand-assets/marketing/smart-cv-product-card.webp',
   },
   {
     id: 'smart-hotspot-pro',
