@@ -1113,28 +1113,34 @@ export const STORE_PRODUCTS: StoreProduct[] = [
     displayTitleAr: 'خدمة السيرة الذاتية الذكية',
     displayTitleEn: 'Smart CV Service',
     shortDescAr:
-      'خدمة احترافية لإعداد وصياغة سير ذاتية متوافقة مع أنظمة الفرز الآلي (ATS) بالعربية والإنجليزية.',
+      'خدمة رقمية احترافية لإنشاء وتطوير السير الذاتية والملفات المهنية باللغتين العربية والإنجليزية، مع توفير نماذج تفاعلية للمعاينة وإمكانية تصميم سيرة ذاتية مخصصة وفق مؤهلات العميل وخبراته.',
     shortDescEn:
-      'Professional drafting and structuring of ATS-friendly resumes in both Arabic and English.',
+      'A professional digital service for creating and enhancing resumes and professional profiles in Arabic and English, featuring two interactive preview templates and personalized CV design tailored to each client's qualifications and experience.',
     fullDescAr:
-      'تقدم خدمة السيرة الذاتية الذكية إعادة هيكلة وصياغة مهنية للسير الذاتية باللغتين العربية والإنجليزية، مع التركيز على إبراز الإنجازات الفعلية وتنسيق نظيف متوافق مع أنظمة الفرز الآلي (ATS) لتسهيل وصول ملفك إلى جهات التوظيف.',
+      'تقدم WADDAH AI خدمة السيرة الذاتية الذكية SMART CV، لتحويل المؤهلات والخبرات والإنجازات إلى هوية مهنية رقمية احترافية.\n\nتتيح الخدمة معاينة نموذجين رقميين بتصميمين مختلفين، مع إمكانية طلب إعداد سيرة ذاتية مخصصة باللغتين العربية والإنجليزية، وإعادة صياغة الخبرات والمؤهلات وتنسيقها بصورة احترافية متوافقة مع أنظمة الفرز الآلي ATS.\n\nهدفنا مساعدتك على تقديم نفسك بصورة مهنية مميزة أمام جهات التوظيف والعملاء.',
     fullDescEn:
-      'Smart CV Service delivers structured Arabic and English resume drafting focused on clear achievements, disciplined typography, and ATS-compatible formatting for confident job applications.',
+      'WADDAH AI presents SMART CV, a professional resume service designed to transform qualifications, experience, and achievements into a distinctive digital professional identity.\n\nThe service offers two interactive digital resume templates with different designs for preview, alongside the option to request a personalized resume in Arabic or English. It also provides professional rewriting and restructuring of work experience and qualifications, with clean formatting compatible with Applicant Tracking Systems (ATS).\n\nOur goal is to help you present yourself professionally and stand out to employers and potential clients.',
     fullDescriptionAr:
-      'تقدم خدمة السيرة الذاتية الذكية إعادة هيكلة وصياغة مهنية للسير الذاتية باللغتين العربية والإنجليزية، مع التركيز على إبراز الإنجازات الفعلية وتنسيق نظيف متوافق مع أنظمة الفرز الآلي (ATS) لتسهيل وصول ملفك إلى جهات التوظيف.',
+      'تقدم WADDAH AI خدمة السيرة الذاتية الذكية SMART CV، لتحويل المؤهلات والخبرات والإنجازات إلى هوية مهنية رقمية احترافية.\n\nتتيح الخدمة معاينة نموذجين رقميين بتصميمين مختلفين، مع إمكانية طلب إعداد سيرة ذاتية مخصصة باللغتين العربية والإنجليزية، وإعادة صياغة الخبرات والمؤهلات وتنسيقها بصورة احترافية متوافقة مع أنظمة الفرز الآلي ATS.\n\nهدفنا مساعدتك على تقديم نفسك بصورة مهنية مميزة أمام جهات التوظيف والعملاء.',
     fullDescriptionEn:
-      'Smart CV Service delivers structured Arabic and English resume drafting focused on clear achievements, disciplined typography, and ATS-compatible formatting for confident job applications.',
+      'WADDAH AI presents SMART CV, a professional resume service designed to transform qualifications, experience, and achievements into a distinctive digital professional identity.\n\nThe service offers two interactive digital resume templates with different designs for preview, alongside the option to request a personalized resume in Arabic or English. It also provides professional rewriting and restructuring of work experience and qualifications, with clean formatting compatible with Applicant Tracking Systems (ATS).\n\nOur goal is to help you present yourself professionally and stand out to employers and potential clients.',
     featuresAr: [
       'صياغة مهنية دقيقة باللغتين العربية والإنجليزية.',
       'هيكلة وتنسيق نظيف متوافق مع أنظمة الفرز الآلي (ATS).',
       'إبراز المهارات والإنجازات العملية بدون حشو لغوي.',
       'جاهزية للتصدير والمشاركة الرقمية بصيغ احترافية.',
+      'توفير نموذجين رقميين احترافيين لمعاينة السيرة الذاتية.',
+      'إمكانية تصميم سيرة ذاتية مخصصة حسب بيانات العميل ومؤهلاته وخبراته.',
+      'إنشاء ملف مهني رقمي احترافي قابل للمشاركة عبر الإنترنت.',
     ],
     featuresEn: [
-      'Sharp professional writing in Arabic and English.',
-      'Clean, ATS-friendly layout and section hierarchy.',
-      'Highlights tangible achievements without filler wording.',
-      'Ready for digital export and recruiter sharing.',
+      'Professional resume writing in both Arabic and English.',
+      'Clean structure and formatting compatible with Applicant Tracking Systems (ATS).',
+      'Highlights professional skills and practical achievements without unnecessary wording.',
+      'Ready for professional export and digital sharing.',
+      'Two professional digital resume templates available for preview.',
+      'Personalized resume design tailored to each client\'s information, qualifications, and experience.',
+      'Creation of a professional digital profile that can be shared online.',
     ],
     iconUrl: null,
     accentHex: '#7A689C',
