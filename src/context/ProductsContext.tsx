@@ -888,11 +888,21 @@ function loadInitialProducts(): { items: StoreProduct[]; hasLocalEdits: boolean 
     }
     const seenIds = new Set<string>();
     const normalized: StoreProduct[] = [];
+    const defaultsById = new Map(STORE_PRODUCTS.map((product) => [product.id, product]));
     for (let idx = 0; idx < parsed.length; idx++) {
       const item = normalizeProduct(parsed[idx], idx);
       if (item && !seenIds.has(item.id)) {
         seenIds.add(item.id);
-        normalized.push(item);
+        const defaults = defaultsById.get(item.id);
+        normalized.push(
+          defaults
+            ? {
+                ...item,
+                webLaunchUrl: item.webLaunchUrl || defaults.webLaunchUrl,
+                apkDownloadUrl: item.apkDownloadUrl || defaults.apkDownloadUrl,
+              }
+            : item
+        );
       }
     }
     if (normalized.length === 0) {
