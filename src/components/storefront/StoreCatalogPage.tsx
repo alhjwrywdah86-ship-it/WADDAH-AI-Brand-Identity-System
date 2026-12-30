@@ -311,18 +311,6 @@ export function StoreCatalogPage({ lang, onSelectProduct }: StoreCatalogPageProp
                     key={product.id}
                     className={`border bg-[#0C131F] flex flex-col transition-colors ${accent.cardBorder} ${accent.cardHover}`}
                   >
-                    {/* SMART CV promotional card image */}
-                    {product.id === 'smart-cv-service' && (
-                      <div className="w-full overflow-hidden bg-[#080D16] border-b border-[#E8B84A]/25">
-                        <img
-                          src={product.previewImagePath}
-                          alt={isAr ? 'بطاقة خدمة السيرة الذاتية الذكية' : 'Smart CV service promotional card'}
-                          loading="lazy"
-                          className="block w-full h-auto max-h-[560px] object-contain object-center"
-                        />
-                      </div>
-                    )}
-
                     {/* Header */}
                     <div className="p-6 border-b border-[#F5F7FA]/10 flex items-start justify-between gap-4">
                       <div className="flex items-center gap-4 min-w-0">
@@ -360,6 +348,18 @@ export function StoreCatalogPage({ lang, onSelectProduct }: StoreCatalogPageProp
                         {product.index}
                       </span>
                     </div>
+
+                    {/* SMART CV promotional card image */}
+                    {product.id === 'smart-cv-service' && (
+                      <div className="w-full overflow-hidden bg-[#080D16] border-b border-[#E8B84A]/25">
+                        <img
+                          src={product.previewImagePath}
+                          alt={isAr ? 'بطاقة خدمة السيرة الذاتية الذكية' : 'Smart CV service promotional card'}
+                          loading="lazy"
+                          className="block w-full h-auto max-h-[560px] object-contain object-center"
+                        />
+                      </div>
+                    )}
 
                     {/* Body */}
                     <div className="p-6 flex-1 flex flex-col gap-5">
