@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, BookOpen, Download, Eye, Layers, Store } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, Download, ExternalLink, Eye, Globe, Layers, Store } from 'lucide-react';
 import { BRAND_META, FOCUS_AREAS, Language } from '../../data/brandData';
 import {
   OFFICIAL_ASSETS,
@@ -203,6 +203,32 @@ export function StoreHomePage({
                     <p className="mt-3.5 text-sm text-[#A9B7C6] leading-relaxed flex-1">
                       {isAr ? product.shortDescAr : product.shortDescEn}
                     </p>
+
+                    <div className="mt-5 flex flex-wrap gap-2">
+                      {product.webLaunchUrl && (
+                        <a
+                          href={product.webLaunchUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center justify-center gap-2 px-3 py-2 text-xs font-semibold bg-[#E8B84A] text-[#080D16] hover:bg-[#F0C764] transition-colors"
+                        >
+                          <Globe className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                          <span>{isAr ? 'تشغيل نسخة الويب' : 'Launch Web App'}</span>
+                          <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
+                        </a>
+                      )}
+                      {product.apkDownloadUrl && (
+                        <a
+                          href={product.apkDownloadUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center justify-center gap-2 px-3 py-2 text-xs font-semibold border border-[#F5F7FA]/20 text-[#F5F7FA] hover:border-[#E8B84A] hover:text-[#E8B84A] transition-colors"
+                        >
+                          <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                          <span>{isAr ? 'تنزيل الحزمة (APK)' : 'Download APK'}</span>
+                        </a>
+                      )}
+                    </div>
 
                     <div className="mt-5 pt-4 border-t border-[#F5F7FA]/10 flex items-center justify-between gap-3">
                       <span dir="ltr" className="font-mono text-xs text-[#A9B7C6]">
