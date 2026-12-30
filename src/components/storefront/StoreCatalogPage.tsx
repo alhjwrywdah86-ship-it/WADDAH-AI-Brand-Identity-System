@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, Search } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ExternalLink, Search } from 'lucide-react';
 import { Language } from '../../data/brandData';
 import {
   ItemType,
@@ -366,6 +366,33 @@ export function StoreCatalogPage({ lang, onSelectProduct }: StoreCatalogPageProp
                       <p className="text-sm text-[#A9B7C6] leading-relaxed">
                         {isAr ? product.shortDescAr : product.shortDescEn}
                       </p>
+
+                      {(product.previewUrl1 || product.previewUrl2) && (
+                        <div className="flex flex-wrap gap-2" aria-label={isAr ? 'روابط المعاينة' : 'Preview links'}>
+                          {product.previewUrl1 && (
+                            <a
+                              href={product.previewUrl1}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold bg-[#E8B84A] text-[#080D16] hover:bg-[#F0C764] transition-colors"
+                            >
+                              <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                              <span>{isAr ? 'معاينة النموذج الأول' : 'Preview Model 1'}</span>
+                            </a>
+                          )}
+                          {product.previewUrl2 && (
+                            <a
+                              href={product.previewUrl2}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold border border-[#E8B84A]/50 text-[#E8B84A] hover:bg-[#E8B84A]/10 transition-colors"
+                            >
+                              <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                              <span>{isAr ? 'معاينة النموذج الثاني' : 'Preview Model 2'}</span>
+                            </a>
+                          )}
+                        </div>
+                      )}
 
                       <dl className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs border-t border-[#F5F7FA]/10 pt-4">
                         <div>
