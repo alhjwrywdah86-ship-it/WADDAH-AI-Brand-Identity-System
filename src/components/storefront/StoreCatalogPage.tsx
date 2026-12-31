@@ -350,7 +350,7 @@ export function StoreCatalogPage({ lang, onSelectProduct }: StoreCatalogPageProp
                     </div>
 
                     {/* Promotional card images for selected services */}
-                    {(product.id === 'smart-cv-service' || product.id === 'smart-hotspot-pro') && (
+                    {(product.id === 'smart-cv-service' || product.id === 'smart-hotspot-pro' || product.previewImagePath.includes('alyamani-store/images/')) && (
                       <div className="w-full overflow-hidden bg-[#080D16] border-b border-[#E8B84A]/25">
                         <img
                           src={product.previewImagePath}
@@ -375,8 +375,9 @@ export function StoreCatalogPage({ lang, onSelectProduct }: StoreCatalogPageProp
                         {isAr ? product.shortDescAr : product.shortDescEn}
                       </p>
 
-                      {(product.previewUrl1 || product.previewUrl2) && (
-                        <div className="flex flex-wrap gap-2" aria-label={isAr ? 'روابط المعاينة' : 'Preview links'}>
+                      {((isAr ? product.priceLabelAr : product.priceLabelEn) || product.previewUrl1 || product.previewUrl2) && (
+                        <div className="flex flex-wrap items-center gap-2" aria-label={isAr ? 'السعر وروابط المعاينة' : 'Price and preview links'}>
+                          {(isAr ? product.priceLabelAr : product.priceLabelEn) && <span className="inline-flex items-center px-3.5 py-2 text-xs font-bold border border-[#E8B84A]/45 text-[#E8B84A]">{isAr ? product.priceLabelAr : product.priceLabelEn}</span>}
                           {product.previewUrl1 && (
                             <a
                               href={product.previewUrl1}
