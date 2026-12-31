@@ -129,6 +129,12 @@ export interface StoreProduct {
   /** Original storefront price label, preserved for catalog cards and details. */
   priceLabelAr?: string;
   priceLabelEn?: string;
+  legacyTagAr?: string;
+  legacyTagEn?: string;
+  previewDescriptionAr?: string;
+  previewDescriptionEn?: string;
+  packagesAr?: Array<{ name: string; price: string; description: string }>;
+  packagesEn?: Array<{ name: string; price: string; description: string }>;
   /** Optional second promotional card image for multi-model services */
   previewImagePath2?: string | null;
 }
@@ -715,6 +721,20 @@ export const STORE_PRODUCTS: StoreProduct[] = [
     previewUrl1: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTP4wdyhk809Ecqkc3HUbUjtd8MPrVse6wYMyyl7KzDKOvN403ksU9r1kUaHIJhVg/pubhtml?gid=1497341102&single=true',
     priceLabelAr: '$9 – $29 — 3 باقات',
     priceLabelEn: '$9 – $29 — 3 packages',
+    legacyTagAr: 'AI Toolkit ✨',
+    legacyTagEn: 'AI Toolkit ✨',
+    previewDescriptionAr: 'لوحة قيادة الأعمال ضمن منظومة حقيبة الذكاء الاصطناعي للمتاجر الإلكترونية لمتابعة مؤشرات الأداء والأرباح والمبيعات.',
+    previewDescriptionEn: 'لوحة قيادة الأعمال ضمن منظومة حقيبة الذكاء الاصطناعي للمتاجر الإلكترونية لمتابعة مؤشرات الأداء والأرباح والمبيعات.',
+    packagesAr: [
+      { name: 'النسخة الأساسية (Basic)', price: '$9', description: 'دليل مكتبة الأوامر الاحترافية (8 وحدات) + دليل البدء السريع (PDF).' },
+      { name: 'النسخة الاحترافية (Pro)', price: 'previewDescriptionEn: 'لوحة قيادة الأعمال ضمن منظومة حقيبة الذكاء الاصطناعي للمتاجر الإلكترونية لمتابعة مؤشرات الأداء والأرباح والمبيعات.',9', description: 'الدليل الكامل + حزمة القوالب الجاهزة (المنافسين، المحتوى، ردود واتساب).' },
+      { name: 'النسخة المتكاملة (Complete)', price: '$29', description: 'الدليل + القوالب + لوحة التحكم المالية والشاملة (Business Dashboard).' }
+    ],
+    packagesEn: [
+      { name: 'النسخة الأساسية (Basic)', price: '$9', description: 'دليل مكتبة الأوامر الاحترافية (8 وحدات) + دليل البدء السريع (PDF).' },
+      { name: 'النسخة الاحترافية (Pro)', price: 'previewDescriptionEn: 'لوحة قيادة الأعمال ضمن منظومة حقيبة الذكاء الاصطناعي للمتاجر الإلكترونية لمتابعة مؤشرات الأداء والأرباح والمبيعات.',9', description: 'الدليل الكامل + حزمة القوالب الجاهزة (المنافسين، المحتوى، ردود واتساب).' },
+      { name: 'النسخة المتكاملة (Complete)', price: '$29', description: 'الدليل + القوالب + لوحة التحكم المالية والشاملة (Business Dashboard).' }
+    ],
     googlePlayUrl: null,
     apkDownloadUrl: null,
     endorsement: 'A WADDAH AI Product',
@@ -783,6 +803,10 @@ export const STORE_PRODUCTS: StoreProduct[] = [
     previewUrl1: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRBE5llyDDTLPgFqz2T4We5QznUfqE8suXc8oBkrVI21O65y9CKeZuaQE9BC0HH4naW0c8vVCUNHO-N/pubhtml?gid=0&single=true',
     priceLabelAr: '$25 — نسخة محدثة',
     priceLabelEn: '$25 — نسخة محدثة',
+    legacyTagAr: 'مُحدّث 🔄',
+    legacyTagEn: 'Updated 🔄',
+    previewDescriptionAr: 'قالب عملي لحساب العائد على الإنفاق الإعلاني ROAS، مقارنة أداء الحملات والمنصات، ومراقبة الميزانيات وتكلفة الاستحواذ.',
+    previewDescriptionEn: 'قالب عملي لحساب العائد على الإنفاق الإعلاني ROAS، مقارنة أداء الحملات والمنصات، ومراقبة الميزانيات وتكلفة الاستحواذ.',
     googlePlayUrl: null,
     apkDownloadUrl: null,
     endorsement: 'A WADDAH AI Product',
@@ -851,6 +875,10 @@ export const STORE_PRODUCTS: StoreProduct[] = [
     previewUrl1: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRpNwRjhF6UP-oxsk9SbkAObfh4oOmJqa4jYuVaHASrETVhZxaOWhPh1xBwf9j26DjHvwF6IevjpkBj/pubhtml?gid=555523867&single=true',
     priceLabelAr: '$25 — نسخة محدثة',
     priceLabelEn: '$25 — نسخة محدثة',
+    legacyTagAr: 'مُحدّث 🔄',
+    legacyTagEn: 'Updated 🔄',
+    previewDescriptionAr: 'أداة متكاملة لمتابعة رصيد المنتجات، تكلفة الشراء، إيرادات المبيعات، وحساب صافي الربح لكل عملية وبشكل إجمالي.',
+    previewDescriptionEn: 'أداة متكاملة لمتابعة رصيد المنتجات، تكلفة الشراء، إيرادات المبيعات، وحساب صافي الربح لكل عملية وبشكل إجمالي.',
     googlePlayUrl: null,
     apkDownloadUrl: null,
     endorsement: 'A WADDAH AI Product',
@@ -919,6 +947,10 @@ export const STORE_PRODUCTS: StoreProduct[] = [
     previewUrl1: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ4E8dwhnm5Q0KyBeeFGXg-ha1OOlAIhMwr_CU33XanY2iCpKXJfz35di1EGU1ny3cF-R9JhFPQP5eA/pubhtml?gid=0&single=true',
     priceLabelAr: '$25 — نسخة محدثة',
     priceLabelEn: '$25 — نسخة محدثة',
+    legacyTagAr: 'مُحدّث 🔄',
+    legacyTagEn: 'Updated 🔄',
+    previewDescriptionAr: 'نظام متابعة العملاء والصفقات وحساب عمولات مندوبي المبيعات والمسوقين تلقائياً مع تقارير أداء واضحة.',
+    previewDescriptionEn: 'نظام متابعة العملاء والصفقات وحساب عمولات مندوبي المبيعات والمسوقين تلقائياً مع تقارير أداء واضحة.',
     googlePlayUrl: null,
     apkDownloadUrl: null,
     endorsement: 'A WADDAH AI Product',
@@ -987,6 +1019,10 @@ export const STORE_PRODUCTS: StoreProduct[] = [
     previewUrl1: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSKNEblJfoKgtTmTVar7dAnmRYrEFzr09g0dCA1m4yvZ-JD76kQFDgbZ5HGyPphZZtZBEc9nm6yNOdg/pubhtml?gid=0&single=true',
     priceLabelAr: '$25 — إصدار متقدم',
     priceLabelEn: '$25 — إصدار متقدم',
+    legacyTagAr: 'إصدار متقدم ⚡',
+    legacyTagEn: 'Advanced Edition ⚡',
+    previewDescriptionAr: 'شيت عملي متقدم لمتابعة الإنفاق الإعلاني اليومي والشهري، حساب ROAS ونقطة التعادل، وتحديد الحملات الرابحة للتوسع.',
+    previewDescriptionEn: 'شيت عملي متقدم لمتابعة الإنفاق الإعلاني اليومي والشهري، حساب ROAS ونقطة التعادل، وتحديد الحملات الرابحة للتوسع.',
     googlePlayUrl: null,
     apkDownloadUrl: null,
     endorsement: 'A WADDAH AI Product',
@@ -1055,6 +1091,10 @@ export const STORE_PRODUCTS: StoreProduct[] = [
     previewUrl1: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQl2kE1p2-T2_SxXom7UP-aC6Stu9SusH25jONqc4GqtNumKtCs0QuoOt42QdlgC2xG6k8CwbSWDf2X/pubhtml?gid=477779080&single=true',
     priceLabelAr: '$29 — القالب الرئيسي المتكامل',
     priceLabelEn: '$29 — القالب الرئيسي المتكامل',
+    legacyTagAr: 'قالب رئيسي ⭐',
+    legacyTagEn: 'Main Template ⭐',
+    previewDescriptionAr: 'قالب متكامل يضم صفحة الإعدادات، المنتجات، سجل المبيعات والفواتير، طرق الدفع المتنوعة، المخزون، وصافي الربح مع لوحة تحكم تنفيذية.',
+    previewDescriptionEn: 'قالب متكامل يضم صفحة الإعدادات، المنتجات، سجل المبيعات والفواتير، طرق الدفع المتنوعة، المخزون، وصافي الربح مع لوحة تحكم تنفيذية.',
     googlePlayUrl: null,
     apkDownloadUrl: null,
     endorsement: 'A WADDAH AI Product',
@@ -1123,6 +1163,10 @@ export const STORE_PRODUCTS: StoreProduct[] = [
     previewUrl1: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSrjx6nSxnQmzxKkQoLhmoKUYBOSxBLwdFctbf6oitEHZVvlSHtVhvxwQR4tDkF9cI0sYPqGTQLnB4T/pubhtml?gid=100&single=true',
     priceLabelAr: '$29 — نسخة كاملة مع الأتمتة',
     priceLabelEn: '$29 — نسخة كاملة مع الأتمتة',
+    legacyTagAr: 'مؤتمت بالكود 🤖',
+    legacyTagEn: 'Code-automated 🤖',
+    previewDescriptionAr: 'نظام متكامل يعمل داخل Google Sheets مع كود Apps Script لخصم المخزون تلقائياً، إرسال تنبيهات انخفاض الكمية، ترحيل الإغلاق الشهري، ولوحة قيادة تدعم الريال السعودي والدولار.',
+    previewDescriptionEn: 'نظام متكامل يعمل داخل Google Sheets مع كود Apps Script لخصم المخزون تلقائياً، إرسال تنبيهات انخفاض الكمية، ترحيل الإغلاق الشهري، ولوحة قيادة تدعم الريال السعودي والدولار.',
     googlePlayUrl: null,
     apkDownloadUrl: null,
     endorsement: 'A WADDAH AI Product',
