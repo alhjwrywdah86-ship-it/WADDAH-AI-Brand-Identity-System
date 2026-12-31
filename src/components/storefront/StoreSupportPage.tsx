@@ -147,8 +147,8 @@ export function StoreSupportPage({ lang }: StoreSupportPageProps) {
   return (
     <main>
       {/* Header */}
-      <section className="py-12 sm:py-16 border-b border-[#F5F7FA]/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+      <section className="relative isolate overflow-hidden py-14 sm:py-20 border-b border-[#E8B84A]/15 before:pointer-events-none before:absolute before:-top-36 before:start-[-7rem] before:h-[24rem] before:w-[24rem] before:rounded-full before:bg-[#E8B84A]/[0.06] before:blur-3xl">
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
           <p
             className={`text-xs font-medium text-[#E8B84A] ${
               isAr ? '' : 'tracking-[0.2em] uppercase'
@@ -173,7 +173,7 @@ export function StoreSupportPage({ lang }: StoreSupportPageProps) {
       <section className="py-12 sm:py-16 bg-[#0A101B]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           {/* Form Column */}
-          <div className="lg:col-span-7 border border-[#F5F7FA]/10 bg-[#0E1522] p-6 sm:p-8">
+          <div className="lg:col-span-7 rounded-2xl border border-[#F5F7FA]/10 bg-gradient-to-br from-[#151E2C] to-[#0E1522] p-6 sm:p-8 shadow-[0_18px_48px_rgba(0,0,0,0.22)]">
             {summary ? (
               <div className="space-y-6">
                 <div className="pb-5 border-b border-[#F5F7FA]/10">
@@ -200,7 +200,7 @@ export function StoreSupportPage({ lang }: StoreSupportPageProps) {
                   <button
                     type="button"
                     onClick={handleCopy}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold bg-[#E8B84A] text-[#080D16] hover:bg-[#F0C764] transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-2 rounded-xl px-5 py-3 text-xs font-semibold bg-[#E8B84A] text-[#080D16] hover:-translate-y-0.5 hover:bg-[#F0C764] transition-all duration-300 cursor-pointer"
                   >
                     {copied ? (
                       <Check className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -394,7 +394,7 @@ export function StoreSupportPage({ lang }: StoreSupportPageProps) {
 
                   <button
                     type="submit"
-                    className="inline-flex items-center gap-2 px-6 py-2.5 text-xs sm:text-sm font-semibold bg-[#E8B84A] text-[#080D16] hover:bg-[#F0C764] transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-2 rounded-xl px-6 py-3 text-xs sm:text-sm font-semibold bg-[#E8B84A] text-[#080D16] shadow-[0_8px_24px_rgba(232,184,74,0.14)] hover:-translate-y-0.5 hover:bg-[#F0C764] transition-all duration-300 cursor-pointer"
                   >
                     <Send className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                     <span>
@@ -407,8 +407,8 @@ export function StoreSupportPage({ lang }: StoreSupportPageProps) {
           </div>
 
           {/* Side Guidance */}
-          <div className="lg:col-span-5 space-y-6">
-            <div className="border border-[#F5F7FA]/10 bg-[#0E1522] p-6 space-y-4">
+          <div className="lg:col-span-5 space-y-6 lg:sticky lg:top-28">
+            <div className="rounded-2xl border border-[#E8B84A]/20 bg-gradient-to-br from-[#151E2C] to-[#0E1522] p-6 space-y-4 shadow-[0_14px_38px_rgba(0,0,0,0.18)]">
               <div dir="ltr" className="inline-flex items-center gap-3">
                 <img
                   src={OFFICIAL_ASSETS.monogramDark}
