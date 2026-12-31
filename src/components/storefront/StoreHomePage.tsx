@@ -90,7 +90,10 @@ export function StoreHomePage({
                       ? 'الغلاف الرسمي للعلامة التجارية WADDAH AI'
                       : 'Official WADDAH AI brand cover banner'
                   }
-                  className="w-full h-auto block"\n                  loading="eager"\n                  fetchPriority="high"\n                  decoding="async"
+                  className="w-full h-auto block"
+                  loading="eager"
+                  fetchPriority="high"
+                  decoding="async"
                 />
                 <div className="px-4 sm:px-5 py-3 border-t border-[#F5F7FA]/10 bg-[#080D16] flex flex-wrap items-center justify-between gap-2 text-xs text-[#A9B7C6]">
                   <span dir="ltr" className="font-mono text-[#F5F7FA]">
@@ -112,7 +115,9 @@ export function StoreHomePage({
               <img
                 src={OFFICIAL_ASSETS.monogramDark}
                 alt=""
-                className="w-6 h-6 object-contain shrink-0"\n                loading="lazy"\n                decoding="async"
+                className="w-6 h-6 object-contain shrink-0"
+                loading="lazy"
+                decoding="async"
               />
               <span className="text-sm font-semibold tracking-[0.06em] text-[#F5F7FA]">
                 A WADDAH AI Product
