@@ -33,8 +33,8 @@ export function StoreHomePage({
   return (
     <main>
       {/* Hero Section */}
-      <section className="py-12 sm:py-16 lg:py-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+      <section className="relative isolate overflow-hidden py-14 sm:py-20 lg:py-28 before:pointer-events-none before:absolute before:-top-40 before:end-[-8rem] before:h-[28rem] before:w-[28rem] before:rounded-full before:bg-[#E8B84A]/[0.07] before:blur-3xl after:pointer-events-none after:absolute after:bottom-0 after:start-[-10rem] after:h-[24rem] after:w-[24rem] after:rounded-full after:bg-[#1B5484]/[0.10] after:blur-3xl">
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             {/* Value Proposition */}
             <div className="lg:col-span-6">
@@ -62,7 +62,7 @@ export function StoreHomePage({
                 <button
                   type="button"
                   onClick={() => onNavigate('store')}
-                  className="inline-flex items-center gap-2 px-5 py-3 text-xs sm:text-sm font-semibold bg-[#E8B84A] text-[#080D16] hover:bg-[#F0C764] transition-colors whitespace-nowrap cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-xl px-5 py-3 text-xs sm:text-sm font-semibold bg-[#E8B84A] text-[#080D16] shadow-[0_8px_24px_rgba(232,184,74,0.16)] hover:-translate-y-0.5 hover:bg-[#F0C764] hover:shadow-[0_12px_30px_rgba(232,184,74,0.22)] transition-all duration-300 whitespace-nowrap cursor-pointer"
                 >
                   <Store className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>{isAr ? 'تصفح المتجر الكامل' : 'Explore Full Store'}</span>
@@ -72,7 +72,7 @@ export function StoreHomePage({
                 <button
                   type="button"
                   onClick={() => onNavigate('downloads')}
-                  className="inline-flex items-center gap-2 px-5 py-3 text-xs sm:text-sm font-medium border border-[#F5F7FA]/20 text-[#F5F7FA] hover:border-[#E8B84A] transition-colors whitespace-nowrap cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-xl px-5 py-3 text-xs sm:text-sm font-medium border border-[#F5F7FA]/20 bg-white/[0.025] text-[#F5F7FA] hover:-translate-y-0.5 hover:border-[#E8B84A]/70 hover:bg-[#E8B84A]/[0.06] transition-all duration-300 whitespace-nowrap cursor-pointer"
                 >
                   <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>{isAr ? 'مركز التحميل والتحديثات' : 'Downloads & Updates'}</span>
@@ -82,7 +82,7 @@ export function StoreHomePage({
 
             {/* Official Cover Banner Visual */}
             <div className="lg:col-span-6">
-              <div className="border border-[#F5F7FA]/15 bg-[#0E1522] overflow-hidden">
+              <div className="overflow-hidden rounded-2xl border border-[#E8B84A]/25 bg-[#0E1522] shadow-[0_24px_80px_rgba(0,0,0,0.35)]">
                 <img
                   src={OFFICIAL_ASSETS.officialCoverBanner}
                   alt={
@@ -170,11 +170,11 @@ export function StoreHomePage({
               return (
                 <article
                   key={product.id}
-                  className={`border bg-[#0C131F] flex flex-col transition-colors ${accent.cardBorder} ${accent.cardHover}`}
+                  className={`group rounded-2xl border bg-gradient-to-br from-[#151E2C] to-[#0C131F] flex flex-col overflow-hidden shadow-[0_12px_36px_rgba(0,0,0,0.16)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_48px_rgba(0,0,0,0.28)] ${accent.cardBorder} ${accent.cardHover}`}
                 >
                   <div className="p-6 flex-1 flex flex-col">
                     <div className="flex items-start justify-between gap-3">
-                      <ItemIcon product={product} lang={lang} sizeClass="w-12 h-12" textSizeClass="text-sm" />
+                      <ItemIcon product={product} lang={lang} sizeClass="w-12 h-12 rounded-xl" textSizeClass="text-sm" />
                       <span dir="ltr" className="font-mono text-xs text-[#E8B84A] tabular-nums shrink-0">
                         {product.index}
                       </span>
