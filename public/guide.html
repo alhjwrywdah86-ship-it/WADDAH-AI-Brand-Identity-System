@@ -41,7 +41,7 @@
       titleNode.textContent=title;
       try{
         const url=new URL(raw);
-        const allowed=url.protocol==='https:'&&url.hostname==='docs.google.com'&&/^\\/spreadsheets\\/d\\/e\\//.test(url.pathname)&&url.pathname.endsWith('/pubhtml');
+        const allowed=url.protocol==='https:'&&url.hostname==='docs.google.com'&&url.pathname.startsWith('/spreadsheets/d/e/')&&url.pathname.endsWith('/pubhtml');
         if(!allowed)throw new Error('invalid');
         url.searchParams.set('widget','true');
         url.searchParams.set('headers','false');
