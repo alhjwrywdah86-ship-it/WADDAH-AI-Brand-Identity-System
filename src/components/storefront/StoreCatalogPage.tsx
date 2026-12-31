@@ -24,6 +24,16 @@ interface StoreCatalogPageProps {
 
 type TypeFilter = 'all' | ItemType;
 
+const LEGACY_SHEET_PRODUCT_IDS = new Set([
+  'auto-accounting-inventory-system',
+  'smart-ecommerce-tracker-pro',
+  'ad-budget-roas-sheet',
+  'crm-commission-sales-sheet',
+  'ai-ecommerce-toolkit',
+  'inventory-net-profit-sheet',
+  'ad-budget-planning-template',
+]);
+
 function normalizeSearchText(input: string): string {
   return input
     .toLowerCase()
@@ -298,6 +308,7 @@ export function StoreCatalogPage({ lang, onSelectProduct }: StoreCatalogPageProp
                 const statusBadgeClass = getReleaseStatusBadgeClass(
                   product.releaseStatus
                 );
+                const isLegacySheetProduct = LEGACY_SHEET_PRODUCT_IDS.has(product.id);
                 const productPrice = isAr ? product.priceLabelAr : product.priceLabelEn;
                 const whatsappMessage = `مرحبًا، أرغب في طلب المنتج التالي من متجر WADDAH AI:\n\nالمنتج: ${isAr ? product.displayTitleAr : product.displayTitleEn}\nالسعر: ${productPrice || 'يرجى تزويدي بالسعر'}\n\nأرجو تزويدي بتفاصيل إتمام الطلب والدفع.`;
                 const whatsappUrl = `https://wa.me/967739981457?text=${encodeURIComponent(whatsappMessage)}`;
@@ -380,7 +391,7 @@ export function StoreCatalogPage({ lang, onSelectProduct }: StoreCatalogPageProp
                         </div>
                       )}
                       <div className="mt-auto grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
-                        {product.itemType === 'service-product' && product.previewUrl1 && (
+                        {isLegacySheetProduct && product.previewUrl1 && (
                           <a
                             href={`./guide.html?url=${encodeURIComponent(product.previewUrl1)}&title=${encodeURIComponent(isAr ? product.displayTitleAr : product.displayTitleEn)}`}
                             target="_blank"
@@ -391,13 +402,25 @@ export function StoreCatalogPage({ lang, onSelectProduct }: StoreCatalogPageProp
                             {isAr ? 'معاينة وتجربة مباشرة' : 'Live Preview & Try'}
                           </a>
                         )}
-                        {product.itemType === 'service-product' && (
+                        {!isLegacySheetProduct && product.id === 'smart-cv-service' && product.previewUrl1 && (
+                          <a href={product.previewUrl1} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 px-4 py-3 text-xs font-bold bg-[#E8B84A] text-[#080D16] hover:bg-[#F0C764] transition-colors">{isAr ? 'معاينة نموذج السيرة الذاتية' : 'Preview CV Template 1'}</a>
+                        )}
+                        {!isLegacySheetProduct && product.id === 'smart-cv-service' && product.previewUrl2 && (
+                          <a href={product.previewUrl2} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 px-4 py-3 text-xs font-bold border border-[#E8B84A]/60 text-[#E8B84A] hover:bg-[#E8B84A]/10 transition-colors">{isAr ? 'معاينة النموذج الثاني' : 'Preview CV Template 2'}</a>
+                        )}
+                        {!isLegacySheetProduct && product.id === 'smart-hotspot-pro' && product.previewUrl1 && (
+                          <a href={product.previewUrl1} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 px-4 py-3 text-xs font-bold bg-[#E8B84A] text-[#080D16] hover:bg-[#F0C764] transition-colors">{isAr ? 'معاينة النظام الأول' : 'Preview System 1'}</a>
+                        )}
+                        {!isLegacySheetProduct && product.id === 'smart-hotspot-pro' && product.previewUrl2 && (
+                          <a href={product.previewUrl2} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 px-4 py-3 text-xs font-bold border border-[#E8B84A]/60 text-[#E8B84A] hover:bg-[#E8B84A]/10 transition-colors">{isAr ? 'معاينة النظام الثاني' : 'Preview System 2'}</a>
+                        )}
+                        {isLegacySheetProduct && (
                           <button type="button" onClick={() => setPreviewCard(product)} className="inline-flex items-center justify-center gap-2 px-4 py-3 text-xs font-bold border border-[#E8B84A]/60 text-[#E8B84A] hover:bg-[#E8B84A]/10 transition-colors">
                             {isAr ? 'معاينة البطاقة' : 'Preview Product Card'}
                           </button>
                         )}
                       </div>
-                      {product.itemType === 'service-product' && (
+                      {isLegacySheetProduct && (
                         <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-extrabold bg-[#E8B84A] text-[#080D16] hover:bg-[#F0C764] transition-colors">
                           {isAr ? 'اطلب المنتج الآن عبر الواتساب' : 'Order Now via WhatsApp'}
                         </a>
@@ -496,7 +519,7 @@ export function StoreCatalogPage({ lang, onSelectProduct }: StoreCatalogPageProp
             </div>
           )}
         </div>
-      {previewCard && (
+      {previewCard && LEGACY_SHEET_PRODUCT_IDS.has(previewCard.id) && (
         <div className="fixed inset-0 z-[80] flex items-center justify-center bg-[#080D16]/90 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="product-card-preview-title" onClick={() => setPreviewCard(null)}>
           <div className="relative w-full max-w-xl max-h-[90vh] overflow-y-auto border border-[#E8B84A]/60 bg-[#0C131F] p-5 sm:p-7" onClick={(event) => event.stopPropagation()}>
             <button type="button" onClick={() => setPreviewCard(null)} aria-label={isAr ? 'إغلاق' : 'Close'} className="absolute top-3 end-3 z-10 w-9 h-9 border border-white/20 text-white text-xl">×</button>
@@ -504,7 +527,7 @@ export function StoreCatalogPage({ lang, onSelectProduct }: StoreCatalogPageProp
             <h2 id="product-card-preview-title" className="text-xl font-bold text-[#E8B84A]">{isAr ? previewCard.displayTitleAr : previewCard.displayTitleEn}</h2>
             <p className="mt-3 text-sm leading-relaxed text-[#A9B7C6]">{isAr ? (previewCard.previewDescriptionAr || previewCard.shortDescAr) : (previewCard.previewDescriptionEn || previewCard.shortDescEn)}</p>
             <p className="mt-4 text-xl font-extrabold text-[#E8B84A]">{isAr ? previewCard.priceLabelAr : previewCard.priceLabelEn}</p>
-            {previewCard.itemType === 'service-product' && <a href={`https://wa.me/967739981457?text=${encodeURIComponent(`مرحبًا، أرغب في طلب المنتج التالي من متجر WADDAH AI:\n\nالمنتج: ${isAr ? previewCard.displayTitleAr : previewCard.displayTitleEn}\nالسعر: ${isAr ? previewCard.priceLabelAr : previewCard.priceLabelEn}\n\nأرجو تزويدي بتفاصيل إتمام الطلب والدفع.`)}`} target="_blank" rel="noopener noreferrer" className="mt-5 flex w-full items-center justify-center bg-[#E8B84A] px-4 py-3 text-sm font-extrabold text-[#080D16] hover:bg-[#F0C764]">{isAr ? 'اطلب المنتج الآن عبر الواتساب' : 'Order Now via WhatsApp'}</a>}
+            {LEGACY_SHEET_PRODUCT_IDS.has(previewCard.id) && <a href={`https://wa.me/967739981457?text=${encodeURIComponent(`مرحبًا، أرغب في طلب المنتج التالي من متجر WADDAH AI:\n\nالمنتج: ${isAr ? previewCard.displayTitleAr : previewCard.displayTitleEn}\nالسعر: ${isAr ? previewCard.priceLabelAr : previewCard.priceLabelEn}\n\nأرجو تزويدي بتفاصيل إتمام الطلب والدفع.`)}`} target="_blank" rel="noopener noreferrer" className="mt-5 flex w-full items-center justify-center bg-[#E8B84A] px-4 py-3 text-sm font-extrabold text-[#080D16] hover:bg-[#F0C764]">{isAr ? 'اطلب المنتج الآن عبر الواتساب' : 'Order Now via WhatsApp'}</a>}
           </div>
         </div>
       )}
