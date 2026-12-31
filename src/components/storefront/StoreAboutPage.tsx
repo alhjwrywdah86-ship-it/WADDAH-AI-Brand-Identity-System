@@ -26,8 +26,8 @@ export function StoreAboutPage({ lang, onNavigate }: StoreAboutPageProps) {
   return (
     <main>
       {/* Page Header */}
-      <section className="py-12 sm:py-16 lg:py-20 border-b border-[#F5F7FA]/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+      <section className="relative isolate overflow-hidden py-14 sm:py-20 lg:py-24 border-b border-[#E8B84A]/15 before:pointer-events-none before:absolute before:-top-36 before:end-[-7rem] before:h-[26rem] before:w-[26rem] before:rounded-full before:bg-[#E8B84A]/[0.06] before:blur-3xl">
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
           <p
             className={`text-xs font-medium text-[#E8B84A] ${
               isAr ? '' : 'tracking-[0.2em] uppercase'
@@ -52,7 +52,7 @@ export function StoreAboutPage({ lang, onNavigate }: StoreAboutPageProps) {
       <FounderSection lang={lang} variant="about" />
 
       {/* Brand Story & Mission + Official Cover */}
-      <section className="py-14 sm:py-20 bg-[#0A101B]">
+      <section className="py-16 sm:py-20 bg-[#0A101B]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           <div className="lg:col-span-6 space-y-6">
             <div>
@@ -70,7 +70,7 @@ export function StoreAboutPage({ lang, onNavigate }: StoreAboutPageProps) {
               {BRAND_PERSONALITY.map((item) => (
                 <div
                   key={item.traitEn}
-                  className="border border-[#F5F7FA]/10 bg-[#0E1522] p-4"
+                  className="rounded-xl border border-[#F5F7FA]/10 bg-gradient-to-br from-[#151E2C] to-[#0E1522] p-5 shadow-[0_10px_28px_rgba(0,0,0,0.14)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#E8B84A]/35"
                 >
                   <h3 className="text-sm font-semibold text-[#F5F7FA]">
                     {isAr ? item.traitAr : item.traitEn}
@@ -84,7 +84,7 @@ export function StoreAboutPage({ lang, onNavigate }: StoreAboutPageProps) {
           </div>
 
           <div className="lg:col-span-6 space-y-5">
-            <div className="border border-[#F5F7FA]/15 bg-[#080D16] overflow-hidden">
+            <div className="overflow-hidden rounded-2xl border border-[#E8B84A]/20 bg-[#080D16] shadow-[0_18px_48px_rgba(0,0,0,0.24)]">
               <img
                 src={
                   isAr
@@ -100,7 +100,7 @@ export function StoreAboutPage({ lang, onNavigate }: StoreAboutPageProps) {
               />
             </div>
 
-            <div className="border border-[#F5F7FA]/10 bg-[#0E1522] p-5 divide-y divide-[#F5F7FA]/10">
+            <div className="rounded-2xl border border-[#F5F7FA]/10 bg-[#151E2C] p-5 divide-y divide-[#F5F7FA]/10">
               {FOCUS_AREAS.map((area) => (
                 <div
                   key={area.num}
@@ -174,7 +174,7 @@ export function StoreAboutPage({ lang, onNavigate }: StoreAboutPageProps) {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <figure className="border border-[#F5F7FA]/15 bg-[#0E1522] overflow-hidden">
+            <figure className="overflow-hidden rounded-2xl border border-[#F5F7FA]/12 bg-[#151E2C] shadow-[0_12px_36px_rgba(0,0,0,0.18)]">
               <img
                 src={
                   cardLang === 'ar'
@@ -228,7 +228,7 @@ export function StoreAboutPage({ lang, onNavigate }: StoreAboutPageProps) {
             <button
               type="button"
               onClick={() => onNavigate('brand-guide')}
-              className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold bg-[#E8B84A] text-[#080D16] hover:bg-[#F0C764] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-xl px-5 py-3 text-xs font-semibold bg-[#E8B84A] text-[#080D16] shadow-[0_8px_24px_rgba(232,184,74,0.14)] hover:-translate-y-0.5 hover:bg-[#F0C764] transition-all duration-300 cursor-pointer"
             >
               <BookOpen className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>
@@ -239,7 +239,7 @@ export function StoreAboutPage({ lang, onNavigate }: StoreAboutPageProps) {
             <button
               type="button"
               onClick={() => onNavigate('visual-quality-review')}
-              className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-medium border border-[#F5F7FA]/20 text-[#F5F7FA] hover:border-[#E8B84A] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-xl px-5 py-3 text-xs font-medium border border-[#F5F7FA]/20 bg-white/[0.025] text-[#F5F7FA] hover:-translate-y-0.5 hover:border-[#E8B84A]/70 transition-all duration-300 cursor-pointer"
             >
               <Eye className="w-3.5 h-3.5 shrink-0 text-[#E8B84A]" aria-hidden="true" />
               <span>{isAr ? 'مراجعة الجودة البصرية' : 'Visual Quality Review'}</span>
