@@ -299,7 +299,6 @@ export function StoreCatalogPage({ lang, onSelectProduct }: StoreCatalogPageProp
                   product.releaseStatus
                 );
                 const productPrice = isAr ? product.priceLabelAr : product.priceLabelEn;
-                const productPreviewDescription = isAr ? product.previewDescriptionAr : product.previewDescriptionEn;
                 const whatsappMessage = `مرحبًا، أرغب في طلب المنتج التالي من متجر WADDAH AI:\n\nالمنتج: ${isAr ? product.displayTitleAr : product.displayTitleEn}\nالسعر: ${productPrice || 'يرجى تزويدي بالسعر'}\n\nأرجو تزويدي بتفاصيل إتمام الطلب والدفع.`;
                 const whatsappUrl = `https://wa.me/967739981457?text=${encodeURIComponent(whatsappMessage)}`;
                 const typeLabel =
@@ -381,19 +380,28 @@ export function StoreCatalogPage({ lang, onSelectProduct }: StoreCatalogPageProp
                         </div>
                       )}
                       <div className="mt-auto grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
-                        {product.previewUrl1 && (
-                          <a href={product.previewUrl1} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 px-4 py-3 text-xs font-bold bg-[#E8B84A] text-[#080D16] hover:bg-[#F0C764] transition-colors">
+                        {product.itemType === 'service-product' && product.previewUrl1 && (
+                          <a
+                            href={`./guide.html?url=${encodeURIComponent(product.previewUrl1)}&title=${encodeURIComponent(isAr ? product.displayTitleAr : product.displayTitleEn)}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center justify-center gap-2 px-4 py-3 text-xs font-bold bg-[#E8B84A] text-[#080D16] hover:bg-[#F0C764] transition-colors"
+                          >
                             <ExternalLink className="w-4 h-4" aria-hidden="true" />
                             {isAr ? 'معاينة وتجربة مباشرة' : 'Live Preview & Try'}
                           </a>
                         )}
-                        <button type="button" onClick={() => setPreviewCard(product)} className="inline-flex items-center justify-center gap-2 px-4 py-3 text-xs font-bold border border-[#E8B84A]/60 text-[#E8B84A] hover:bg-[#E8B84A]/10 transition-colors">
-                          {isAr ? 'معاينة البطاقة' : 'Preview Product Card'}
-                        </button>
+                        {product.itemType === 'service-product' && (
+                          <button type="button" onClick={() => setPreviewCard(product)} className="inline-flex items-center justify-center gap-2 px-4 py-3 text-xs font-bold border border-[#E8B84A]/60 text-[#E8B84A] hover:bg-[#E8B84A]/10 transition-colors">
+                            {isAr ? 'معاينة البطاقة' : 'Preview Product Card'}
+                          </button>
+                        )}
                       </div>
-                      <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-extrabold bg-[#E8B84A] text-[#080D16] hover:bg-[#F0C764] transition-colors">
-                        {isAr ? 'اطلب المنتج الآن عبر الواتساب' : 'Order Now via WhatsApp'}
-                      </a>
+                      {product.itemType === 'service-product' && (
+                        <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-extrabold bg-[#E8B84A] text-[#080D16] hover:bg-[#F0C764] transition-colors">
+                          {isAr ? 'اطلب المنتج الآن عبر الواتساب' : 'Order Now via WhatsApp'}
+                        </a>
+                      )}
                       <dl className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs border-t border-[#F5F7FA]/10 pt-4">
                         <div>
                           <dt className="text-[#A9B7C6]">
@@ -496,7 +504,7 @@ export function StoreCatalogPage({ lang, onSelectProduct }: StoreCatalogPageProp
             <h2 id="product-card-preview-title" className="text-xl font-bold text-[#E8B84A]">{isAr ? previewCard.displayTitleAr : previewCard.displayTitleEn}</h2>
             <p className="mt-3 text-sm leading-relaxed text-[#A9B7C6]">{isAr ? (previewCard.previewDescriptionAr || previewCard.shortDescAr) : (previewCard.previewDescriptionEn || previewCard.shortDescEn)}</p>
             <p className="mt-4 text-xl font-extrabold text-[#E8B84A]">{isAr ? previewCard.priceLabelAr : previewCard.priceLabelEn}</p>
-            <a href={`https://wa.me/967739981457?text=${encodeURIComponent(`مرحبًا، أرغب في طلب المنتج التالي من متجر WADDAH AI:\n\nالمنتج: ${isAr ? previewCard.displayTitleAr : previewCard.displayTitleEn}\nالسعر: ${isAr ? previewCard.priceLabelAr : previewCard.priceLabelEn}\n\nأرجو تزويدي بتفاصيل إتمام الطلب والدفع.`)}`} target="_blank" rel="noopener noreferrer" className="mt-5 flex w-full items-center justify-center bg-[#E8B84A] px-4 py-3 text-sm font-extrabold text-[#080D16] hover:bg-[#F0C764]">{isAr ? 'اطلب المنتج الآن عبر الواتساب' : 'Order Now via WhatsApp'}</a>
+            {previewCard.itemType === 'service-product' && <a href={`https://wa.me/967739981457?text=${encodeURIComponent(`مرحبًا، أرغب في طلب المنتج التالي من متجر WADDAH AI:\n\nالمنتج: ${isAr ? previewCard.displayTitleAr : previewCard.displayTitleEn}\nالسعر: ${isAr ? previewCard.priceLabelAr : previewCard.priceLabelEn}\n\nأرجو تزويدي بتفاصيل إتمام الطلب والدفع.`)}`} target="_blank" rel="noopener noreferrer" className="mt-5 flex w-full items-center justify-center bg-[#E8B84A] px-4 py-3 text-sm font-extrabold text-[#080D16] hover:bg-[#F0C764]">{isAr ? 'اطلب المنتج الآن عبر الواتساب' : 'Order Now via WhatsApp'}</a>}
           </div>
         </div>
       )}
