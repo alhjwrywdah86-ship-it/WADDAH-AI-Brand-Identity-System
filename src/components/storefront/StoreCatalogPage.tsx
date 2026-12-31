@@ -372,7 +372,7 @@ export function StoreCatalogPage({ lang, onSelectProduct }: StoreCatalogPageProp
                       {productPrice && <div className="text-lg font-extrabold text-[#E8B84A]">{productPrice}</div>}
                       {product.packagesAr && (
                         <div className="grid gap-2">
-                          {(isAr ? product.packagesAr : product.packagesEn || []).map((pack) => (
+                          {((isAr ? product.packagesAr : product.packagesEn) || []).map((pack) => (
                             <div key={pack.name} className="border border-[#E8B84A]/25 bg-[#080D16] p-3">
                               <div className="flex justify-between items-center gap-2"><strong className="text-sm text-[#E8B84A]">{pack.name}</strong><span className="font-bold text-[#F5F7FA]">{pack.price}</span></div>
                               <p className="mt-1 text-xs text-[#A9B7C6]">{pack.description}</p>
