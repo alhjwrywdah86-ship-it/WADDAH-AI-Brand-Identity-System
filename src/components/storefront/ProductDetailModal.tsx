@@ -338,6 +338,7 @@ export function ProductDetailModal({
                     </p>
                   </div>
                 ) : (
+                  <>
                   <img
                     src={product.previewImagePath}
                     alt={
@@ -355,6 +356,7 @@ export function ProductDetailModal({
                       className="w-full h-auto block mt-3 border-t border-[#E8B84A]/25"
                     />
                   )}
+                  </>
                 )}
               </div>
               <p className="px-4 py-2.5 text-xs text-[#A9B7C6] border-t border-[#F5F7FA]/10">
