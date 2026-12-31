@@ -16,7 +16,7 @@ export function SiteFooter({ lang, onNavigate }: SiteFooterProps) {
   };
 
   return (
-    <footer className="no-print border-t border-[#F5F7FA]/10 bg-[#080D16] py-14 sm:py-16">
+    <footer className="no-print border-t border-[#E8B84A]/20 bg-[linear-gradient(180deg,#0D1624_0%,#080D16_100%)] py-14 sm:py-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-[#F5F7FA]/10">
           {/* Brand Column */}
@@ -63,7 +63,7 @@ export function SiteFooter({ lang, onNavigate }: SiteFooterProps) {
                   <a
                     href={link.href}
                     onClick={handleNav(link.route)}
-                    className="hover:text-[#F5F7FA] transition-colors"
+                    className="hover:text-[#E8B84A] transition-colors duration-200"
                   >
                     {isAr ? link.ar : link.en}
                   </a>
