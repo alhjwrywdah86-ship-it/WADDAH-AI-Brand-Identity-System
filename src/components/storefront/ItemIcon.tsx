@@ -41,6 +41,8 @@ export function ItemIcon({
         <img
           src={product.iconUrl}
           alt={altText}
+          loading="lazy"
+          decoding="async"
           onError={() => setImgFailed(true)}
           className="w-full h-full object-cover"
         />
