@@ -342,12 +342,19 @@ export function ProductDetailModal({
                     src={product.previewImagePath}
                     alt={
                       isAr
-                        ? `معاينة ${product.nameAr}`
-                        : `${product.nameEn} showcase preview`
+                        ? (product.id === 'smart-hotspot-pro' ? 'بطاقة النظام الأول SMART-HOTSPOT-PRO1' : `معاينة ${product.nameAr}`)
+                        : (product.id === 'smart-hotspot-pro' ? 'SMART-HOTSPOT-PRO1 showcase card' : `${product.nameEn} showcase preview`)
                     }
                     onError={() => setPreviewFailed(true)}
                     className="w-full h-auto block"
                   />
+                  {product.id === 'smart-hotspot-pro' && product.previewImagePath2 && (
+                    <img
+                      src={product.previewImagePath2}
+                      alt={isAr ? 'بطاقة النظام الثاني SMART-HOTSPOT-PRO2' : 'SMART-HOTSPOT-PRO2 showcase card'}
+                      className="w-full h-auto block mt-3 border-t border-[#E8B84A]/25"
+                    />
+                  )}
                 )}
               </div>
               <p className="px-4 py-2.5 text-xs text-[#A9B7C6] border-t border-[#F5F7FA]/10">
