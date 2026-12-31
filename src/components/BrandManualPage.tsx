@@ -51,8 +51,8 @@ export function BrandManualPage({
   return (
     <main id="top">
       {/* Hero Split */}
-      <section className="py-10 sm:py-14 lg:py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+      <section className="relative isolate overflow-hidden py-12 sm:py-16 lg:py-20 before:pointer-events-none before:absolute before:-top-44 before:end-[-8rem] before:h-[30rem] before:w-[30rem] before:rounded-full before:bg-[#E8B84A]/[0.055] before:blur-3xl">
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
           {/* Hero Utility Bar */}
           <div className="no-print flex flex-wrap items-center justify-between gap-4 pb-6 sm:pb-8 mb-6 border-b border-[#F5F7FA]/10">
             <div className="flex flex-wrap items-center gap-3">
@@ -164,7 +164,7 @@ export function BrandManualPage({
                 <button
                   type="button"
                   onClick={() => scrollToSection('assets')}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold bg-[#E8B84A] text-[#080D16] hover:bg-[#F0C764] transition-colors whitespace-nowrap cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-xl px-5 py-3 text-xs font-semibold bg-[#E8B84A] text-[#080D16] hover:-translate-y-0.5 hover:bg-[#F0C764] transition-all duration-300 whitespace-nowrap cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   <span>{isAr ? 'استعراض وتحميل الأصول' : 'Browse Brand Assets'}</span>
@@ -173,7 +173,7 @@ export function BrandManualPage({
             </div>
 
             {/* Focal Visual Column */}
-            <div className="lg:col-span-6 relative overflow-hidden border border-[#F5F7FA]/15 bg-[#080D16] min-h-[300px] sm:min-h-[360px] lg:min-h-[420px] flex flex-col items-center justify-center p-8 sm:p-10">
+            <div className="lg:col-span-6 relative overflow-hidden rounded-2xl border border-[#E8B84A]/25 bg-[#080D16] shadow-[0_24px_64px_rgba(0,0,0,0.28)] min-h-[300px] sm:min-h-[360px] lg:min-h-[420px] flex flex-col items-center justify-center p-8 sm:p-10">
               <img
                 src={HERO_BACKDROP}
                 alt={
