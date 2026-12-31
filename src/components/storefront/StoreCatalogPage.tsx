@@ -155,8 +155,8 @@ export function StoreCatalogPage({ lang, onSelectProduct }: StoreCatalogPageProp
   return (
     <main>
       {/* Store Header */}
-      <section className="py-12 sm:py-16 border-b border-[#F5F7FA]/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+      <section className="relative isolate overflow-hidden py-14 sm:py-20 border-b border-[#E8B84A]/15 before:pointer-events-none before:absolute before:-top-36 before:start-[-8rem] before:h-[25rem] before:w-[25rem] before:rounded-full before:bg-[#E8B84A]/[0.06] before:blur-3xl">
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div className="max-w-2xl">
               <p
@@ -364,12 +364,12 @@ export function StoreCatalogPage({ lang, onSelectProduct }: StoreCatalogPageProp
                 return (
                   <article
                     key={`${product.id}-${product.previewUrl1 || 'card'}`}
-                    className={`border bg-[#0C131F] flex flex-col transition-colors ${accent.cardBorder} ${accent.cardHover}`}
+                    className={`group overflow-hidden rounded-2xl border bg-gradient-to-br from-[#151E2C] to-[#0C131F] flex flex-col shadow-[0_12px_36px_rgba(0,0,0,0.18)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_22px_52px_rgba(0,0,0,0.30)] ${accent.cardBorder} ${accent.cardHover}`}
                   >
                     {/* Header */}
-                    <div className="p-6 border-b border-[#F5F7FA]/10 flex items-start justify-between gap-4">
+                    <div className="p-6 border-b border-[#F5F7FA]/10 bg-white/[0.015] flex items-start justify-between gap-4">
                       <div className="flex items-center gap-4 min-w-0">
-                        <ItemIcon product={product} lang={lang} sizeClass="w-14 h-14" textSizeClass="text-lg" />
+                        <ItemIcon product={product} lang={lang} sizeClass="w-14 h-14 rounded-xl" textSizeClass="text-lg" />
                         <div className="min-w-0">
                           <h2 className="text-lg sm:text-xl font-semibold text-[#F5F7FA] leading-snug">
                             {isAr ? product.displayTitleAr : product.displayTitleEn}
@@ -406,7 +406,7 @@ export function StoreCatalogPage({ lang, onSelectProduct }: StoreCatalogPageProp
 
                     {/* Original promotional image */}
                     {(product.previewImagePath.includes('alyamani-store/images/') || product.id === 'smart-cv-service' || product.id === 'smart-hotspot-pro') && (
-                      <div className="w-full overflow-hidden bg-[#080D16] border-b border-[#E8B84A]/25">
+                      <div className="w-full overflow-hidden bg-[#080D16] border-y border-[#E8B84A]/25">
                         <img src={product.previewImagePath} alt={isAr ? product.displayTitleAr : product.displayTitleEn} loading="lazy" className="block w-full h-auto max-h-[560px] object-contain object-center" />
                       </div>
                     )}
