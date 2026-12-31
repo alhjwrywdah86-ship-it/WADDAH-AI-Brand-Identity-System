@@ -349,15 +349,23 @@ export function StoreCatalogPage({ lang, onSelectProduct }: StoreCatalogPageProp
                       </span>
                     </div>
 
-                    {/* SMART CV promotional card image */}
-                    {product.id === 'smart-cv-service' && (
+                    {/* Promotional card images for selected services */}
+                    {(product.id === 'smart-cv-service' || product.id === 'smart-hotspot-pro') && (
                       <div className="w-full overflow-hidden bg-[#080D16] border-b border-[#E8B84A]/25">
                         <img
                           src={product.previewImagePath}
-                          alt={isAr ? 'بطاقة خدمة السيرة الذاتية الذكية' : 'Smart CV service promotional card'}
+                          alt={isAr ? (product.id === 'smart-hotspot-pro' ? 'بطاقة النظام الأول SMART-HOTSPOT-PRO1' : 'بطاقة خدمة السيرة الذاتية الذكية') : (product.id === 'smart-hotspot-pro' ? 'SMART-HOTSPOT-PRO1 promotional card' : 'Smart CV service promotional card')}
                           loading="lazy"
                           className="block w-full h-auto max-h-[560px] object-contain object-center"
                         />
+                        {product.id === 'smart-hotspot-pro' && product.previewImagePath2 && (
+                          <img
+                            src={product.previewImagePath2}
+                            alt={isAr ? 'بطاقة النظام الثاني SMART-HOTSPOT-PRO2' : 'SMART-HOTSPOT-PRO2 promotional card'}
+                            loading="lazy"
+                            className="block w-full h-auto max-h-[560px] object-contain object-center border-t border-[#E8B84A]/25"
+                          />
+                        )}
                       </div>
                     )}
 
