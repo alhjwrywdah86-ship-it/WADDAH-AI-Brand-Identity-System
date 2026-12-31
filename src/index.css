@@ -3,8 +3,8 @@
 
 @theme {
   --color-waddah-obsidian: #080D16;
-  --color-waddah-surface: #0E1522;
-  --color-waddah-elevated: #141E30;
+  --color-waddah-surface: #151E2C;
+  --color-waddah-elevated: #1B2738;
   --color-waddah-gold: #E8B84A;
   --color-waddah-gold-muted: #C79A34;
   --color-waddah-blue: #123D63;
@@ -13,7 +13,7 @@
   --color-waddah-mist: #A9B7C6;
   --color-waddah-slate: #4A5868;
 
-  --font-sans: "Plus Jakarta Sans", "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter", "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
   --font-arabic: "IBM Plex Sans Arabic", "Plus Jakarta Sans", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 }
