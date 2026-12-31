@@ -887,24 +887,37 @@ function loadInitialProducts(): { items: StoreProduct[]; hasLocalEdits: boolean 
       return { items: STORE_PRODUCTS, hasLocalEdits: false };
     }
     const seenIds = new Set<string>();
-    const normalized: StoreProduct[] = [];
-    const defaultsById = new Map(STORE_PRODUCTS.map((product) => [product.id, product]));
+    const savedById = new Map<string, StoreProduct>();
+    const extraItems: StoreProduct[] = [];
     for (let idx = 0; idx < parsed.length; idx++) {
+      const raw = parsed[idx] as Record<string, unknown> | null;
       const item = normalizeProduct(parsed[idx], idx);
-      if (item && !seenIds.has(item.id)) {
-        seenIds.add(item.id);
-        const defaults = defaultsById.get(item.id);
-        normalized.push(
-          defaults
-            ? {
-                ...item,
-                webLaunchUrl: item.webLaunchUrl || defaults.webLaunchUrl,
-                apkDownloadUrl: item.apkDownloadUrl || defaults.apkDownloadUrl,
-              }
-            : item
-        );
+      if (!item || seenIds.has(item.id)) continue;
+      seenIds.add(item.id);
+      savedById.set(item.id, item);
+      if (!STORE_PRODUCTS.some((product) => product.id === item.id)) {
+        extraItems.push(item);
+      }
+      // Keep the raw record available for optional fields normalized by older builds.
+      if (raw && typeof raw === 'object') {
+        const defaults = STORE_PRODUCTS.find((product) => product.id === item.id);
+        if (defaults) {
+          const merged: StoreProduct = {
+            ...defaults,
+            ...item,
+            webLaunchUrl: item.webLaunchUrl || defaults.webLaunchUrl,
+            apkDownloadUrl: item.apkDownloadUrl || defaults.apkDownloadUrl,
+            previewUrl1: typeof raw.previewUrl1 === 'string' ? raw.previewUrl1 : defaults.previewUrl1,
+            previewUrl2: typeof raw.previewUrl2 === 'string' ? raw.previewUrl2 : defaults.previewUrl2,
+            previewImagePath: typeof raw.previewImagePath === 'string' ? item.previewImagePath : defaults.previewImagePath,
+            previewImagePath2: typeof raw.previewImagePath2 === 'string' ? raw.previewImagePath2 : defaults.previewImagePath2,
+          };
+          savedById.set(item.id, merged);
+        }
       }
     }
+    const normalized = STORE_PRODUCTS.map((product) => savedById.get(product.id) ?? product);
+    for (const item of extraItems) normalized.push(item);
     if (normalized.length === 0) {
       return { items: STORE_PRODUCTS, hasLocalEdits: false };
     }
