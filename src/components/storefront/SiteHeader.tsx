@@ -88,7 +88,7 @@ export function SiteHeader({
   const isNavActive = (itemRoute: AppRoute) => route === itemRoute;
 
   return (
-    <header className="no-print sticky top-0 z-40 border-b border-[#F5F7FA]/10 bg-[#080D16]/95 backdrop-blur-md">
+    <header className="no-print sticky top-0 z-40 border-b border-[#E8B84A]/20 bg-[#080D16]/90 shadow-[0_8px_30px_rgba(0,0,0,0.18)] backdrop-blur-xl after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-gradient-to-r after:from-transparent after:via-[#E8B84A]/35 after:to-transparent">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 h-16 flex items-center justify-between gap-3 sm:gap-6">
         {/* Official Horizontal Logo SVG (always LTR protected) */}
         <a
@@ -99,13 +99,17 @@ export function SiteHeader({
           }}
           dir="ltr"
           aria-label={isAr ? 'WADDAH AI — الرئيسية' : 'WADDAH AI — Home'}
-          className="inline-flex items-center shrink-0 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#E8B84A]"
+          className="group inline-flex items-center shrink-0 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#E8B84A]"
         >
           <img
             src={OFFICIAL_ASSETS.logoHorizontalDark}
             alt="WADDAH AI"
-            className="h-7 sm:h-8 w-auto max-w-[156px] sm:max-w-[180px] object-contain"
+            className="h-7 sm:h-8 w-auto max-w-[156px] sm:max-w-[180px] object-contain transition-transform duration-300 group-hover:scale-[1.02]"
           />
+          <span className="hidden xl:flex flex-col ms-3 border-s border-[#E8B84A]/25 ps-3 leading-tight">
+            <span className="text-[10px] font-semibold tracking-[0.18em] text-[#E8B84A]">WADDAH AI</span>
+            <span className="mt-1 text-[10px] text-[#A9B7C6]">{isAr ? "ابتكار ذكي. حلول تصنع الفرق." : "Smart innovation. Solutions that make a difference."}</span>
+          </span>
         </a>
 
         {/* Primary Desktop Navigation */}
@@ -126,7 +130,7 @@ export function SiteHeader({
                 aria-current={active ? 'page' : undefined}
                 className={`relative py-1 whitespace-nowrap shrink-0 transition-colors ${
                   active
-                    ? 'text-[#F5F7FA]'
+                    ? 'text-[#E8B84A]'
                     : 'text-[#A9B7C6] hover:text-[#F5F7FA]'
                 }`}
               >
