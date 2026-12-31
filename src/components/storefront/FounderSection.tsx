@@ -46,6 +46,8 @@ export function FounderSection({ lang, variant, onOpenAbout }: FounderSectionPro
                   <img
                     src={FOUNDER_PORTRAIT_SRC}
                     alt={copy.alt}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full aspect-[4/3] object-cover object-top block"
                   />
                 </div>
@@ -103,6 +105,8 @@ export function FounderSection({ lang, variant, onOpenAbout }: FounderSectionPro
               <img
                 src={FOUNDER_PORTRAIT_SRC}
                 alt={copy.alt}
+                loading="lazy"
+                decoding="async"
                 className="w-full aspect-[4/3] object-cover object-top block"
               />
             </div>
