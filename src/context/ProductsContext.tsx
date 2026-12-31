@@ -905,6 +905,11 @@ function loadInitialProducts(): { items: StoreProduct[]; hasLocalEdits: boolean 
           const merged: StoreProduct = {
             ...defaults,
             ...item,
+            // The canonical catalog owns each product's classification. Older local
+            // browser data may omit itemType and normalize as "app"; do not let that
+            // hide official service cards from the storefront filters.
+            itemType: defaults.itemType,
+            category: defaults.category,
             webLaunchUrl: item.webLaunchUrl || defaults.webLaunchUrl,
             apkDownloadUrl: item.apkDownloadUrl || defaults.apkDownloadUrl,
             previewUrl1: typeof raw.previewUrl1 === 'string' ? raw.previewUrl1 : defaults.previewUrl1,
