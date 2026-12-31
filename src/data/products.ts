@@ -126,6 +126,8 @@ export interface StoreProduct {
   audienceAr: string;
   audienceEn: string;
   previewImagePath: string;
+  /** Optional second promotional card image for multi-model services */
+  previewImagePath2?: string | null;
 }
 
 export const RELEASE_STATUS_META: Record<
@@ -1249,6 +1251,7 @@ export const STORE_PRODUCTS: StoreProduct[] = [
     audienceAr: 'المقاهي، الفنادق، المكاتب، والمنشآت التجارية والتعليمية',
     audienceEn: 'Venues, cafés, offices, and educational facilities',
     previewImagePath: './brand-assets/marketing/smart-hotspot-pro-card.png',
+    previewImagePath2: './brand-assets/marketing/smart-hotspot-pro-v2-card.png',
   },
 ];
 
