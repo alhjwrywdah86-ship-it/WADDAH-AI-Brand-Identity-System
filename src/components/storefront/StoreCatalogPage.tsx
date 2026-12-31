@@ -538,6 +538,8 @@ export function StoreCatalogPage({ lang, onSelectProduct }: StoreCatalogPageProp
                           <img
                             src={OFFICIAL_ASSETS.monogramDark}
                             alt=""
+                            loading="lazy"
+                            decoding="async"
                             className="w-3.5 h-3.5 object-contain shrink-0"
                           />
                           <span>{product.endorsement}</span>
@@ -563,7 +565,7 @@ export function StoreCatalogPage({ lang, onSelectProduct }: StoreCatalogPageProp
         <div className="fixed inset-0 z-[80] flex items-center justify-center bg-[#080D16]/90 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="product-card-preview-title" onClick={() => setPreviewCard(null)}>
           <div className="relative w-full max-w-xl max-h-[90vh] overflow-y-auto border border-[#E8B84A]/60 bg-[#0C131F] p-5 sm:p-7" onClick={(event) => event.stopPropagation()}>
             <button type="button" onClick={() => setPreviewCard(null)} aria-label={isAr ? 'إغلاق' : 'Close'} className="absolute top-3 end-3 z-10 w-9 h-9 border border-white/20 text-white text-xl">×</button>
-            <img src={previewCard.previewImagePath} alt={isAr ? previewCard.displayTitleAr : previewCard.displayTitleEn} className="w-full max-h-[340px] object-contain bg-[#080D16] mb-5" />
+            <img src={previewCard.previewImagePath} alt={isAr ? previewCard.displayTitleAr : previewCard.displayTitleEn} loading="lazy" decoding="async" className="w-full max-h-[340px] object-contain bg-[#080D16] mb-5" />
             <h2 id="product-card-preview-title" className="text-xl font-bold text-[#E8B84A]">{isAr ? previewCard.displayTitleAr : previewCard.displayTitleEn}</h2>
             <p className="mt-3 text-sm leading-relaxed text-[#A9B7C6]">{isAr ? (previewCard.previewDescriptionAr || previewCard.shortDescAr) : (previewCard.previewDescriptionEn || previewCard.shortDescEn)}</p>
             <p className="mt-4 text-xl font-extrabold text-[#E8B84A]">{isAr ? previewCard.priceLabelAr : previewCard.priceLabelEn}</p>
