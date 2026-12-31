@@ -8,6 +8,7 @@ import {
   ProductCategoryId,
   RELEASE_STATUS_META,
   StoreProduct,
+  STORE_PRODUCTS,
 } from '../../data/products';
 import { useProducts } from '../../context/ProductsContext';
 import { ItemIcon } from './ItemIcon';
@@ -49,15 +50,54 @@ export function StoreCatalogPage({ lang, onSelectProduct }: StoreCatalogPageProp
   const ForwardIcon = isAr ? ArrowLeft : ArrowRight;
   const { items, apps, services } = useProducts();
 
+  // Build storefront cards from the canonical catalog first, then layer saved
+  // edits over them. This prevents stale browser storage from hiding services.
+  const catalogItems = useMemo(() => {
+    const savedById = new Map(items.map((item) => [item.id, item]));
+    const canonical = STORE_PRODUCTS.map((base) => {
+      const saved = savedById.get(base.id);
+      return saved
+        ? { ...base, ...saved, itemType: base.itemType, category: base.category }
+        : base;
+    });
+    const knownIds = new Set(STORE_PRODUCTS.map((item) => item.id));
+    const extras = items.filter((item) => !knownIds.has(item.id));
+    const withNetworkCards: StoreProduct[] = [];
+    for (const product of [...canonical, ...extras]) {
+      if (product.id !== 'smart-hotspot-pro') {
+        withNetworkCards.push(product);
+        continue;
+      }
+      withNetworkCards.push({
+        ...product,
+        displayTitleAr: 'نظام الشبكات SMART-HOTSPOT-PRO 1',
+        displayTitleEn: 'SMART-HOTSPOT-PRO Network System 1',
+        previewUrl2: null,
+      });
+      if (product.previewUrl2) {
+        withNetworkCards.push({
+          ...product,
+          displayTitleAr: 'نظام الشبكات SMART-HOTSPOT-PRO 2',
+          displayTitleEn: 'SMART-HOTSPOT-PRO Network System 2',
+          previewUrl1: product.previewUrl2,
+          previewUrl2: null,
+          previewImagePath: product.previewImagePath2 || product.previewImagePath,
+          previewImagePath2: undefined,
+        });
+      }
+    }
+    return withNetworkCards;
+  }, [items]);
+
   const [typeFilter, setTypeFilter] = useState<TypeFilter>('all');
   const [selectedCategory, setSelectedCategory] = useState<ProductCategoryId>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [previewCard, setPreviewCard] = useState<StoreProduct | null>(null);
 
   const scopedItems = useMemo(() => {
-    if (typeFilter === 'all') return items;
-    return items.filter((item) => item.itemType === typeFilter);
-  }, [items, typeFilter]);
+    if (typeFilter === 'all') return catalogItems;
+    return catalogItems.filter((item) => item.itemType === typeFilter);
+  }, [catalogItems, typeFilter]);
 
   const availableCategories = useMemo(() => {
     const activeCounts = new Map<string, number>();
@@ -179,8 +219,8 @@ export function StoreCatalogPage({ lang, onSelectProduct }: StoreCatalogPageProp
                 [
                   {
                     id: 'all' as TypeFilter,
-                    ar: `الكل (${items.length})`,
-                    en: `All (${items.length})`,
+                    ar: `الكل (${catalogItems.length})`,
+                    en: `All (${catalogItems.length})`,
                   },
                   {
                     id: 'app' as TypeFilter,
@@ -323,7 +363,7 @@ export function StoreCatalogPage({ lang, onSelectProduct }: StoreCatalogPageProp
 
                 return (
                   <article
-                    key={product.id}
+                    key={`${product.id}-${product.previewUrl1 || 'card'}`}
                     className={`border bg-[#0C131F] flex flex-col transition-colors ${accent.cardBorder} ${accent.cardHover}`}
                   >
                     {/* Header */}
@@ -365,7 +405,7 @@ export function StoreCatalogPage({ lang, onSelectProduct }: StoreCatalogPageProp
                     </div>
 
                     {/* Original promotional image */}
-                    {product.previewImagePath.includes('alyamani-store/images/') && (
+                    {(product.previewImagePath.includes('alyamani-store/images/') || product.id === 'smart-cv-service' || product.id === 'smart-hotspot-pro') && (
                       <div className="w-full overflow-hidden bg-[#080D16] border-b border-[#E8B84A]/25">
                         <img src={product.previewImagePath} alt={isAr ? product.displayTitleAr : product.displayTitleEn} loading="lazy" className="block w-full h-auto max-h-[560px] object-contain object-center" />
                       </div>
